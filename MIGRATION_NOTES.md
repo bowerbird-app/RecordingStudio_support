@@ -1,5 +1,22 @@
 # Upgrade notes
 
+## 0.39.0
+
+The oldest-open-ticket admin widget shows age in days.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.39.0`.
+2. No Support migration. Re-pin the gem. No other host step.
+3. The hub card value is days (`unit_label` `"days"`), `0` when no tickets are open. It no longer shows strings such as `5d 3h`. The operations metric stays seconds.
+
+### Verify
+
+```bash
+bundle exec ruby -Itest test/admin_test.rb
+cd test/dummy && bundle exec rails test test/models/support_ticket_reads_test.rb
+```
+
 ## 0.38.14
 
 Public help articles load, and unknown section icons are rejected on save.
