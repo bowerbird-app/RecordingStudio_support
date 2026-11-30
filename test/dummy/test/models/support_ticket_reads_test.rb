@@ -72,7 +72,10 @@ class SupportTicketReadsTest < ActiveSupport::TestCase
       assert_equal 1, series_value("support_tickets.opened", "2026-03-01")
       assert_equal 1, RecordingStudioSupport::Admin::OpenTicketsScreen.tickets.count
       assert_equal 0, RecordingStudioSupport::Admin::TimeToCloseScreen.tickets.count
-      assert_equal "5h", RecordingStudioSupport::Admin::Widgets::OLDEST_OPEN_AGE.resolve(metric_context).value
+      resolved = RecordingStudioSupport::Admin::Widgets::OLDEST_OPEN_AGE.resolve(metric_context)
+
+      assert_equal 0.2, resolved.value
+      assert_equal "days", resolved.metadata[:unit_label]
     end
 
     travel_to(opened_at + 4.hours) do
