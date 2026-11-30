@@ -63,9 +63,9 @@ module RecordingStudioSupport
       def self.closed_in_label(ticket)
         created_at = OpenTicketsScreen.opened_at(ticket)
         resolved_at = ticket.resolved_at
-        return Widgets.age_label(nil) if created_at.blank? || resolved_at.blank?
+        return OpenTicketsScreen.age_label(nil) if created_at.blank? || resolved_at.blank?
 
-        Widgets.age_label(resolved_at - created_at)
+        OpenTicketsScreen.age_label(resolved_at - created_at)
       end
     end
   end

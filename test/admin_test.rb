@@ -199,7 +199,11 @@ class AdminTest < Minitest::Test
     }) do
       oldest = RecordingStudioSupport::Admin::Widgets::OLDEST_OPEN_AGE
 
-      assert_equal "1d 1h", oldest.value.call(context)
+      age = oldest.value.call(context)
+
+      assert_equal 1, age
+      assert_instance_of Integer, age
+      assert_equal "days", oldest.metadata[:unit_label]
       assert_equal "Open tickets", oldest.link_label
       assert_equal "/admin/screens/open_tickets", oldest.link_to.call(context)
     end
@@ -215,9 +219,35 @@ class AdminTest < Minitest::Test
     end
   end
 
-  def test_oldest_open_age_widget_shows_none_when_empty
+  def test_oldest_open_age_widget_is_days
+    widget = RecordingStudioSupport::Admin::Widgets::OLDEST_OPEN_AGE
+    context = Object.new
+
+    refute_respond_to RecordingStudioSupport::Admin::Widgets, :age_label
+    refute_respond_to RecordingStudioSupport::Admin::Widgets, :format_age_parts
+    assert_equal "How long the oldest open ticket has been waiting. 0 when no tickets are open.", widget.info
+    assert_equal({ unit_label: "days" }, widget.metadata)
+
     RecordingStudioMetrics::Admin.stub(:scalar_value, nil) do
-      assert_equal "None", RecordingStudioSupport::Admin::Widgets::OLDEST_OPEN_AGE.value.call(Object.new)
+      resolved = widget.resolve(context)
+
+      assert_equal 0, resolved.value
+      assert_instance_of Integer, resolved.value
+      assert_equal "days", resolved.metadata[:unit_label]
+    end
+
+    RecordingStudioMetrics::Admin.stub(:scalar_value, 5 * 3_600) do
+      value = widget.value.call(context)
+
+      assert_equal 0.2, value
+      assert_instance_of Float, value
+    end
+
+    RecordingStudioMetrics::Admin.stub(:scalar_value, 3.5 * 86_400) do
+      value = widget.value.call(context)
+
+      assert_equal 3.5, value
+      assert_instance_of Float, value
     end
   end
 
@@ -326,7 +356,7 @@ class AdminTest < Minitest::Test
     assert_equal :site, seen[:scope]
   end
 
-  def test_open_ticket_helpers_match_the_age_widget
+  def test_open_ticket_wait_label_and_inbox_path
     screen = RecordingStudioSupport::Admin::OpenTicketsScreen
     older = Struct.new(:created_at).new(Time.utc(2026, 10, 17, 12))
     newer = Struct.new(:created_at).new(Time.utc(2026, 10, 19, 11))
@@ -421,16 +451,6 @@ class AdminTest < Minitest::Test
         refute_kind_of Array, item
       end
     end
-  end
-
-  def test_age_label_formats_waiting_time
-    widgets = RecordingStudioSupport::Admin::Widgets
-
-    assert_equal "None", widgets.age_label(nil)
-    assert_equal "0s", widgets.age_label(0)
-    assert_equal "45s", widgets.age_label(45)
-    assert_equal "2h 3m", widgets.age_label((2 * 3_600) + (3 * 60))
-    assert_equal "1d 1h", widgets.age_label(90_000)
   end
 
   def test_section_copy_follows_configuration

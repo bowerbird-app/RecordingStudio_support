@@ -25,27 +25,6 @@ module RecordingStudioSupport
         )
       end
 
-      def age_label(seconds)
-        return "None" if seconds.nil?
-
-        total = seconds.to_i
-        return "0s" if total <= 0
-
-        days, remainder = total.divmod(86_400)
-        hours, remainder = remainder.divmod(3_600)
-        minutes, secs = remainder.divmod(60)
-        format_age_parts(days, hours, minutes, secs)
-      end
-
-      def format_age_parts(days, hours, minutes, secs)
-        parts = []
-        parts << "#{days}d" if days.positive?
-        parts << "#{hours}h" if hours.positive?
-        parts << "#{minutes}m" if minutes.positive? && days.zero?
-        parts << "#{secs}s" if parts.empty?
-        parts.join(" ")
-      end
-
       PAGE_COUNT = RecordingStudioAdmin::Widget.new("widgets.support.page_count") do
         type :number
         title "Support pages"
@@ -57,11 +36,15 @@ module RecordingStudioSupport
       OLDEST_OPEN_AGE = RecordingStudioAdmin::Widget.new("widgets.support.oldest_open_age") do
         type :number
         title "Oldest open ticket"
-        info "How long the oldest open ticket has been waiting. None when the queue is empty."
+        info "How long the oldest open ticket has been waiting. 0 when no tickets are open."
         hide_change
         hide_period
         blast_radius :site
-        value { |context| Widgets.age_label(Widgets.metric_value("support_tickets.oldest_open_age", context)) }
+        metadata unit_label: "days"
+        value do |context|
+          seconds = Widgets.metric_value("support_tickets.oldest_open_age", context)
+          DurationAxis.axis_number((seconds || 0).to_f / 86_400)
+        end
         link_to { OpenTicketsScreen.path }
         link_label "Open tickets"
       end

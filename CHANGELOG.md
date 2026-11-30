@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The oldest-open-ticket admin widget value is age in days: a float rounded to 1 decimal, a whole number as an integer, and `0` when no tickets are open. `metadata[:unit_label]` is `"days"`. The operations metric stays seconds. Open-ticket and time-to-close tables still show waiting time as `5h` or `2d`.
+
+### Upgrade notes
+- No host step. The hub card no longer shows strings such as `5d 3h`.
+
 ## [0.38.14] - 2026-11-27
 
 Public help articles load, and section icons must be real FlatPack names.

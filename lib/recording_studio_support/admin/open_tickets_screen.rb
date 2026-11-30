@@ -41,9 +41,30 @@ module RecordingStudioSupport
 
       def self.wait_label(ticket)
         created_at = opened_at(ticket)
-        return Widgets.age_label(nil) if created_at.blank?
+        return age_label(nil) if created_at.blank?
 
-        Widgets.age_label(Time.current - created_at)
+        age_label(Time.current - created_at)
+      end
+
+      def self.age_label(seconds)
+        return "None" if seconds.nil?
+
+        total = seconds.to_i
+        return "0s" if total <= 0
+
+        days, remainder = total.divmod(86_400)
+        hours, remainder = remainder.divmod(3_600)
+        minutes, secs = remainder.divmod(60)
+        format_age_parts(days, hours, minutes, secs)
+      end
+
+      def self.format_age_parts(days, hours, minutes, secs)
+        parts = []
+        parts << "#{days}d" if days.positive?
+        parts << "#{hours}h" if hours.positive?
+        parts << "#{minutes}m" if minutes.positive? && days.zero?
+        parts << "#{secs}s" if parts.empty?
+        parts.join(" ")
       end
 
       def self.inbox_path(ticket)
