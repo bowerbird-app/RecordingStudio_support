@@ -134,6 +134,25 @@ class McpCopyTest < Minitest::Test
     assert_equal "Returns the help page after it is moved to trash.", output
   end
 
+  def test_update_support_section_asks_for_the_recording_id_once
+    update = RecordingStudioSupport::McpCopy::OperationDescriptions.description_for(
+      RecordingStudioSupport::Api::SECTION_TYPE,
+      :update
+    )
+    lead = RecordingStudioSupport::McpCopy::OperationDescriptions.lead_for(
+      RecordingStudioSupport::Api::SECTION_TYPE,
+      :update
+    )
+
+    assert_equal(
+      "A SupportSection groups help pages under a SupportCenter. This tool updates that section. " \
+      "Pass the section recording id.",
+      lead
+    )
+    assert_equal 1, update.scan("Pass the section recording id").size
+    refute_includes update, "Pass its recording id"
+  end
+
   def test_ticket_message_handlers_wrap_messages_services
     list = File.read(File.expand_path("../lib/recording_studio_support/api/ticket_messages/list.rb", __dir__))
     reply = File.read(File.expand_path("../lib/recording_studio_support/api/ticket_messages/reply.rb", __dir__))

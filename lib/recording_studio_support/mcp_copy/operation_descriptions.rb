@@ -17,7 +17,7 @@ module RecordingStudioSupport
 
       UPDATE_NOTES = {
         "RecordingStudioSupport::SupportSection" =>
-          "Pass the section recording id. Send title or icon at the root, not nested under attributes.",
+          "Send title or icon at the root, not nested under attributes.",
         "RecordingStudioSupport::SupportPage" =>
           "Pass the page recording id. Send title, description, icon, or body at the root, not nested " \
           "under attributes. Publishing is publish_support_page, not this tool."
@@ -31,6 +31,9 @@ module RecordingStudioSupport
           "Use show_support_ticket for one ticket. Messages are list_support_ticket_messages with this " \
           "ticket's recording id."
       }.freeze
+      SECTION_UPDATE_LEAD =
+        "A SupportSection groups help pages under a SupportCenter. This tool updates that section. " \
+        "Pass the section recording id."
       PAGE_LEADS = {
         move:
           "Moves a support page to another SupportSection. Pass the page recording id and parent_id " \
@@ -71,6 +74,7 @@ module RecordingStudioSupport
 
       def lead_for(type, verb)
         return PAGE_LEADS[verb.to_sym] if PAGE_LEADS.key?(verb.to_sym)
+        return SECTION_UPDATE_LEAD if verb.to_sym == :update && type.to_s == Api::SECTION_TYPE
         return "Opens a support ticket." if verb.to_sym == :create && type.to_s == Api::TICKET_TYPE
 
         lead_for_noun(noun_for(type), verb)
