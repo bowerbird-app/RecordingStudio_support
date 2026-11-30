@@ -8,7 +8,7 @@ Operations MCP `update_support_section` asks for the section recording id once.
 
 1. Bump `recording_studio_support` to `0.38.15`.
 2. No Support migration. Re-pin the gem. No other host step.
-3. The operations MCP/API description for `update_support_section` says what a SupportSection is, that this tool updates it, and to pass the section recording id once. Title and icon still go at the root. Tool names and behavior are unchanged.
+3. The operations MCP/API description for `update_support_section` says what a SupportSection is, that this tool updates it, and to pass the section recording id once. Title and icon still go at the root. It does not repeat the shared type blurb or the create `parent_id` guidance. Tool names and behavior are unchanged.
 
 ### Verify
 

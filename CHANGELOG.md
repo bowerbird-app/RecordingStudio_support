@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Operations MCP `update_support_section` asks for the section recording id once.
 
 ### Changed
-- The operations MCP/API description for `update_support_section` says what a SupportSection is, that this tool updates it, and to pass the section recording id once. Title and icon still go at the root, not nested under attributes.
+- The operations MCP/API description for `update_support_section` says what a SupportSection is, that this tool updates it, and to pass the section recording id once. Title and icon still go at the root, not nested under attributes. It does not repeat the shared type blurb or the create `parent_id` guidance.
 
 ### Upgrade notes
 - Bump to `0.38.15`. No Support migration. Re-pin the gem. No other host step.

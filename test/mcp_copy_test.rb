@@ -139,18 +139,22 @@ class McpCopyTest < Minitest::Test
       RecordingStudioSupport::Api::SECTION_TYPE,
       :update
     )
-    lead = RecordingStudioSupport::McpCopy::OperationDescriptions.lead_for(
+    create = RecordingStudioSupport::McpCopy::OperationDescriptions.description_for(
       RecordingStudioSupport::Api::SECTION_TYPE,
-      :update
+      :create
     )
+    grouping = "A SupportSection groups help pages under a SupportCenter."
 
     assert_equal(
-      "A SupportSection groups help pages under a SupportCenter. This tool updates that section. " \
-      "Pass the section recording id.",
-      lead
+      "#{grouping} This tool updates that section. Pass the section recording id. " \
+      "Send title or icon at the root, not nested under attributes.",
+      update
     )
-    assert_equal 1, update.scan("Pass the section recording id").size
-    refute_includes update, "Pass its recording id"
+    assert_equal 1, update.scan(grouping).size
+    refute_includes update, "parent_id"
+    refute_includes update, "Create it under"
+    assert_includes create, grouping
+    assert_includes create, "Pass parent_id as the SupportCenter recording id"
   end
 
   def test_ticket_message_handlers_wrap_messages_services

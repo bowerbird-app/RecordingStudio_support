@@ -64,8 +64,11 @@ module RecordingStudioSupport
       end
 
       def description_for(type, verb)
-        [lead_for(type, verb), note_for(type, verb), TypeDescriptions::BY_TYPE.fetch(type.to_s)]
-          .compact.join(" ")
+        parts = [lead_for(type, verb), note_for(type, verb)]
+        unless verb.to_sym == :update && type.to_s == Api::SECTION_TYPE
+          parts << TypeDescriptions::BY_TYPE.fetch(type.to_s)
+        end
+        parts.compact.join(" ")
       end
 
       def output_for(type, verb)
