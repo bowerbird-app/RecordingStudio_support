@@ -29,7 +29,7 @@ module RecordingStudioSupport
     def respond_after_update
       respond_to do |format|
         format.turbo_stream
-        format.html { redirect_to support_inbox_return_to, notice: "Ticket updated." }
+        format.html { redirect_to support_inbox_return_to, notice: Copy.t("inbox.updated") }
       end
     end
 
@@ -45,7 +45,7 @@ module RecordingStudioSupport
     end
 
     def update_error_message(record)
-      record.errors.full_messages.to_sentence.presence || "Could not update."
+      record.errors.full_messages.to_sentence.presence || Copy.t("inbox.failed")
     end
 
     def support_inbox_return_to

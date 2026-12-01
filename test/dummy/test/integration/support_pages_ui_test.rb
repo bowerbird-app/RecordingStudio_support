@@ -123,6 +123,23 @@ class SupportPagesUiTest < ActionDispatch::IntegrationTest
     assert_select "figure img[alt='nope']"
   end
 
+  test "page editor follows the French locale" do
+    patch "/recording_studio_internationalization/locale",
+          params: { locale: "fr", return_to: "/admin/support/new" }
+    follow_redirect!
+
+    assert_response :success
+    assert_select "html[lang='fr']"
+    assert_includes response.body, "Nouvelle page"
+    assert_includes response.body, "Écrivez-la comme à un collègue."
+    assert_includes response.body, "Réglages avancés"
+    assert_includes response.body, "Enregistrer"
+    assert_includes response.body, "Annuler"
+    assert_includes response.body, "Commencez à écrire…"
+    refute_includes response.body, "Advanced settings"
+    refute_includes response.body, ">Save<"
+  end
+
   test "new page defaults icon from the selected section" do
     section = seeded_section("Getting started")
 

@@ -38,7 +38,7 @@ module RecordingStudioSupport
 
     def update
       Pages.revise!(recording: @page_recording, **page_write_attrs)
-      redirect_to page_path(@page_recording), notice: "Updated. Nice catch."
+      redirect_to page_path(@page_recording), notice: Copy.t("pages.updated")
     rescue ActiveRecord::RecordInvalid => e
       render_invalid_page(e, template: :edit)
     end
@@ -46,7 +46,7 @@ module RecordingStudioSupport
     def trash
       Pages.trash!(recording: @page_recording, actor: current_support_actor)
       redirect_to RecordingStudioSupport::Admin::Queries.admin_pages_screen_path,
-                  notice: "That page is in the trash."
+                  notice: Copy.t("pages.trashed")
     end
 
     private
@@ -74,7 +74,7 @@ module RecordingStudioSupport
         parent_recording: section,
         **page_write_attrs
       )
-      redirect_to page_path(@page_recording), notice: "Saved. That should help someone."
+      redirect_to page_path(@page_recording), notice: Copy.t("pages.saved")
     end
 
     def page_write_attrs
@@ -109,7 +109,7 @@ module RecordingStudioSupport
         body: page_params[:body],
         icon: page_params[:icon]
       )
-      flash.now[:alert] = "Add a section first, then you can write a page."
+      flash.now[:alert] = Copy.t("pages.need_section")
       render :new, status: :unprocessable_entity
     end
 
@@ -117,7 +117,7 @@ module RecordingStudioSupport
       @page = error.record
       @selected_section_id = page_params[:section_id]
       @section_recording = Pages.section_for(@page_recording) if @page_recording
-      flash.now[:alert] = "Couldn't save that page. Give it a title and try again."
+      flash.now[:alert] = Copy.t("pages.invalid")
       render template, status: :unprocessable_entity
     end
   end

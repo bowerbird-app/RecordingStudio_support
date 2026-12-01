@@ -1,12 +1,12 @@
 <div class="flex gap-2">
   <%= render FlatPack::Button::Component.new(
-    text: "Save",
+    text: support_t("actions.save"),
     style: :primary,
     size: :md,
     type: "submit"
   ) %>
   <%= render FlatPack::Button::Component.new(
-    text: "Cancel",
+    text: support_t("messages.new.cancel"),
     style: :secondary,
     size: :md,
     href: cancel_url

@@ -28,7 +28,7 @@ module RecordingStudioSupport
         icon: section_params[:icon],
         actor: current_support_actor
       )
-      redirect_to section_path(@section_recording), notice: "Section ready. Add a page when you are."
+      redirect_to section_path(@section_recording), notice: Copy.t("sections.ready")
     rescue ActiveRecord::RecordInvalid => e
       render_invalid_section(e, template: :new)
     end
@@ -44,7 +44,7 @@ module RecordingStudioSupport
         icon: section_params[:icon],
         actor: current_support_actor
       )
-      redirect_to section_path(@section_recording), notice: "Section updated."
+      redirect_to section_path(@section_recording), notice: Copy.t("sections.updated")
     rescue ActiveRecord::RecordInvalid => e
       render_invalid_section(e, template: :edit)
     end
@@ -52,7 +52,7 @@ module RecordingStudioSupport
     def trash
       Sections.trash!(recording: @section_recording, actor: current_support_actor)
       redirect_to RecordingStudioSupport::Admin::Queries.admin_sections_screen_path,
-                  notice: "That section is in the trash, pages and all."
+                  notice: Copy.t("sections.trashed")
     end
 
     private
@@ -69,7 +69,7 @@ module RecordingStudioSupport
 
     def render_invalid_section(error, template:)
       @section = error.record
-      flash.now[:alert] = "Couldn't save that section. Check the name and icon, then try again."
+      flash.now[:alert] = Copy.t("sections.invalid")
       render template, status: :unprocessable_entity
     end
   end

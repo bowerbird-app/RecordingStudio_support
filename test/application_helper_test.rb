@@ -156,18 +156,18 @@ class ApplicationHelperTest < Minitest::Test
     refute_includes source, "def support_visible_images"
   end
 
-  def test_support_published_badge_uses_the_flatpack_badge
+  def test_support_page_status_badge_uses_the_flatpack_badge
     source = File.read(
       File.expand_path("../app/helpers/recording_studio_support/list_helper.rb", __dir__)
     )
 
-    assert_includes source, "def support_published_badge"
-    assert_includes source, 'text: "Published"'
-    assert_includes source, "style: :success"
-    assert_includes source, "size: :xs"
+    refute_includes source, "def support_published_badge"
+    refute_includes source, 'text: "Published"'
     assert_includes source, "def support_page_status_badge"
-    assert_includes source, 'text: "Draft"'
+    assert_includes source, 'Copy.t("pages.draft")'
+    assert_includes source, "style: :info"
     assert_includes source, "size: :xs"
+    refute_includes source, 'text: "Draft"'
   end
 
   def test_support_list_chevron_uses_the_flatpack_icon

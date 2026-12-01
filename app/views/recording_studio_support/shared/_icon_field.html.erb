@@ -2,7 +2,7 @@
 <% controller = "recording-studio-support--icon-preview" %>
 <% input_name = "#{scope}[icon]" %>
 <% input_id = "#{scope}_icon" %>
-<% help = local_assigns.fetch(:help_text, "Paste a Heroicons name from heroicons.com — leave blank for none.") %>
+<% help = local_assigns.fetch(:help_text) { support_t("icons.help") } %>
 <% wrap_preview = local_assigns.fetch(:preview, true) %>
 <% if wrap_preview %>
 <div
@@ -17,7 +17,7 @@
   <% end %>
 >
 <% end %>
-  <label for="<%= input_id %>" class="mb-1.5 block text-sm font-medium text-[var(--surface-content-color)]">Icon</label>
+  <label for="<%= input_id %>" class="mb-1.5 block text-sm font-medium text-[var(--surface-content-color)]"><%= support_t("icons.label") %></label>
   <div class="flex items-start gap-3">
     <%= render "recording_studio_support/shared/icon_preview_frame", name: value %>
 
@@ -26,7 +26,7 @@
         name: input_name,
         id: input_id,
         value: value,
-        placeholder: "credit-card",
+        placeholder: support_t("icons.placeholder"),
         help_text: help,
         error: error
       ) %>

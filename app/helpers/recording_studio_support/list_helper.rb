@@ -51,17 +51,13 @@ module RecordingStudioSupport
       )
     end
 
-    def support_published_badge
-      render FlatPack::Badge::Component.new(text: "Published", style: :success, size: :xs)
-    end
-
     def support_page_status_badge(recording)
       if recording.respond_to?(:current_publishable) && recording.current_publishable
         render RecordingStudioPublishable::StatusBadge::Component.new(
           publishable: recording.current_publishable
         )
       else
-        render FlatPack::Badge::Component.new(text: "Draft", style: :info, size: :xs)
+        render FlatPack::Badge::Component.new(text: Copy.t("pages.draft"), style: :info, size: :xs)
       end
     end
 

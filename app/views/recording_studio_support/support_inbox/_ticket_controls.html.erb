@@ -11,7 +11,7 @@
     placement: :bottom_left,
     trigger_attributes: {
       id: "#{field_prefix}-status-#{ticket.id}",
-      aria: { label: "Status" }
+      aria: { label: support_t("inbox.status") }
     }
   ) do |dropdown| %>
     <% dropdown.with_trigger_label { status_label } %>

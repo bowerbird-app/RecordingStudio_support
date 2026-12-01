@@ -12,7 +12,11 @@ class SupportSectionIconTest < Minitest::Test
     assert_includes source, "normalize_icon"
     assert_includes source, 'tr("_", "-")'
     assert_includes source, "allow_blank: true"
-    assert_includes source, "Heroicons name"
+    assert_includes source, 'Copy.t("errors.icon_format"'
+    assert_includes source, "example:"
+    assert_includes source, 'Copy.t("errors.icon_unknown"'
+    assert_includes source, ":inclusion"
+    assert_includes source, "name: icon"
     assert_includes source, "icon_is_known_flatpack_heroicon"
     assert_includes source, "def self.known_heroicon?"
     assert_includes source, "FlatPack::Heroicons.fetch"

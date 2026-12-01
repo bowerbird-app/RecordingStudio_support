@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioSupportTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.39.3", ::RecordingStudioSupport::VERSION
+    assert_equal "0.39.4", ::RecordingStudioSupport::VERSION
   end
 
   def test_lockfiles_pin_this_gem_version
@@ -474,6 +474,9 @@ class RecordingStudioSupportTest < Minitest::Test
     assert_includes readme, "recording_studio_search"
     assert_includes readme, 'public_layout: "recording_studio/default_layout"'
     assert_includes readme, "recording_studio.support"
+    assert_includes readme, "Support team screens are translatable"
+    assert_includes readme, "site-admin hub stays English"
+    refute_includes readme, "Admin Support screens stay English"
     assert_includes readme, "Internationalization"
     assert_includes readme, '<html data-theme="rounded">'
     assert_includes readme, "config.help_title"

@@ -332,18 +332,19 @@ class PagesTest < Minitest::Test
     )
 
     assert_includes form, 'name: "page[description]"'
-    assert_includes form, 'label: "Description"'
+    assert_includes form, 'support_t("pages.description")'
     assert_includes form, "recording_studio_support/shared/icon_field"
     assert_includes form, 'scope: "page"'
     assert_includes form, "FlatPack::Collapse::Component"
-    assert_includes form, 'title: "Advanced settings"'
+    assert_includes form, 'support_t("pages.advanced")'
     assert_includes form, "border: false"
     assert_includes form, "preset: :content"
+    assert_includes form, 'placeholder: support_t("pages.body_placeholder")'
     assert_includes form, "uploads: { url: uploads_path }"
     assert_includes form, "image"
     refute_includes form, "uploads: false"
-    assert_includes actions, 'text: "Save"'
-    assert_includes actions, 'text: "Cancel"'
+    assert_includes actions, 'support_t("actions.save")'
+    assert_includes actions, 'support_t("messages.new.cancel")'
     refute_includes actions, "ButtonGroup"
     refute_includes actions, "w-full"
   end
@@ -361,10 +362,10 @@ class PagesTest < Minitest::Test
 
     assert_includes form, "recording_studio_support/shared/icon_field"
     assert_includes form, 'scope: "section"'
-    assert_includes icon_field, ">Icon</label>"
+    assert_includes icon_field, 'support_t("icons.label")'
     assert_includes icon_field, "items-start gap-3"
     refute_includes icon_field, "h-11 w-11"
-    assert_includes icon_field, "heroicons.com"
+    assert_includes icon_field, 'support_t("icons.help")'
     assert_includes icon_field, "recording-studio-support--icon-preview"
     assert_includes icon_field, "icon_preview_path"
     assert_includes icon_field, "icon_preview_frame"

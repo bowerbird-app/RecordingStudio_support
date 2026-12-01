@@ -167,6 +167,27 @@ class SupportSectionsDomainTest < ActiveSupport::TestCase
     assert_includes invalid.errors[:icon].join, "Heroicons"
   end
 
+  test "reserved and unsafe slugs keep standard error types" do
+    reserved = RecordingStudioSupport::SupportSection.new(title: "Routes", slug: "new")
+
+    refute_predicate reserved, :valid?
+    assert_includes reserved.errors[:slug], "is reserved"
+    assert(reserved.errors.details[:slug].any? { |entry| entry[:error] == :exclusion })
+
+    unsafe = RecordingStudioSupport::SupportSection.new(title: "Routes", slug: "Not Safe")
+
+    refute_predicate unsafe, :valid?
+    assert_includes unsafe.errors[:slug], "must use URL-safe lowercase slug segments"
+    assert(unsafe.errors.details[:slug].any? { |entry| entry[:error] == :invalid })
+
+    I18n.with_locale(:fr) do
+      french = RecordingStudioSupport::SupportSection.new(title: "Routes", slug: "new")
+
+      refute_predicate french, :valid?
+      assert_includes french.errors[:slug], "est réservé"
+    end
+  end
+
   test "duplicate section titles get distinct slugs" do
     title = "Billing #{SecureRandom.hex(4)}"
     first = record_support_section(@root_recording, title: title)
