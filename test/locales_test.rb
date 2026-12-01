@@ -45,8 +45,7 @@ class LocalesTest < Minitest::Test
       assert_equal "Try another keyword.", Copy.t("search.empty")
       assert_equal "Try another keyword or email us.",
                    Copy.t("search.empty_with_contact_html", contact: "email us")
-      assert_equal "Your support chats", Copy.t("messages.title")
-      assert_equal "Your notes to support, all in one place.", Copy.t("messages.subtitle")
+      assert_equal "Your Support HQ", Copy.t("messages.title")
       assert_equal "Someone", Copy.t("messages.someone")
     end
   end

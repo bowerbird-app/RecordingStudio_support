@@ -44,9 +44,9 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     get "/help/messages"
 
     assert_response :success
-    assert_select "title", text: "Your support chats"
-    assert_select "h1", text: "Your support chats"
-    assert_includes response.body, "Your notes to support, all in one place."
+    assert_select "title", text: "Your Support HQ"
+    assert_select "h1", text: "Your Support HQ"
+    refute_includes response.body, "Your notes to support, all in one place."
     assert_includes response.body, "Start a chat"
     refute_includes response.body, "New ticket"
   end
@@ -78,13 +78,13 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     get "/help/messages"
 
     assert_response :success
-    assert_select "title", text: "Vos chats d’assistance"
-    assert_select "h1", text: "Vos chats d’assistance"
-    assert_includes response.body, "Vos notes à l’assistance, au même endroit."
+    assert_select "title", text: "Votre QG d’assistance"
+    assert_select "h1", text: "Votre QG d’assistance"
+    refute_includes response.body, "Vos notes à l’assistance, au même endroit."
     assert_includes response.body, "Démarrer un chat"
     assert_includes response.body, "Where did my invoice go?"
     assert_includes response.body, "New card did not stick"
-    refute_includes response.body, "Your support chats"
+    refute_includes response.body, "Your Support HQ"
     refute_includes response.body, "Your notes to support, all in one place."
     refute_includes response.body, "Start a chat"
     refute_includes response.body, "New ticket"

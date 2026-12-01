@@ -67,8 +67,7 @@ fr:
         empty: Essayez un autre mot-clé.
         empty_with_contact_html: "Essayez un autre mot-clé ou %{contact}."
       messages:
-        title: Vos chats d’assistance
-        subtitle: Vos notes à l’assistance, au même endroit.
+        title: Votre QG d’assistance
         someone: Quelqu’un
         new_ticket: Démarrer un chat
         empty_title: Pas encore de chat d’assistance

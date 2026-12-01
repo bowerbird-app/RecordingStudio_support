@@ -26,8 +26,7 @@ en:
         empty: Try another keyword.
         empty_with_contact_html: "Try another keyword or %{contact}."
       messages:
-        title: Your support chats
-        subtitle: Your notes to support, all in one place.
+        title: Your Support HQ
         someone: Someone
         new_ticket: Start a chat
         empty_title: No support chats yet

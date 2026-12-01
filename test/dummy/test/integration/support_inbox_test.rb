@@ -55,8 +55,9 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :success
-    assert_select "title", text: "Your support chats"
-    assert_select "h1", text: "Your support chats"
+    assert_select "title", text: "Your Support HQ"
+    assert_select "h1", text: "Your Support HQ"
+    refute_includes response.body, "Your notes to support, all in one place."
     assert_includes response.body, "No support chats yet"
     assert_includes response.body, "Start a chat"
     refute_includes response.body, "New ticket"
@@ -71,7 +72,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "title", text: "Start a chat"
     assert_select "h1", text: "Start a chat"
-    assert_select "[aria-label='Your support chats'][href='/help/messages']"
+    assert_select "[aria-label='Your Support HQ'][href='/help/messages']"
     refute_includes response.body, "New ticket"
   end
 
@@ -100,7 +101,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Quieter crop stuck"
     assert_includes response.body, "The quieter crop is stuck."
-    assert_select "[aria-label='Your support chats'][href='/help/messages']"
+    assert_select "[aria-label='Your Support HQ'][href='/help/messages']"
     refute_includes response.body, "+ Access"
     assert_includes response.body, "Write a message"
 
