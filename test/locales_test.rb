@@ -45,7 +45,7 @@ class LocalesTest < Minitest::Test
       assert_equal "Try another keyword.", Copy.t("search.empty")
       assert_equal "Try another keyword or email us.",
                    Copy.t("search.empty_with_contact_html", contact: "email us")
-      assert_equal "Messages", Copy.t("messages.title")
+      assert_equal "Your support chats", Copy.t("messages.title")
       assert_equal "Your notes to support, all in one place.", Copy.t("messages.subtitle")
       assert_equal "Someone", Copy.t("messages.someone")
     end
@@ -53,13 +53,15 @@ class LocalesTest < Minitest::Test
 
   def test_ticket_inbox_english_copy
     I18n.with_locale(:en) do
-      assert_equal "New ticket", Copy.t("messages.new_ticket")
-      assert_equal "No tickets yet", Copy.t("messages.empty_title")
+      assert_equal "Start a chat", Copy.t("messages.new_ticket")
+      assert_equal "No support chats yet", Copy.t("messages.empty_title")
+      assert_equal "Start a chat when Help isn’t enough.", Copy.t("messages.empty_description")
+      assert_equal "Start a chat", Copy.t("messages.new.title")
       assert_equal "Sent. We’ll take a look.", Copy.t("messages.sent")
       assert_equal "Open", Copy.t("messages.statuses.open")
       assert_equal "Resolved", Copy.t("messages.statuses.resolved")
       assert_equal "Normal", Copy.t("messages.priorities.normal")
-      assert_equal "This conversation already has a ticket.",
+      assert_equal "This conversation already has a chat.",
                    RecordingStudioSupport::Tickets::AlreadyExists.new.message
     end
   end
@@ -67,7 +69,7 @@ class LocalesTest < Minitest::Test
   def test_already_open_uses_english_when_the_locale_has_no_key
     I18n.available_locales |= [:zz]
     I18n.with_locale(:zz) do
-      assert_equal "This conversation already has a ticket.",
+      assert_equal "This conversation already has a chat.",
                    RecordingStudioSupport::Tickets::AlreadyExists.new.message
     end
   end

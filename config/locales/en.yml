@@ -26,16 +26,16 @@ en:
         empty: Try another keyword.
         empty_with_contact_html: "Try another keyword or %{contact}."
       messages:
-        title: Messages
+        title: Your support chats
         subtitle: Your notes to support, all in one place.
         someone: Someone
-        new_ticket: New ticket
-        empty_title: No tickets yet
-        empty_description: Start one when Help isn’t enough.
+        new_ticket: Start a chat
+        empty_title: No support chats yet
+        empty_description: Start a chat when Help isn’t enough.
         sent: Sent. We’ll take a look.
-        already_open: This conversation already has a ticket.
+        already_open: This conversation already has a chat.
         new:
-          title: New ticket
+          title: Start a chat
           subtitle: Tell us what’s up — we’ll take it from there.
           subject: Subject
           priority: Priority

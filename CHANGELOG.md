@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Customer `/help/messages` screens say "Your support chats".
+
+### Changed
+- The signed-in list title and document title, the start button ("Start a chat"), the empty state ("No support chats yet"), the new-chat heading, and the back link use chat wording. A second live thread says "This conversation already has a chat." Keys stay `recording_studio.support.messages.*`. Routes, the staff inbox, and admin screens are unchanged. Hosts that translate those keys should update their strings.
+
 ## [0.39.1] - 2026-12-01
 
 Customer help-thread replies stay on the customer's thread.

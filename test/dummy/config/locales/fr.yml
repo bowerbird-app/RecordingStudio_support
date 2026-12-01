@@ -67,16 +67,16 @@ fr:
         empty: Essayez un autre mot-clé.
         empty_with_contact_html: "Essayez un autre mot-clé ou %{contact}."
       messages:
-        title: Messages
+        title: Vos chats d’assistance
         subtitle: Vos notes à l’assistance, au même endroit.
         someone: Quelqu’un
-        new_ticket: Nouveau ticket
-        empty_title: Pas encore de ticket
-        empty_description: Ouvrez-en un quand l’aide ne suffit pas.
+        new_ticket: Démarrer un chat
+        empty_title: Pas encore de chat d’assistance
+        empty_description: Démarrez un chat quand l’aide ne suffit pas.
         sent: Envoyé. On regarde ça.
-        already_open: Cette conversation a déjà un ticket.
+        already_open: Cette conversation a déjà un chat.
         new:
-          title: Nouveau ticket
+          title: Démarrer un chat
           subtitle: Dites-nous ce qui se passe — on s’en occupe.
           subject: Objet
           priority: Priorité
