@@ -1,5 +1,21 @@
 # Upgrade notes
 
+## 0.39.1
+
+Customer help-thread replies stay on the customer's thread.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.39.1`.
+2. No Support migration. Re-pin the gem. No other host step.
+3. An HTML reply on `/help/messages/:id` returns to that thread. The composer no longer sends the staff inbox path.
+
+### Verify
+
+```bash
+cd test/dummy && bundle exec rails test test/integration/support_inbox_test.rb:64
+```
+
 ## 0.39.0
 
 The oldest-open-ticket admin widget shows age in days.

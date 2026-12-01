@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.39.1] - 2026-12-01
+
+Customer help-thread replies stay on the customer's thread.
+
 ### Fixed
 - A customer follow-up on `/help/messages/:id` returns to that thread. The composer no longer sends the staff inbox path, which returned 403 for customers on an HTML submit.
+
+### Upgrade notes
+- Bump to `0.39.1`. No Support migration. Re-pin the gem. No other host step.
 
 ## [0.39.0] - 2026-11-30
 
