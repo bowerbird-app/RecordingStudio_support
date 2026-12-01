@@ -55,10 +55,25 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :success
-    assert_select "h1", text: "Messages"
-    assert_includes response.body, "No tickets yet"
-    assert_includes response.body, "New ticket"
+    assert_select "title", text: "Your Support HQ"
+    assert_select "h1", text: "Your Support HQ"
+    refute_includes response.body, "Your notes to support, all in one place."
+    assert_includes response.body, "No support chats yet"
+    assert_includes response.body, "Start a chat"
+    refute_includes response.body, "New ticket"
+    refute_includes response.body, "No tickets yet"
     assert_flatpack_rounded_theme
+  end
+
+  test "signed in user sees chat wording on the new page" do
+    sign_in @patron
+    get "/help/messages/new"
+
+    assert_response :success
+    assert_select "title", text: "Start a chat"
+    assert_select "h1", text: "Start a chat"
+    assert_select "[aria-label='Your Support HQ'][href='/help/messages']"
+    refute_includes response.body, "New ticket"
   end
 
   test "signed in user opens a ticket and can send follow up" do
@@ -86,6 +101,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Quieter crop stuck"
     assert_includes response.body, "The quieter crop is stuck."
+    assert_select "[aria-label='Your Support HQ'][href='/help/messages']"
     refute_includes response.body, "+ Access"
     assert_includes response.body, "Write a message"
 
@@ -209,7 +225,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :unprocessable_entity
-    assert_includes response.body, "This conversation already has a ticket."
+    assert_includes response.body, "This conversation already has a chat."
   ensure
     restore_tickets_method(:open!, original)
   end

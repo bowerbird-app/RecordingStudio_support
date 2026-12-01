@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "minitest/mock"
 
 class SupportTicketEventsTest < ActiveSupport::TestCase
   setup do
@@ -254,7 +255,7 @@ class SupportTicketEventsTest < ActiveSupport::TestCase
       opener.send(:create_group!, recording)
     end
 
-    assert_equal "This conversation already has a ticket.", error.message
+    assert_equal "This conversation already has a chat.", error.message
     assert_equal recording.id, RecordingStudioSupport::Tickets.recording_for!(ticket).id
   end
 

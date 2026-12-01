@@ -44,9 +44,11 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     get "/help/messages"
 
     assert_response :success
-    assert_select "h1", text: "Messages"
-    assert_includes response.body, "Your notes to support, all in one place."
-    assert_includes response.body, "New ticket"
+    assert_select "title", text: "Your Support HQ"
+    assert_select "h1", text: "Your Support HQ"
+    refute_includes response.body, "Your notes to support, all in one place."
+    assert_includes response.body, "Start a chat"
+    refute_includes response.body, "New ticket"
   end
 
   test "dummy French locale renders help home an article and messages" do
@@ -76,13 +78,17 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     get "/help/messages"
 
     assert_response :success
-    assert_select "h1", text: "Messages"
-    assert_includes response.body, "Vos notes à l’assistance, au même endroit."
-    assert_includes response.body, "Nouveau ticket"
+    assert_select "title", text: "Votre QG d’assistance"
+    assert_select "h1", text: "Votre QG d’assistance"
+    refute_includes response.body, "Vos notes à l’assistance, au même endroit."
+    assert_includes response.body, "Démarrer un chat"
     assert_includes response.body, "Where did my invoice go?"
     assert_includes response.body, "New card did not stick"
+    refute_includes response.body, "Your Support HQ"
     refute_includes response.body, "Your notes to support, all in one place."
+    refute_includes response.body, "Start a chat"
     refute_includes response.body, "New ticket"
+    refute_includes response.body, "No support chats yet"
     refute_includes response.body, "No tickets yet"
     refute_includes response.body, "Write a message"
 
@@ -99,7 +105,9 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     visible = css_select("main").text
-    assert_includes visible, "Pas encore de ticket"
+    assert_includes visible, "Pas encore de chat d’assistance"
+    assert_includes visible, "Démarrer un chat"
+    refute_match(/\bNo support chats yet\b/, visible)
     refute_match(/\bNo tickets yet\b/, visible)
     refute_match(/\bWrite a message\b/, visible)
   end

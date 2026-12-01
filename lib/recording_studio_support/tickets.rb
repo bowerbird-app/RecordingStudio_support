@@ -17,7 +17,7 @@ module RecordingStudioSupport
       def message
         Copy.t(
           "messages.already_open",
-          default: "This conversation already has a ticket."
+          default: "This conversation already has a chat."
         )
       end
     end
