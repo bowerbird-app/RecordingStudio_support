@@ -485,6 +485,8 @@ t("recording_studio.support.contact.label")
 t("recording_studio.support.messages.title")
 ```
 
+Screen copy calls `Copy.t` or `support_t`. `Copy.defaulted` follows the locale when host config is still the English default; the key is the third argument (`help.title`, `help.subtitle`, `contact.label`). `config/i18n-tasks.yml` tells i18n-tasks about those calls. Ticket status and priority labels (`messages.statuses.*`, `messages.priorities.*`) are shared by the customer thread and the staff inbox status menu.
+
 Hosts own other languages. Copy `recording_studio.support.*` into `config/locales/<locale>.yml` and list that locale in `config.i18n.available_locales`. Do not add `RecordingStudio_Internationalization` as a dependency of this gem — it is optional on the host (the dummy uses it to switch English/French).
 
 `public_help_title`, `public_help_subtitle`, `public_contact_label`, `public_section_subtitle`, and Search `placeholder:` still override the locale when the host sets custom text. A host that leaves the English default follows I18n.

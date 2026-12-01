@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.39.3] - 2026-12-01
+
+The staff inbox status menu follows the ticket status translations.
+
+### Fixed
+- The staff inbox status menu uses `recording_studio.support.messages.statuses.*`, the same keys as the customer thread. English stays "Open" and "Resolved".
+
+### Added
+- `config/i18n-tasks.yml` so i18n-tasks sees `Copy.t`, `support_t`, and the key argument of `Copy.defaulted`. Dynamic `messages.statuses.*` and `messages.priorities.*` labels count as used.
+
+### Upgrade notes
+- Bump to `0.39.3`. No Support migration. Re-pin the gem. Hosts that translate `messages.statuses.*` now see those strings on the staff inbox status menu. English is unchanged.
+
 ## [0.39.2] - 2026-12-01
 
 Customer `/help/messages` list is titled "Your Support HQ".

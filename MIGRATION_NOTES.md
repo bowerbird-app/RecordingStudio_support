@@ -1,5 +1,21 @@
 # Upgrade notes
 
+## 0.39.3
+
+The staff inbox status menu uses the same status translations as the customer thread.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.39.3`.
+2. No Support migration. Re-pin the gem.
+3. English menu labels stay "Open" and "Resolved". A host that translates `recording_studio.support.messages.statuses.*` now sees those strings on the staff inbox status menu.
+
+### Verify
+
+```bash
+bundle exec ruby -Itest test/messages_inbox_test.rb
+```
+
 ## 0.39.2
 
 Customer `/help/messages` list is titled "Your Support HQ".

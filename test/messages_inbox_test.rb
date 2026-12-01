@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require_relative "../app/helpers/recording_studio_support/messages_inbox_helper"
 
 class MessagesInboxTest < Minitest::Test
   def test_support_mount_key
@@ -109,6 +110,27 @@ class MessagesInboxTest < Minitest::Test
     )
   end
 
+  def test_staff_status_menu_uses_customer_status_keys
+    helper = Object.new.extend(RecordingStudioSupport::MessagesInboxHelper)
+    ticket = Struct.new(:status).new("open")
+
+    I18n.with_locale(:en) do
+      assert_equal "Open", helper.support_ticket_status_label_for("open")
+      assert_equal "Resolved", helper.support_ticket_status_label_for(:resolved)
+      assert_equal "Waiting", helper.support_ticket_status_label_for("waiting")
+      assert_equal helper.support_ticket_status_label(ticket),
+                   helper.support_ticket_status_label_for(ticket.status)
+    end
+
+    I18n.backend.store_translations(:en, translated_statuses)
+    assert_equal "Ouvert", helper.support_ticket_status_label_for("open")
+    assert_equal "Résolu", helper.support_ticket_status_label(Struct.new(:status).new("resolved"))
+    assert_equal helper.support_ticket_status_label(ticket),
+                 helper.support_ticket_status_label_for("open")
+  ensure
+    I18n.backend.store_translations(:en, english_statuses)
+  end
+
   def test_open_ticket_grants_the_customer_edit_on_an_inherited_mount
     open_source = File.read(File.expand_path("../lib/recording_studio_support/tickets/open.rb", __dir__))
     grant_source = File.read(
@@ -133,5 +155,15 @@ class MessagesInboxTest < Minitest::Test
     refute File.exist?(
       File.expand_path("../lib/recording_studio_support/messages/open_access_management.rb", __dir__)
     )
+  end
+
+  private
+
+  def translated_statuses
+    { recording_studio: { support: { messages: { statuses: { open: "Ouvert", resolved: "Résolu" } } } } }
+  end
+
+  def english_statuses
+    { recording_studio: { support: { messages: { statuses: { open: "Open", resolved: "Resolved" } } } } }
   end
 end
