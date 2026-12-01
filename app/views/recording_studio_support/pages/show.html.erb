@@ -3,7 +3,7 @@
      title: @page.title,
      back_href: back_path,
      anchor_href: RecordingStudioSupport::Admin::Queries.admin_pages_screen_path,
-     anchor_tooltip: "Close"
+     anchor_tooltip: support_t("messages.new.close")
    ) %>
 <% if can_edit_support_pages? %>
   <% recording_studio_page_nav_right do %>
@@ -15,7 +15,7 @@
         style: :ghost,
         size: :sm,
         type: "submit",
-        aria: { label: "Move to trash" }
+        aria: { label: support_t("pages.trash") }
       ) %>
     <% end %>
   <% end %>
@@ -27,6 +27,6 @@
       <%= support_page_body_html(@page.body) %>
     </div>
   <% else %>
-    <p class="text-sm text-(--surface-content-color)">This page is still waiting on the words.</p>
+    <p class="text-sm text-(--surface-content-color)"><%= support_t("pages.empty_body") %></p>
   <% end %>
 </div>

@@ -1,13 +1,13 @@
 <% support_page_chrome(
-     title: "No access",
-     subtitle: "That help belongs to another workspace.",
+     title: support_t("forbidden.title"),
+     subtitle: support_t("forbidden.subtitle"),
      anchor_href: root_path,
-     anchor_tooltip: "Close"
+     anchor_tooltip: support_t("messages.new.close")
    ) %>
 
 <div class="flex w-full flex-col gap-6">
   <%= render FlatPack::Alert::Component.new(
-    description: "Ask someone with access to that workspace to make the change — or switch to a workspace you can edit.",
+    description: support_t("forbidden.body"),
     style: :danger
   ) %>
 </div>

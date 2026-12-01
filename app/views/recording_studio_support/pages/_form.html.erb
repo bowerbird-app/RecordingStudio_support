@@ -16,7 +16,7 @@
   >
     <%= render FlatPack::TextInput::Component.new(
       name: "page[title]",
-      label: "Title",
+      label: support_t("pages.title"),
       value: @page.title,
       required: true,
       error: @page.errors[:title].presence&.to_sentence
@@ -24,15 +24,16 @@
 
     <%= render FlatPack::TextArea::Component.new(
       name: "page[description]",
-      label: "Description",
+      label: support_t("pages.description"),
       value: @page.description,
       rows: 2
     ) %>
 
     <%= render FlatPack::TextArea::Component.new(
       name: "page[body]",
-      label: "Body",
+      label: support_t("pages.body"),
       value: @page.body,
+      placeholder: support_t("pages.body_placeholder"),
       rich_text: true,
       rich_text_options: {
         preset: :content,
@@ -50,7 +51,7 @@
 
     <%= render FlatPack::Collapse::Component.new(
       id: "page-advanced-settings",
-      title: "Advanced settings",
+      title: support_t("pages.advanced"),
       open: advanced_open,
       border: false
     ) do %>
@@ -58,7 +59,7 @@
         <% if with_section_icons %>
           <%= render FlatPack::Select::Component.new(
             name: "page[section_id]",
-            label: "Section",
+            label: support_t("pages.section"),
             options: support_section_options(section_choices),
             value: local_assigns[:selected_section_id],
             required: true
@@ -69,7 +70,7 @@
                    scope: "page",
                    value: @page.icon,
                    error: @page.errors[:icon].presence&.to_sentence,
-                   help_text: "Paste a Heroicons name from heroicons.com — leave blank for none. Defaults to the section icon.",
+                   help_text: support_t("pages.icon_help"),
                    preview: false %>
       </div>
     <% end %>

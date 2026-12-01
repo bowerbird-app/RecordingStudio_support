@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.39.4] - 2026-12-01
+
+Support team screens follow the host locale.
+
+### Changed
+- Page and section editors, the support inbox, upload errors, flashes, validation messages, and the page body placeholder use `recording_studio.support.*` through `Copy.t` / `support_t`. English is unchanged. Dummy French covers the new keys. The site-admin hub stays English.
+
+### Upgrade notes
+- Bump to `0.39.4`. No Support migration. Re-pin the gem. Hosts that translate Support should copy the new page, section, inbox, upload, icon, forbidden, action, and error keys from `config/locales/en.yml`.
+
 ## [0.39.3] - 2026-12-01
 
 The staff inbox status menu follows the ticket status translations.

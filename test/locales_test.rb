@@ -73,6 +73,43 @@ class LocalesTest < Minitest::Test
     end
   end
 
+  def test_staff_screen_english_copy
+    I18n.with_locale(:en) do
+      assert_equal "New page", Copy.t("pages.new")
+      assert_equal "Edit page", Copy.t("pages.edit")
+      assert_equal "Advanced settings", Copy.t("pages.advanced")
+      assert_equal "Start writing…", Copy.t("pages.body_placeholder")
+      assert_equal "Save", Copy.t("actions.save")
+      assert_equal "Close", Copy.t("messages.new.close")
+      assert_equal "Cancel", Copy.t("messages.new.cancel")
+      assert_equal "Draft", Copy.t("pages.draft")
+      assert_equal "Saved. That should help someone.", Copy.t("pages.saved")
+      assert_equal "Section updated.", Copy.t("sections.updated")
+      assert_equal "Ticket updated.", Copy.t("inbox.updated")
+      assert_equal "Choose a picture.", Copy.t("uploads.missing")
+      assert_equal "must use URL-safe lowercase slug segments", Copy.t("errors.slug_format")
+      assert_equal "is reserved", Copy.t("errors.slug_reserved")
+      assert_equal "must be a Heroicons name like credit-card",
+                   Copy.t("errors.icon_format", example: "credit-card")
+      assert_equal "\"book\" is not a known FlatPack icon",
+                   Copy.t("errors.icon_unknown", name: "book")
+      assert_includes Copy.t("icons.help"), "heroicons.com"
+      assert_includes Copy.t("pages.icon_help"), "Defaults to the section icon"
+    end
+  end
+
+  def test_dummy_french_translates_staff_screens
+    french = locale_tree(File.join(dummy_locales_dir, "fr.yml"), "fr")
+
+    assert_equal "Nouvelle page", french.dig("pages", "new")
+    assert_equal "Commencez à écrire…", french.dig("pages", "body_placeholder")
+    assert_equal "Réglages avancés", french.dig("pages", "advanced")
+    assert_equal "Brouillon", french.dig("pages", "draft")
+    assert_equal "Enregistrer", french.dig("actions", "save")
+    assert_match(/\A« %\{name\} » n’est pas une icône FlatPack connue\z/, french.dig("errors", "icon_unknown"))
+    assert_equal "est réservé", french.dig("errors", "slug_reserved")
+  end
+
   def test_component_text_overrides_win_including_nil
     assert_equal "Hi, how can we help?", Copy.value(Copy::UNSET, "help.title")
     assert_equal "Acme help", Copy.value("Acme help", "help.title")

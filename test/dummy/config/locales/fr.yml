@@ -90,6 +90,61 @@ fr:
           low: Basse
           normal: Normale
           high: Haute
+      actions:
+        save: Enregistrer
+      errors:
+        slug_format: doit utiliser des segments d’URL en minuscules
+        slug_reserved: est réservé
+        icon_format: "doit être un nom Heroicons, comme %{example}"
+        icon_unknown: "« %{name} » n’est pas une icône FlatPack connue"
+      forbidden:
+        title: Pas d’accès
+        subtitle: Cette aide appartient à un autre espace.
+        body: Demandez à quelqu’un qui a accès à cet espace de faire le changement, ou passez à un espace que vous pouvez modifier.
+      icons:
+        label: Icône
+        placeholder: credit-card
+        help: Collez un nom Heroicons depuis heroicons.com. Laissez vide pour aucune.
+      inbox:
+        title: Messages d’assistance
+        subtitle: Boîte de réception des personnes qui ont écrit depuis l’aide.
+        status: Statut
+        updated: Ticket mis à jour.
+        failed: Mise à jour impossible.
+      pages:
+        new: Nouvelle page
+        new_subtitle: Écrivez-la comme à un collègue.
+        edit: Modifier la page
+        title: Titre
+        description: Description
+        body: Texte
+        body_placeholder: Commencez à écrire…
+        advanced: Réglages avancés
+        section: Section
+        icon_help: Collez un nom Heroicons depuis heroicons.com. Laissez vide pour aucune. Par défaut, l’icône de la section.
+        empty_body: Cette page attend encore ses mots.
+        empty_title: Rien ici pour l’instant
+        empty_description: Ajoutez une page pour commencer.
+        draft: Brouillon
+        trash: Mettre à la corbeille
+        saved: Enregistré. Ça devrait aider quelqu’un.
+        updated: Mis à jour. Bien vu.
+        trashed: Cette page est à la corbeille.
+        need_section: Ajoutez une section d’abord, puis écrivez une page.
+        invalid: Enregistrement impossible. Donnez un titre à la page et réessayez.
+      sections:
+        new: Nouvelle section
+        new_subtitle: Un endroit pour les pages d’un même sujet.
+        edit: Modifier la section
+        name: Nom
+        ready: Section prête. Ajoutez une page quand vous voulez.
+        updated: Section mise à jour.
+        trashed: Cette section est à la corbeille, avec ses pages.
+        invalid: Enregistrement impossible. Vérifiez le nom et l’icône, puis réessayez.
+      uploads:
+        missing: Choisissez une image.
+        type: Ce type de fichier n’est pas autorisé.
+        too_large: Cette image est trop volumineuse.
     messages:
       contact:
         title: Contact

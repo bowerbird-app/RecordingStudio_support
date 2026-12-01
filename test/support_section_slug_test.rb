@@ -16,7 +16,7 @@ class SupportSectionSlugTest < Minitest::Test
     refute_includes show, "Open live page"
     assert_includes show, 'icon: "trash"'
     assert_includes show, "icon_only: true"
-    assert_includes show, 'label: "Move to trash"'
+    assert_includes show, 'support_t("pages.trash")'
   end
 
   def test_public_help_index_has_no_close_anchor

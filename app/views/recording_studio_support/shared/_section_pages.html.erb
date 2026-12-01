@@ -4,12 +4,12 @@
   <%= render "recording_studio_support/shared/link_list", items: list_items %>
 <% elsif query.present? %>
   <%= render FlatPack::EmptyState::Component.new(
-    title: "Nothing matches that",
-    description: "Try another word."
+    title: support_t("empty.no_match_title"),
+    description: support_t("empty.no_match_description")
   ) %>
 <% else %>
   <%= render FlatPack::EmptyState::Component.new(
-    title: "Nothing here yet",
-    description: "Add a page to get going."
+    title: support_t("pages.empty_title"),
+    description: support_t("pages.empty_description")
   ) %>
 <% end %>

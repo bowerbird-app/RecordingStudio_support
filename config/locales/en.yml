@@ -49,3 +49,58 @@ en:
           low: Low
           normal: Normal
           high: High
+      actions:
+        save: Save
+      errors:
+        slug_format: must use URL-safe lowercase slug segments
+        slug_reserved: is reserved
+        icon_format: "must be a Heroicons name like %{example}"
+        icon_unknown: '"%{name}" is not a known FlatPack icon'
+      forbidden:
+        title: No access
+        subtitle: That help belongs to another workspace.
+        body: Ask someone with access to that workspace to make the change — or switch to a workspace you can edit.
+      icons:
+        label: Icon
+        placeholder: credit-card
+        help: Paste a Heroicons name from heroicons.com — leave blank for none.
+      inbox:
+        title: Support messages
+        subtitle: Inbox for people who wrote from Help.
+        status: Status
+        updated: Ticket updated.
+        failed: Could not update.
+      pages:
+        new: New page
+        new_subtitle: Write it like you'd tell a teammate.
+        edit: Edit page
+        title: Title
+        description: Description
+        body: Body
+        body_placeholder: Start writing…
+        advanced: Advanced settings
+        section: Section
+        icon_help: Paste a Heroicons name from heroicons.com — leave blank for none. Defaults to the section icon.
+        empty_body: This page is still waiting on the words.
+        empty_title: Nothing here yet
+        empty_description: Add a page to get going.
+        draft: Draft
+        trash: Move to trash
+        saved: Saved. That should help someone.
+        updated: Updated. Nice catch.
+        trashed: That page is in the trash.
+        need_section: Add a section first, then you can write a page.
+        invalid: Couldn't save that page. Give it a title and try again.
+      sections:
+        new: New section
+        new_subtitle: A home for pages on one topic.
+        edit: Edit section
+        name: Name
+        ready: Section ready. Add a page when you are.
+        updated: Section updated.
+        trashed: That section is in the trash, pages and all.
+        invalid: Couldn't save that section. Check the name and icon, then try again.
+      uploads:
+        missing: Choose a picture.
+        type: That file type is not allowed.
+        too_large: That picture is too large.

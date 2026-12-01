@@ -1,5 +1,22 @@
 # Upgrade notes
 
+## 0.39.4
+
+Support team screens under `/admin/support` follow the host locale.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.39.4`.
+2. No Support migration. Re-pin the gem.
+3. Copy the new `recording_studio.support` keys for pages, sections, inbox, uploads, forbidden, icons, actions, and errors from `config/locales/en.yml` into each host locale. That includes `pages.body_placeholder`. English screens stay the same when those keys are missing. The site-admin hub stays English. Article titles and bodies stay data.
+
+### Verify
+
+```bash
+bundle exec ruby -Itest test/locales_test.rb
+cd test/dummy && bundle exec rails test test/integration/support_pages_ui_test.rb test/models/support_icon_test.rb test/models/support_sections_domain_test.rb
+```
+
 ## 0.39.3
 
 The staff inbox status menu uses the same status translations as the customer thread.

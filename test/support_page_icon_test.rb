@@ -15,18 +15,18 @@ class SupportPageIconTest < Minitest::Test
 
     assert_includes form, "recording_studio_support/shared/icon_field"
     assert_includes form, 'scope: "page"'
-    assert_includes form, "Defaults to the section icon"
+    assert_includes form, 'support_t("pages.icon_help")'
     assert_includes form, "recording-studio-support--icon-preview"
     assert_includes form, "support_section_icon_map"
     assert_includes form, "FlatPack::Collapse::Component"
-    assert_includes form, 'title: "Advanced settings"'
+    assert_includes form, 'support_t("pages.advanced")'
     assert_includes form, "open: advanced_open"
     assert_includes form, "border: false"
     assert_includes form, 'id: "page-advanced-settings"'
     # Section + Icon sit after Body, inside Advanced settings.
-    body_index = form.index('label: "Body"')
-    advanced_index = form.index('title: "Advanced settings"')
-    section_index = form.index('label: "Section"')
+    body_index = form.index('support_t("pages.body")')
+    advanced_index = form.index('support_t("pages.advanced")')
+    section_index = form.index('support_t("pages.section")')
     icon_index = form.index('scope: "page"')
     assert body_index
     assert advanced_index

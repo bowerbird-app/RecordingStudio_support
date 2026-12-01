@@ -2,10 +2,10 @@
      title: @section.title,
      back_href: RecordingStudioSupport::Admin::Queries.admin_sections_screen_path,
      anchor_href: RecordingStudioSupport::Admin::Queries.admin_sections_screen_path,
-     anchor_tooltip: "Close"
+     anchor_tooltip: support_t("messages.new.close")
    ) %>
 <% if can_edit_support_pages? %>
-  <% register_page_nav "New page", new_page_path(section_id: @section_recording.id), role: :primary %>
+  <% register_page_nav support_t("pages.new"), new_page_path(section_id: @section_recording.id), role: :primary %>
 <% end %>
 
 <div class="flex w-full flex-col gap-6">

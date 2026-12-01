@@ -22,7 +22,7 @@ module RecordingStudioSupport
 
     validates :title, presence: true
     validates :slug, presence: true
-    validates :slug, format: { with: SLUG_FORMAT, message: "must use URL-safe lowercase slug segments" }
+    validates :slug, format: { with: SLUG_FORMAT, message: ->(*) { Copy.t("errors.slug_format") } }
     validate :slug_is_not_reserved
 
     before_validation :assign_slug_from_title
@@ -76,7 +76,7 @@ module RecordingStudioSupport
       return if slug.blank?
       return unless RESERVED_SLUGS.include?(slug)
 
-      errors.add(:slug, "is reserved")
+      errors.add(:slug, :exclusion, message: Copy.t("errors.slug_reserved"))
     end
   end
 end

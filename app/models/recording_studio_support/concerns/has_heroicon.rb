@@ -9,7 +9,10 @@ module RecordingStudioSupport
 
       included do
         validates :icon,
-                  format: { with: ICON_FORMAT, message: "must be a Heroicons name like credit-card" },
+                  format: {
+                    with: ICON_FORMAT,
+                    message: ->(*) { Copy.t("errors.icon_format", example: "credit-card") }
+                  },
                   allow_blank: true
         validate :icon_is_known_flatpack_heroicon
 
@@ -35,7 +38,7 @@ module RecordingStudioSupport
         return unless icon.match?(ICON_FORMAT)
         return if HasHeroicon.known_heroicon?(icon)
 
-        errors.add(:icon, "\"#{icon}\" is not a known FlatPack icon")
+        errors.add(:icon, :inclusion, message: Copy.t("errors.icon_unknown", name: icon))
       end
     end
   end
