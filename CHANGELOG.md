@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A customer follow-up on `/help/messages/:id` returns to that thread. The composer no longer sends the staff inbox path, which returned 403 for customers on an HTML submit.
+
 ## [0.39.0] - 2026-11-30
 
 The oldest-open-ticket admin widget shows age in days.
