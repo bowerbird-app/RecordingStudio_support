@@ -7,10 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.39.2] - 2026-12-01
+
 Customer `/help/messages` list is titled "Your Support HQ".
 
 ### Changed
-- The signed-in list title and document title are "Your Support HQ". The list has no subtitle. The start button is "Start a chat", the empty state is "No support chats yet", the new-chat heading is "Start a chat", and the back link uses the list title. A second live thread says "This conversation already has a chat." The old `messages.subtitle` key is gone. Routes, the staff inbox, and admin screens are unchanged. Hosts that translate the list title should update that string and drop `messages.subtitle`.
+- The signed-in list title and document title are "Your Support HQ". The list has no subtitle. The start button is "Start a chat", the empty state is "No support chats yet", the new-chat heading is "Start a chat", and the back link uses the list title. A second live thread says "This conversation already has a chat." The old `messages.subtitle` key is gone. Routes, the staff inbox, and admin screens are unchanged.
+
+### Upgrade notes
+- Bump to `0.39.2`. No Support migration. Re-pin the gem. Hosts that translate `recording_studio.support.messages.title` should update that string and drop `messages.subtitle`.
 
 ## [0.39.1] - 2026-12-01
 

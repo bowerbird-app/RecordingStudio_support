@@ -1,5 +1,21 @@
 # Upgrade notes
 
+## 0.39.2
+
+Customer `/help/messages` list is titled "Your Support HQ".
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.39.2`.
+2. No Support migration. Re-pin the gem.
+3. The customer list title and document title are "Your Support HQ". The list subtitle is gone. The button stays "Start a chat". Hosts that translate `recording_studio.support.messages.title` should update that string and drop `messages.subtitle`.
+
+### Verify
+
+```bash
+cd test/dummy && bundle exec rails test test/integration/support_inbox_test.rb:50 test/integration/customer_i18n_test.rb:26
+```
+
 ## 0.39.1
 
 Customer help-thread replies stay on the customer's thread.
