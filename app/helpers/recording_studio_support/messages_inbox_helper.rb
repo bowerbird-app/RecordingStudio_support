@@ -78,10 +78,7 @@ module RecordingStudioSupport
     end
 
     def support_ticket_status_label(ticket)
-      key = "messages.statuses.#{ticket.status}"
-      return Copy.t(key) if I18n.exists?("recording_studio.support.#{key}")
-
-      ticket.status.to_s.humanize
+      support_ticket_status_label_for(ticket.status)
     end
 
     def support_ticket_priority_label(priority)
@@ -117,10 +114,10 @@ module RecordingStudioSupport
     end
 
     def support_ticket_status_label_for(status)
-      {
-        "open" => "Open",
-        "resolved" => "Resolved"
-      }.fetch(status.to_s, status.to_s.humanize)
+      key = "messages.statuses.#{status}"
+      return Copy.t(key) if I18n.exists?("recording_studio.support.#{key}")
+
+      status.to_s.humanize
     end
 
     def support_ticket_priority_options

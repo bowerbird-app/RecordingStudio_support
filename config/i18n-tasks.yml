@@ -1,0 +1,22 @@
+# i18n-tasks finds missing and unused keys: https://github.com/glebm/i18n-tasks
+# Copy.t and support_t take a key under recording_studio.support.
+# Copy.defaulted(value, default, key) — the key is the third argument.
+# The first two arguments contain no commas.
+# Status and priority labels are built at runtime, so they are not string literals.
+
+<% I18n::Tasks.add_scanner "I18n::Tasks::Scanners::PatternMapper",
+     patterns: [
+       ['\b(?:Copy\.t|support_t)[( ]\s*%{key}', "recording_studio.support.%{key}"],
+       ['\bCopy\.defaulted\(\s*[^,]+,\s*[^,]+,\s*%{key}', "recording_studio.support.%{key}"]
+     ] %>
+
+base_locale: en
+
+search:
+  paths:
+    - app/
+    - lib/
+
+ignore_unused:
+  - "recording_studio.support.messages.statuses.*"
+  - "recording_studio.support.messages.priorities.*"
