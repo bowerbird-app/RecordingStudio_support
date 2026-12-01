@@ -89,15 +89,23 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "+ Access"
     assert_includes response.body, "Write a message"
 
+    thread_path = "/help/messages/#{ticket.id}"
+    return_tos = css_select("input[type=hidden][name=return_to]").map { |input| input["value"] }
+    assert_equal [thread_path], return_tos.uniq
+    return_to = return_tos.first
+
     group = RecordingStudioSupport::Tickets.group_recording_for(ticket)
     assert_difference -> { RecordingStudioMessages.message_recordings(group).count }, +1 do
       post "/recording_studio_messages/message_groups/#{group.id}/messages", params: {
         message: { body: "Still stuck on the quieter crop." },
-        return_to: "/admin/support/messages?group_id=#{group.id}"
+        return_to: return_to
       }
     end
 
-    assert_redirected_to "/admin/support/messages?group_id=#{group.id}"
+    assert_redirected_to thread_path
+    follow_redirect!
+    assert_response :success
+    assert_includes response.body, "Still stuck on the quieter crop."
   end
 
   test "opening a second ticket creates a second group" do

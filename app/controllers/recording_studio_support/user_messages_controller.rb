@@ -12,7 +12,6 @@ module RecordingStudioSupport
 
     before_action :require_signed_in_actor!
     before_action :set_ticket, only: :show
-    helper_method :support_inbox_return_to
 
     def index
       @tickets = RecordingStudioSupport::Tickets.for_actor(current_support_actor)
@@ -84,14 +83,6 @@ module RecordingStudioSupport
 
     def ticket_params
       params.fetch(:ticket, {}).permit(:subject, :body, :priority)
-    end
-
-    def support_inbox_return_to
-      path = RecordingStudioSupport.configuration.pages_path.to_s.chomp("/")
-      base = "#{path}/messages"
-      return base if @group_recording.blank?
-
-      "#{base}?group_id=#{@group_recording.id}"
     end
 
     def require_signed_in_actor!
