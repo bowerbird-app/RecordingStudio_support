@@ -40,6 +40,24 @@ class MessagesInboxTest < Minitest::Test
     assert_includes type.default_channels, :in_app
     assert_includes type.default_channels, :email
     assert_includes type.available_channels, :email
+    assert_equal "recording_studio.support.notifications.message_received.label", type.label_key
+    assert_equal "recording_studio.support.notifications.message_received.description", type.description_key
+
+    I18n.with_locale(:en) do
+      assert_equal "Message received", type.localized_label
+      assert_equal "A new message arrived in a conversation you can see.", type.localized_description
+    end
+  end
+
+  def test_support_does_not_pass_stored_notification_text
+    root = File.expand_path("..", __dir__)
+    files = Dir.glob(File.join(root, "{lib,app,test,docs}/**/*.{rb,erb,yml,md}"))
+
+    files.each do |path|
+      text = File.read(path)
+      refute_match(/register_notification_type\([\s\S]*?\b(?:label|description):/, text, path)
+      refute_match(/RecordingStudioNotifications\.notify(?:_each|_fan_out)?\(/, text, path)
+    end
   end
 
   def test_support_team_check_does_not_grant_on_the_group

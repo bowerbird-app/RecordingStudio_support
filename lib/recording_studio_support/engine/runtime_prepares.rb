@@ -36,8 +36,8 @@ module RecordingStudioSupport
 
       RecordingStudioNotifications.register_notification_type(
         RecordingStudioMessages::MESSAGE_RECEIVED_TYPE,
-        label: "Message received",
-        description: "A new message arrived in a conversation you can see.",
+        label_key: "recording_studio.support.notifications.message_received.label",
+        description_key: "recording_studio.support.notifications.message_received.description",
         icon: :chat_bubble_left, category: :general, scope: :root,
         default_channels: %i[in_app email], available_channels: %i[in_app email]
       )

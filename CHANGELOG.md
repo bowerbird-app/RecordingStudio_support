@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-03
+
+Message-received preference text comes from this gem's locale.
+
+### Changed
+- `:message_received` registers `label_key` and `description_key`. The English strings live in `config/locales/en.yml` under `recording_studio.support.notifications.message_received`. Notifications renders them in the viewer's locale.
+- `recording_studio_notifications` is `>= 0.23.0`, `< 2.0`. `recording_studio_messages` is `>= 0.45.0`, `< 2.0`. Development and the dummy pin Notifications `v0.23.0` and Messages `v0.45.0`. Messages 0.45.0 stores each notice as translation keys. Support does not call `notify`.
+- Customer and staff threads render Messages `message_center` instead of `desk`. The height local is `message_center_height_class`. The thread frame id is `messages-message-center-panel`.
+
+### Upgrade notes
+- Bump to `0.40.0`. There is no Support migration.
+- Install Notifications `0.23.0` or newer and Messages `0.45.0` or newer. Run `bin/rails generate recording_studio_notifications:migrations`, then `bin/rails db:migrate`. Migration `20261203010000` deletes every notification, delivery, and reply. Preference rows stay. `down` is irreversible.
+- Copy `recording_studio.support.notifications.message_received.label` and `recording_studio.support.notifications.message_received.description` into each host locale. English is "Message received" and "A new message arrived in a conversation you can see."
+
 ## [0.39.4] - 2026-12-01
 
 Support team screens follow the host locale.

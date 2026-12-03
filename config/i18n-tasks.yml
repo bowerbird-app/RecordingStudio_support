@@ -20,3 +20,4 @@ search:
 ignore_unused:
   - "recording_studio.support.messages.statuses.*"
   - "recording_studio.support.messages.priorities.*"
+  - "recording_studio.support.notifications.message_received.*"

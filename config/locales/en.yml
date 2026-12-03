@@ -22,6 +22,10 @@ en:
       contact:
         label: Contact support
         prompt: "Need something else in %{title}?"
+      notifications:
+        message_received:
+          label: Message received
+          description: A new message arrived in a conversation you can see.
       search:
         empty: Try another keyword.
         empty_with_contact_html: "Try another keyword or %{contact}."

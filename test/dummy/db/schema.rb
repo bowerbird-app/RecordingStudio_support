@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_17_000024) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -406,27 +406,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_000024) do
     t.uuid "actor_id"
     t.string "actor_type"
     t.datetime "archived_at"
-    t.text "body"
+    t.string "body_key"
     t.datetime "cleared_at"
     t.datetime "created_at", null: false
     t.string "idempotency_key"
+    t.boolean "inbox", default: true, null: false
     t.jsonb "metadata", default: {}, null: false
     t.uuid "notifiable_id"
     t.string "notifiable_type"
     t.string "notification_type", null: false
+    t.jsonb "params", default: {}, null: false
     t.datetime "read_at"
     t.uuid "recipient_id", null: false
     t.string "recipient_type", null: false
     t.uuid "recording_id"
     t.uuid "root_recording_id"
-    t.string "title", null: false
+    t.string "thread_key"
+    t.string "title_key", null: false
     t.datetime "updated_at", null: false
     t.string "url"
-    t.boolean "inbox", default: true, null: false
+    t.index ["recipient_type", "recipient_id", "created_at", "id"], name: "idx_rsn_notifications_inbox", order: { created_at: :desc, id: :desc }, where: "((archived_at IS NULL) AND (inbox = true))"
     t.index ["recipient_type", "recipient_id", "idempotency_key"], name: "idx_rsn_notifications_idempotency", unique: true, where: "(idempotency_key IS NOT NULL)"
     t.index ["recipient_type", "recipient_id", "notification_type"], name: "idx_rsn_notifications_recipient_type"
+    t.index ["recipient_type", "recipient_id"], name: "idx_rsn_notifications_unread", where: "((read_at IS NULL) AND (cleared_at IS NULL) AND (archived_at IS NULL) AND (inbox = true))"
     t.index ["recording_id"], name: "idx_rsn_notifications_recording"
     t.index ["root_recording_id", "created_at"], name: "idx_rsn_notifications_root_created"
+  end
+
+  create_table "recording_studio_notifications_replies", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "channel", null: false
+    t.datetime "created_at", null: false
+    t.string "idempotency_key", null: false
+    t.uuid "notification_id", null: false
+    t.string "reason"
+    t.string "status", null: false
+    t.datetime "updated_at", null: false
+    t.index ["channel", "idempotency_key"], name: "idx_rsn_replies_channel_idempotency", unique: true
+    t.index ["notification_id"], name: "idx_rsn_replies_notification"
   end
 
   create_table "recording_studio_notifications_preferences", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -708,6 +724,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_000024) do
   add_foreign_key "recording_studio_events", "recording_studio_recordings", column: "recording_id"
   add_foreign_key "recording_studio_events", "recording_studio_recordings", column: "root_recording_id"
   add_foreign_key "recording_studio_notifications_deliveries", "recording_studio_notifications_notifications", column: "notification_id"
+  add_foreign_key "recording_studio_notifications_replies", "recording_studio_notifications_notifications", column: "notification_id"
   add_foreign_key "recording_studio_publishable_publishables", "recording_studio_recordings", column: "social_image_attachment_recording_id", name: "fk_rs_publishables_social_image_attachment_recording"
   add_foreign_key "recording_studio_recordings", "recording_studio_recordings", column: "parent_recording_id"
   add_foreign_key "recording_studio_recordings", "recording_studio_recordings", column: "root_recording_id"

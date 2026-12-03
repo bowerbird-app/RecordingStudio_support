@@ -34,7 +34,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     assert_response :success
     refute_includes response.body, "Write a message"
     refute_includes response.body, "flat-pack--chat-sender"
-    refute_includes response.body, "messages-desk-panel"
+    refute_includes response.body, "messages-message-center-panel"
   end
 
   test "logged out inboxes redirect to sign in" do
@@ -273,7 +273,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     )
 
     get "/recording_studio_messages/message_groups/#{group.id}",
-        headers: { "Turbo-Frame" => "messages-desk-panel" }
+        headers: { "Turbo-Frame" => "messages-message-center-panel" }
 
     assert_response :success
     assert_includes response.body, "Not a ticket"
