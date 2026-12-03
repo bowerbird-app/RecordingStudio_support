@@ -1,5 +1,24 @@
 # Upgrade notes
 
+## 0.40.1
+
+Docs sidebar grouping and Support Ticket wording.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.40.1`.
+2. There is no Support migration. Re-pin the gem.
+3. Ticket message tools stay `list_support_ticket_messages`, `reply_to_support_ticket`, `mark_support_ticket_read`, and `count_unread_support_tickets`. They now use the OpenAPI tag and group Support Ticket. There is no Support Messages group.
+4. Public page list, show, and search use the OpenAPI group Support Pages. Scalar still labels the page collection Support Page. Operations pages stay in Support. Tool titles such as Create support page are unchanged.
+5. Support Ticket type docs and Open support ticket include `if you have a question. Open a support ticket`.
+
+### Verify
+
+```bash
+bundle exec ruby -Itest test/mcp_copy_test.rb test/operation_docs_test.rb test/api_test.rb
+cd test/dummy && bundle exec rails test test/integration/support_operation_docs_test.rb test/integration/support_ticket_messages_api_test.rb
+```
+
 ## 0.40.0
 
 Message-received preference text comes from Support's locale. Notifications 0.23 rejects stored title and body text.

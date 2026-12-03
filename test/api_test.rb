@@ -101,7 +101,7 @@ class ApiTest < Minitest::Test
     assert_includes prepares, "RecordingStudioSupport::Metrics.register!"
     refute_includes engine, "RecordingStudioMetrics::Api.register!"
     assert_includes api, "SUPPORT_OPENAPI = { tags: [\"Support\"], tag: { group: \"Support\" } }"
-    assert_includes api, "PUBLIC_PAGE_TAG = \"Support Page\""
+    assert_includes api, "PUBLIC_PAGE_TAG = \"Support Pages\""
     assert_includes api, "PUBLIC_TICKET_TAG = \"Support Ticket\""
     assert_includes registration, "RecordingStudioApi.register_recordable_type_api"
     assert_includes registration, "register_resource_handler"

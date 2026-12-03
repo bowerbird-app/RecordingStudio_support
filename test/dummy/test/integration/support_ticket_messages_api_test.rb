@@ -284,7 +284,7 @@ class SupportTicketMessagesApiTest < ActionDispatch::IntegrationTest
       RecordingStudioSupport::Api::TicketMessages::NAMES.each do |name|
         endpoint = RecordingStudioApi.registered_endpoint(name, api: api)
         assert endpoint, "#{name} missing on #{api}"
-        assert_equal ["Support Messages"], endpoint.openapi_tags
+        assert_equal ["Support Ticket"], endpoint.openapi_tags
         endpoint.validate!
       end
     end

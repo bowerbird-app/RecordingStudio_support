@@ -21,7 +21,8 @@ module RecordingStudioSupport
         "A SupportTicket is a signed-in help request. open_support_ticket creates the ticket, " \
         "a tagged conversation, and the first message. Later replies use reply_to_support_ticket " \
         "with this ticket's recording id. Tickets no longer store a message group id; the " \
-        "conversation is the group tagged support_ticket on this ticket."
+        "conversation is the group tagged support_ticket on this ticket. " \
+        "if you have a question. Open a support ticket"
 
       BY_TYPE = {
         "RecordingStudioSupport::SupportCenter" => CENTER,

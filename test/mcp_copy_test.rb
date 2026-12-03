@@ -105,6 +105,11 @@ class McpCopyTest < Minitest::Test
       refute_includes text, "public token"
     end
     assert_includes type, "A SupportTicket is a signed-in help request"
+    question = "if you have a question. Open a support ticket"
+    assert_includes type, question
+    assert_equal 1, type.scan(question).size
+    refute_includes operations, question
+    refute_includes tickets, question
     assert_includes messages, "reopens it"
     tools = File.read(File.expand_path("../lib/recording_studio_support/mcp_copy/registration.rb", __dir__))
     assert_includes copy, "register_tool"
