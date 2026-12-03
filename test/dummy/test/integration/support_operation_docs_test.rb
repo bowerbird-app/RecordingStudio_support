@@ -11,8 +11,8 @@ class SupportOperationDocsTest < ActiveSupport::TestCase
   SUPPORT = "Support"
 
   EXPECTED = {
-    [:public, PAGE, :index] => [SUPPORT, "List support pages"],
-    [:public, PAGE, :show] => [SUPPORT, "Show support page"],
+    [:public, PAGE, :index] => ["Support Pages", "List support pages"],
+    [:public, PAGE, :show] => ["Support Pages", "Show support page"],
     [:public, TICKET, :index] => ["Support Ticket", "List support tickets"],
     [:public, TICKET, :show] => ["Support Ticket", "Show support ticket"],
     [:public, TICKET, :create] => ["Support Ticket", "Open support ticket"],
@@ -94,9 +94,10 @@ class SupportOperationDocsTest < ActiveSupport::TestCase
     ticket = RecordingStudioApi.recordable_registration_for(TICKET, api: :public)
     endpoint = RecordingStudioApi.registered_endpoint(:search_support_pages, api: :public)
     messages = RecordingStudioApi.registered_endpoint(:list_support_ticket_messages, api: :public)
-    page_tag = ["Support Page"]
+    page_tag = ["Support Pages"]
+    resource_page_tag = ["Support Page"]
     ticket_tag = ["Support Ticket"]
-    messages_tag = ["Support Messages"]
+    messages_tag = ["Support Ticket"]
 
     assert_equal %i[index show], page.operations
     assert_equal %i[create index show], ticket.operations
@@ -109,7 +110,7 @@ class SupportOperationDocsTest < ActiveSupport::TestCase
     assert_equal "Support Ticket", ticket.openapi.dig(:tag, :group)
     assert_equal ticket_tag, mcp_type_tags(:public, TICKET)
     assert_equal messages_tag, messages.openapi_tags
-    assert_equal "Support Messages", messages.openapi.dig(:tag, :group)
+    assert_equal "Support Ticket", messages.openapi.dig(:tag, :group)
     assert_equal ["Support"], mcp_type_tags(:operations, PAGE)
     assert_equal ["Support"], mcp_type_tags(:operations, TICKET)
 
@@ -124,7 +125,9 @@ class SupportOperationDocsTest < ActiveSupport::TestCase
     message_operations = public_message_operations(document)
     message_tags = message_operations.flat_map { |_path, _verb, operation| Array(operation[:tags]) }.uniq
 
-    assert_equal page_tag, page_tags
+    assert_includes page_tags, "Support Pages"
+    assert_includes page_tags, "Support Page"
+    assert_equal resource_page_tag, (page_tags - page_tag)
     assert_includes page_titles, "List support pages"
     assert_includes page_titles, "Show support page"
     assert_includes page_titles, "Search support pages"
@@ -135,7 +138,7 @@ class SupportOperationDocsTest < ActiveSupport::TestCase
     assert_includes ticket_titles, "Open support ticket"
     assert_equal messages_tag, message_tags
     assert_equal 4, message_operations.size
-    assert_equal SUPPORT, groups.fetch("Support Page")
+    assert_equal "Support Pages", groups.fetch("Support Page")
     assert_equal "Support Ticket", groups.fetch("Support Ticket")
     refute_includes groups.keys, "Support"
     Array(document[:"x-tagGroups"]).each do |group|
@@ -149,7 +152,7 @@ class SupportOperationDocsTest < ActiveSupport::TestCase
     endpoint = RecordingStudioApi.registered_endpoint(:search_support_pages, api: :public)
     assert_equal "Search support pages", endpoint.openapi[:title]
     assert_equal "Search support pages", endpoint.openapi[:summary]
-    assert_equal ["Support Page"], endpoint.openapi_tags
+    assert_equal ["Support Pages"], endpoint.openapi_tags
     assert_match(/\A[A-Za-z][A-Za-z0-9_.-]*\z/, endpoint.name)
     refute_includes %w[list show create update delete capability_action describe], endpoint.name
     assert_nil RecordingStudioApi.registered_endpoint(:search_support_pages, api: :operations)
@@ -158,8 +161,8 @@ class SupportOperationDocsTest < ActiveSupport::TestCase
     _path, operation = public_search_operation(document)
     assert_equal "Search support pages", operation[:title]
     assert_equal "Search support pages", operation[:summary]
-    assert_equal ["Support Page"], operation[:tags]
-    assert_equal SUPPORT, tag_groups(document).fetch("Support Page")
+    assert_equal ["Support Pages"], operation[:tags]
+    assert_equal "Support Pages", tag_groups(document).fetch("Support Page")
     assert operation[:parameters].any? { |parameter|
       (parameter[:name] || parameter["name"]) == "q" && (parameter[:in] || parameter["in"]) == "query"
     }
@@ -187,8 +190,8 @@ class SupportOperationDocsTest < ActiveSupport::TestCase
       refute_match(/\A(Trash|Ticket) -/, title)
       if tags == [TRASH]
         assert_equal [TRASH], tags
-      elsif tags == ["Support Messages"]
-        assert_equal ["Support Messages"], tags
+      elsif tags == ["Support Ticket"]
+        assert_equal ["Support Ticket"], tags
       else
         assert_equal SUPPORT, groups.fetch(tags.first)
       end
