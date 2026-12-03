@@ -1,5 +1,12 @@
 # frozen_string_literal: true
 
+module RecordingStudioSupport
+  module Api
+    PUBLIC_PAGE_TAG = "Support Pages"
+    PUBLIC_TICKET_TAG = "Support Ticket"
+  end
+end
+
 require_relative "api/access"
 require_relative "api/lookup"
 require_relative "api/payload"
@@ -37,10 +44,8 @@ module RecordingStudioSupport
     PAGE_TYPE = "RecordingStudioSupport::SupportPage"
     TICKET_TYPE = "RecordingStudioSupport::SupportTicket"
     TYPES = [SECTION_TYPE, PAGE_TYPE, CENTER_TYPE].freeze
-    PUBLIC_PAGE_TAG = "Support Page"
-    PUBLIC_TICKET_TAG = "Support Ticket"
     SUPPORT_OPENAPI = { tags: ["Support"], tag: { group: "Support" } }.freeze
-    PUBLIC_PAGE_OPENAPI = { tags: [PUBLIC_PAGE_TAG], tag: { group: "Support" } }.freeze
+    PUBLIC_PAGE_OPENAPI = { tags: [PUBLIC_PAGE_TAG], tag: { group: PUBLIC_PAGE_TAG } }.freeze
     PUBLIC_TICKET_OPENAPI = { tags: [PUBLIC_TICKET_TAG], tag: { group: PUBLIC_TICKET_TAG } }.freeze
 
     class << self

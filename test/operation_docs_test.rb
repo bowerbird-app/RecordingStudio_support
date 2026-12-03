@@ -68,8 +68,8 @@ class OperationDocsTest < Minitest::Test
       operations: %i[index show],
       openapi: RecordingStudioSupport::Api::PUBLIC_PAGE_OPENAPI
     )
-    assert_equal ["Support Page"], public_page.fetch(:tags)
-    assert_equal "Support", public_page.dig(:tag, :group)
+    assert_equal ["Support Pages"], public_page.fetch(:tags)
+    assert_equal "Support Pages", public_page.dig(:tag, :group)
     assert_equal "List support pages", public_page.dig(:index, :title)
     assert_equal "Show support page", public_page.dig(:show, :title)
     assert_equal "List support pages", copy.dig(:index, :title)

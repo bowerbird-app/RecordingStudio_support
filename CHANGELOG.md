@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.39.5] - 2026-12-03
+
+Docs sidebar grouping.
+
+### Changed
+- Public page OpenAPI `tags` and `tag.group` are `Support Pages`. Operations pages stay in `Support`. Tool titles such as Create support page are unchanged. Scalar still labels the page collection Support Page.
+- Ticket message operations use `PUBLIC_TICKET_TAG` (`Support Ticket`) for both `tags` and `tag.group`. The Support Messages group is gone. Tool names are unchanged.
+
+### Upgrade notes
+- Bump to `0.39.5`. There is no Support migration.
+- Docs clients that listed message tools under Support Messages now find them under Support Ticket. Public page list, show, and search sit under Support Pages.
+
 ## [0.39.4] - 2026-12-01
 
 Support team screens follow the host locale.

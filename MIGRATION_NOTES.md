@@ -1,5 +1,23 @@
 # Upgrade notes
 
+## 0.39.5
+
+Docs sidebar grouping.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.39.5`.
+2. There is no Support migration. Re-pin the gem.
+3. Ticket message tools stay `list_support_ticket_messages`, `reply_to_support_ticket`, `mark_support_ticket_read`, and `count_unread_support_tickets`. They now use the OpenAPI tag and group Support Ticket. There is no Support Messages group.
+4. Public page list, show, and search use the OpenAPI group Support Pages. Scalar still labels the page collection Support Page. Operations pages stay in Support. Tool titles such as Create support page are unchanged.
+
+### Verify
+
+```bash
+bundle exec ruby -Itest test/operation_docs_test.rb test/api_test.rb
+cd test/dummy && bundle exec rails test test/integration/support_operation_docs_test.rb test/integration/support_ticket_messages_api_test.rb
+```
+
 ## 0.39.4
 
 Support team screens under `/admin/support` follow the host locale.
