@@ -1069,11 +1069,20 @@ class SupportApiTest < ActionDispatch::IntegrationTest
     assert_predicate registration_for(ticket, :show, operations), :owns_scoping?
 
     assert_sibling_id_unscoped("notifications.show", :public)
-    message_send = RecordingStudioApi.registered_endpoint("messages_send_message", api: :public)
-    assert message_send
-    assert message_send.scopes_recording
-    assert_equal "RecordingStudioMessages::MessageGroup", message_send.recordable_type
     assert_sibling_id_unscoped("users_show", :operations)
+    refute RecordingStudioApi.registered_endpoint("messages_send_message", api: :public)
+    refute RecordingStudioApiSiblingScope.unscoped_id?(
+      "support_reply",
+      "support/conversations/:id/send_message",
+      "RecordingStudioMessages::MessageGroup",
+      nil
+    )
+    assert RecordingStudioApiSiblingScope.unscoped_id?(
+      "messages_send_message",
+      "messages/:id/send",
+      nil,
+      nil
+    )
   end
 
   test "in-scope operations editor can update move publish and destroy a help page" do

@@ -6,7 +6,7 @@ Help pages sit in a section under SupportCenter. Each page has a title and a for
 
 ## Install
 
-Add the gem next to Recording Studio, Accessible, Admin, Attachable, Publishable, Messages, Search, and Flatpack. The tags in the first block are the dummy-tested pins in `test/dummy/Gemfile.lock` (Recording Studio 7.7.0, Accessible 0.50.0, Admin 2.19.0). Support 0.39.4 does not require those pins. The constraint block below is the gemspec floor. GitHub hosting is not a reason to skip the gemspec pins. ViewComponent stays on `>= 4.14, < 5` (this repo locks `4.19.0`).
+Add the gem next to Recording Studio, Accessible, Admin, Attachable, Publishable, Messages, Search, and Flatpack. The tags in the first block are the dummy-tested pins in `test/dummy/Gemfile.lock` (Recording Studio 7.7.0, Accessible 0.50.0, Admin 2.19.0). Support 0.40.0 does not require those pins. The constraint block below is the gemspec floor. GitHub hosting is not a reason to skip the gemspec pins. ViewComponent stays on `>= 4.14, < 5` (this repo locks `4.19.0`).
 
 ```ruby
 # Gemfile
@@ -19,11 +19,11 @@ gem "recording_studio_orderable", ">= 0.10.0", "< 2.0", github: "bowerbird-app/R
 gem "recording_studio_publishable", ">= 0.18.0", "< 2.0", github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.1.0"
 gem "recording_studio_icons", github: "bowerbird-app/RecordingStudio_icons", tag: "v0.4.0"
 gem "recording_studio_moveable", ">= 5.0.0", "< 7.0", github: "bowerbird-app/RecordingStudio_moveable", tag: "v6.0.0"
-gem "recording_studio_messages", ">= 0.30.0", "< 2.0", github: "bowerbird-app/RecordingStudio_messages", tag: "v0.31.0"
+gem "recording_studio_messages", ">= 0.45.0", "< 2.0", github: "bowerbird-app/RecordingStudio_messages", tag: "v0.45.0"
 gem "recording_studio_metrics", ">= 0.9.0", "< 2.0", github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.9.0"
 gem "recording_studio_logs", ">= 0.8.0", "< 1.0", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.0"
 gem "recording_studio_views", ">= 0.14.0", "< 2.0", github: "bowerbird-app/RecordingStudio_views", tag: "v0.14.0"
-gem "recording_studio_notifications", ">= 0.19.5", "< 2.0", github: "bowerbird-app/RecordingStudio_notifications", tag: "v0.19.5"
+gem "recording_studio_notifications", ">= 0.23.0", "< 2.0", github: "bowerbird-app/RecordingStudio_notifications", tag: "v0.23.0"
 gem "recording_studio_notifications_email", ">= 0.5.4", "< 2.0",
     github: "bowerbird-app/RecordingStudio_notifications_email", tag: "v0.5.4"
 gem "recording_studio_search", ">= 0.14.0", "< 2.0",
@@ -48,14 +48,14 @@ gem "recording_studio_orderable", ">= 0.10.0", "< 2.0"
 gem "recording_studio_publishable", ">= 0.18.0", "< 2.0"
 gem "recording_studio_search", ">= 0.14.0", "< 2.0"
 gem "recording_studio_moveable", ">= 5.0.0", "< 7.0"
-gem "recording_studio_messages", ">= 0.30.0", "< 2.0"
+gem "recording_studio_messages", ">= 0.45.0", "< 2.0"
 gem "recording_studio_metrics", ">= 0.9.0", "< 2.0"
 gem "recording_studio_views", ">= 0.14.0", "< 2.0"
-gem "recording_studio_notifications", ">= 0.18.0", "< 2.0"
+gem "recording_studio_notifications", ">= 0.23.0", "< 2.0"
 gem "recording_studio_notifications_email", ">= 0.5.4", "< 2.0"
 ```
 
-Pin the GitHub release tags above. Those releases accept Recording Studio 7, so this repo does not rewrite sibling gemspecs at Bundler load. Messages `v0.31.0` keeps the conversation header hooks Support uses for support-team Status. Hosts need Messages `>= 0.30.0` and Accessible `>= 0.44.0`. The support mount uses `access: :inherited`, and a customer reply notifies everyone with effective `:view`, including inherited access, and never the sender. Staff reach a ticket message group only through that inherited grant. They are not seated on the group. The ticket creator gets `:edit` on that one group. Attachable `v0.31.0`, Publishable `v1.1.0`, Notifications `v0.19.5`, and Users `v0.33.0` depend on API `>= 1.1.0`, `< 2.0`. The dummy Gemfile pins API `v1.22.0`. API stays off the Support gemspec. Support 0.39.4 boots on an older API: public ticket create passes `parent: :server` only when `register_resource_handler` accepts that keyword. Only if you upgrade `recording_studio_api` to 1.22, that release needs Recording Studio `>= 7.7.0`, Accessible `>= 0.50.0`, Admin `>= 2.19.0` when Admin is loaded, and `config/recording_studio_api.yml`. API 1.22 loads that file at boot and Rails raises when it is missing. Recording Studio 7 refuses writes unless the host sets `config.authorize_write`. `root_recording_for` only finds a root. Create one with `create_root_recording!(recordable, actor:)`. Dummy's callback allows the write because seeds and tests record help before Accessible grants exist. A production host checks the actor and the root. Copy Recording Studio's events migration so `recording_studio_events.root_recording_id` exists before writing events. Kept page, section, center, and ticket reads use `Recording.kept` and `RecordingStudio.kept_sql`. Trashable `v1.0.1` registers `:trashable` and no longer ships `kept_sql`. Admin `v2.18.0` resolves the admin root with `access_recording_resolver`. Root Switchable `v0.16.0` requires Accessible `:view` on the mounted switch page when a current root is selected.
+Pin the GitHub release tags above. Those releases accept Recording Studio 7, so this repo does not rewrite sibling gemspecs at Bundler load. Messages `v0.45.0` keeps the conversation header hooks Support uses for support-team Status, and it stores notice text as translation keys. Hosts need Messages `>= 0.45.0` and Accessible `>= 0.44.0`. The support mount uses `access: :inherited`, and a customer reply notifies everyone with effective `:view`, including inherited access, and never the sender. Staff reach a ticket message group only through that inherited grant. They are not seated on the group. The ticket creator gets `:edit` on that one group. Attachable `v0.31.0`, Publishable `v1.1.0`, Notifications `v0.23.0`, and Users `v0.33.0` depend on API `>= 1.1.0`, `< 2.0`. The dummy Gemfile pins API `v1.22.0`. API stays off the Support gemspec. Support 0.40.0 boots on an older API: public ticket create passes `parent: :server` only when `register_resource_handler` accepts that keyword. Only if you upgrade `recording_studio_api` to 1.22, that release needs Recording Studio `>= 7.7.0`, Accessible `>= 0.50.0`, Admin `>= 2.19.0` when Admin is loaded, and `config/recording_studio_api.yml`. API 1.22 loads that file at boot and Rails raises when it is missing. Recording Studio 7 refuses writes unless the host sets `config.authorize_write`. `root_recording_for` only finds a root. Create one with `create_root_recording!(recordable, actor:)`. Dummy's callback allows the write because seeds and tests record help before Accessible grants exist. A production host checks the actor and the root. Copy Recording Studio's events migration so `recording_studio_events.root_recording_id` exists before writing events. Kept page, section, center, and ticket reads use `Recording.kept` and `RecordingStudio.kept_sql`. Trashable `v1.0.1` registers `:trashable` and no longer ships `kept_sql`. Admin `v2.18.0` resolves the admin root with `access_recording_resolver`. Root Switchable `v0.16.0` requires Accessible `:view` on the mounted switch page when a current root is selected.
 
 Then:
 
@@ -332,7 +332,7 @@ Opening a ticket runs `Tickets.open!`: record the ticket under SupportCenter, cr
 
 The SupportCenter `:support` mount is **membership locked** (`membership_locked: [:support]`). Ticket panels hide **+ Access** / avatars. Accessible manage, grant, update, and revoke on those conversations is denied unless wrapped in `RecordingStudioMessages.allow_membership_change`. The customer `:edit` grant is the only Support path that uses that wrap.
 
-Both screens render `recording_studio_messages/message_groups/desk` only. The customer thread leaves `return_to` unset, so Messages uses the current request path and an HTML reply stays on `/help/messages/:id`. The staff inbox still passes the customer's thread path. Do not fork Flatpack Chat::Layout or Chat::Panel. Support prepends Messages `PanelHelper` so support ticket controls fill the 0.17 header slots. The panel is a Turbo frame. Support prepends Accessible's access button so "+ Access" uses `data-turbo-frame="_top"` and the access page loads in full. Each screen opens with a Flatpack PageTitle (`Your Support HQ` for the customer list, `Support messages` for the support team). The customer list has no subtitle. The new and show pages label the back control with that same list title. Keep `data-theme="rounded"` on `<html>` and add Tailwind `@source` lines for Messages views.
+Both screens render `recording_studio_messages/message_groups/message_center` only. The customer thread leaves `return_to` unset, so Messages uses the current request path and an HTML reply stays on `/help/messages/:id`. The staff inbox still passes the customer's thread path. Do not fork Flatpack Chat::Layout or Chat::Panel. Support prepends Messages `PanelHelper` so support ticket controls fill the 0.17 header slots. The panel is a Turbo frame. Support prepends Accessible's access button so "+ Access" uses `data-turbo-frame="_top"` and the access page loads in full. Each screen opens with a Flatpack PageTitle (`Your Support HQ` for the customer list, `Support messages` for the support team). The customer list has no subtitle. The new and show pages label the back control with that same list title. Keep `data-theme="rounded"` on `<html>` and add Tailwind `@source` lines for Messages views.
 
 `public_contact_href` defaults to `/help/messages`. Logged-out visitors who click Contact hit sign-in.
 
@@ -485,7 +485,7 @@ t("recording_studio.support.contact.label")
 t("recording_studio.support.messages.title")
 ```
 
-Screen copy calls `Copy.t` or `support_t`. `Copy.defaulted` follows the locale when host config is still the English default; the key is the third argument (`help.title`, `help.subtitle`, `contact.label`). `config/i18n-tasks.yml` tells i18n-tasks about those calls. Ticket status and priority labels (`messages.statuses.*`, `messages.priorities.*`) are shared by the customer thread and the staff inbox status menu.
+Screen copy calls `Copy.t` or `support_t`. `Copy.defaulted` follows the locale when host config is still the English default. The key is the third argument (`help.title`, `help.subtitle`, `contact.label`). `config/i18n-tasks.yml` tells i18n-tasks about those calls. Ticket status and priority labels (`messages.statuses.*`, `messages.priorities.*`) are shared by the customer thread and the staff inbox status menu. The message-received preference uses `recording_studio.support.notifications.message_received.label` and `recording_studio.support.notifications.message_received.description`. Notifications shows those strings in the viewer's locale.
 
 Hosts own other languages. Copy `recording_studio.support.*` into `config/locales/<locale>.yml` and list that locale in `config.i18n.available_locales`. Do not add `RecordingStudio_Internationalization` as a dependency of this gem — it is optional on the host (the dummy uses it to switch English/French).
 
@@ -514,8 +514,8 @@ Dummy kit pins:
 | Accessible | `v0.50.0` |
 | Admin | `v2.19.0` |
 | Attachable | `v0.31.0` |
-| Messages | `v0.31.0` |
-| Notifications | `v0.19.5` |
+| Messages | `v0.45.0` |
+| Notifications | `v0.23.0` |
 | Notifications Email | `v0.5.4` |
 | Users | `v0.33.0` |
 | Trashable | `v1.0.1` |

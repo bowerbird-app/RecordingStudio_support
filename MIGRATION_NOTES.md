@@ -1,5 +1,25 @@
 # Upgrade notes
 
+## 0.40.0
+
+Message-received preference text comes from Support's locale. Notifications 0.23 rejects stored title and body text.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.40.0`.
+2. There is no Support migration. Re-pin the gem.
+3. Install `recording_studio_notifications` `>= 0.23.0`, `< 2.0` (dummy tag `v0.23.0`) and `recording_studio_messages` `>= 0.45.0`, `< 2.0` (dummy tag `v0.45.0`).
+4. Run `bin/rails generate recording_studio_notifications:migrations`, then `bin/rails db:migrate`. Migration `20261203010000` deletes every notification, delivery, and reply. Preference rows stay. `down` is irreversible.
+5. Copy `recording_studio.support.notifications.message_received.label` and `recording_studio.support.notifications.message_received.description` into each host locale. English is "Message received" and "A new message arrived in a conversation you can see."
+6. Customer and staff threads render Messages `message_center`. A host that targeted the Turbo frame `messages-desk-panel` should use `messages-message-center-panel`.
+
+### Verify
+
+```bash
+bundle exec ruby -Itest test/messages_inbox_test.rb test/locales_test.rb
+cd test/dummy && bundle exec rails test test/integration/support_inbox_test.rb
+```
+
 ## 0.39.4
 
 Support team screens under `/admin/support` follow the host locale.

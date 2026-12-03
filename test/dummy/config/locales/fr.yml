@@ -63,6 +63,10 @@ fr:
       contact:
         label: Contacter l’assistance
         prompt: "Besoin d’autre chose dans %{title} ?"
+      notifications:
+        message_received:
+          label: Message reçu
+          description: Un nouveau message est arrivé dans une conversation que vous pouvez voir.
       search:
         empty: Essayez un autre mot-clé.
         empty_with_contact_html: "Essayez un autre mot-clé ou %{contact}."
