@@ -14,8 +14,7 @@ module RecordingStudioSupport
     # off the support_tickets resource prefix so the API does not treat them
     # as unknown ticket actions.
     module TicketMessages
-      GROUP = "Support Messages"
-      OPENAPI = { tags: [GROUP], tag: { group: GROUP } }.freeze
+      OPENAPI = { tags: [PUBLIC_TICKET_TAG], tag: { group: PUBLIC_TICKET_TAG } }.freeze
       LIST = :list_support_ticket_messages
       REPLY = :reply_to_support_ticket
       MARK_READ = :mark_support_ticket_read
