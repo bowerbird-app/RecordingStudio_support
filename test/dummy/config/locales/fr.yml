@@ -67,6 +67,9 @@ fr:
         message_received:
           label: Message reçu
           description: Un nouveau message est arrivé dans une conversation que vous pouvez voir.
+          title: Nouveau message
+          body: "%{body}"
+          trigger: Envoyé quand quelqu’un envoie un message dans une conversation que vous pouvez ouvrir.
       search:
         empty: Essayez un autre mot-clé.
         empty_with_contact_html: "Essayez un autre mot-clé ou %{contact}."

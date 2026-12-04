@@ -34,10 +34,12 @@ module RecordingStudioSupport
     def self.register_message_received_with_email!
       return unless defined?(RecordingStudioMessages) && defined?(RecordingStudioNotifications)
 
+      key = "recording_studio.support.notifications.message_received"
       RecordingStudioNotifications.register_notification_type(
         RecordingStudioMessages::MESSAGE_RECEIVED_TYPE,
-        label_key: "recording_studio.support.notifications.message_received.label",
-        description_key: "recording_studio.support.notifications.message_received.description",
+        label_key: "#{key}.label", description_key: "#{key}.description",
+        title_key: "#{key}.title", body_key: "#{key}.body", trigger_key: "#{key}.trigger",
+        params: RecordingStudioMessages::NOTICE_PARAMS, sample_params: RecordingStudioMessages::NOTICE_SAMPLE,
         icon: :chat_bubble_left, category: :general, scope: :root,
         default_channels: %i[in_app email], available_channels: %i[in_app email]
       )

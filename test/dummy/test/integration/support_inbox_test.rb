@@ -341,6 +341,10 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     notice = message_received_for(@support_user).order(:created_at).last
     assert_equal "message_received", notice.notification_type
     assert_equal @support_user, notice.recipient
+    assert_equal "recording_studio.support.notifications.message_received.title", notice.title_key
+    assert_equal "recording_studio.support.notifications.message_received.body", notice.body_key
+    assert_equal "Ping the inbox", notice.params["conversation"]
+    assert_equal "Still stuck on the quieter crop.", notice.params["body"]
     assert_empty direct_access_roles(group.reload, @support_user)
   end
 

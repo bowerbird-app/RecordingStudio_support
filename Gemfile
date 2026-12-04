@@ -15,11 +15,11 @@ gem "recording_studio_attachable", ">= 0.31.0", "< 1.0",
     github: "bowerbird-app/RecordingStudio_attachable", tag: "v0.31.0"
 gem "recording_studio_icons", github: "bowerbird-app/RecordingStudio_icons", tag: "v0.2.1"
 gem "recording_studio_logs", ">= 0.8.0", "< 1.0", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.0"
-gem "recording_studio_messages", ">= 0.45.0", "< 1.0", github: "bowerbird-app/RecordingStudio_messages", tag: "v0.45.0"
+gem "recording_studio_messages", ">= 0.47.0", "< 1.0", github: "bowerbird-app/RecordingStudio_messages", tag: "v0.47.0"
 gem "recording_studio_metrics", ">= 0.9.0", "< 1.0", github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.9.0"
 gem "recording_studio_moveable", ">= 5.0", "< 6.0", github: "bowerbird-app/RecordingStudio_moveable", tag: "v5.0.0"
-gem "recording_studio_notifications", ">= 0.23.0", "< 1.0",
-    github: "bowerbird-app/RecordingStudio_notifications", tag: "v0.23.0"
+gem "recording_studio_notifications", ">= 0.25.0", "< 1.0",
+    github: "bowerbird-app/RecordingStudio_notifications", tag: "v0.25.0"
 gem "recording_studio_notifications_email", ">= 0.5.4", "< 1.0",
     github: "bowerbird-app/RecordingStudio_notifications_email", tag: "v0.5.4"
 gem "recording_studio_orderable", ">= 0.10.0", "< 1.0",

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.41.0] - 2026-12-04
+
+Message-received notices take their title, body, and trigger from registration.
+
+### Changed
+- Support still registers `:message_received`. Messages 0.47.0 also registers that type, with in-app as the only default channel, and skips its register when the type is already present. Support's register replaces the type and keeps email as a default channel. Scope stays `:root`.
+- The register passes `title_key`, `body_key`, `trigger_key`, `params` (`conversation` and `body`), and `sample_params` for both names. Those are the params Messages passes to `notify_each`. Support does not call `notify`.
+- English title is "New message". The body is the message line (`%{body}`). The trigger is "Sent when someone sends a message in a conversation you can open."
+- `recording_studio_notifications` is `>= 0.25.0`, `< 2.0`. `recording_studio_messages` is `>= 0.47.0`, `< 2.0`. Development and the dummy pin Notifications `v0.25.0` and Messages `v0.47.0`.
+
+### Upgrade notes
+- Drain queued notify and fan-out jobs before you deploy. A queued job that still includes `title_key` raises. There is no Support migration and no data migration.
+- Bump to `0.41.0`. Install Notifications `0.25.0` or newer and Messages `0.47.0` or newer.
+- Copy `title`, `body`, and `trigger` under `recording_studio.support.notifications.message_received` into each host locale. Keep `%{body}` in `body`.
+
 ## [0.40.1] - 2026-12-03
 
 Docs sidebar grouping and Support Ticket wording.
@@ -1623,7 +1638,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.38.4...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.41.0...HEAD
+[0.41.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.40.1...v0.41.0
 [0.38.4]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.38.3...v0.38.4
 [0.38.3]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.38.2...v0.38.3
 [0.38.2]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.38.1...v0.38.2

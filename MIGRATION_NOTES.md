@@ -1,5 +1,23 @@
 # Upgrade notes
 
+## 0.41.0
+
+Message-received notices take their title, body, and trigger from registration. Email stays a default channel.
+
+### Host app
+
+1. Drain queued notify and fan-out jobs before you deploy. A queued job that still includes `title_key` raises.
+2. Bump `recording_studio_support` to `0.41.0`. There is no Support migration and no data migration.
+3. Install `recording_studio_notifications` `>= 0.25.0`, `< 2.0` (dummy tag `v0.25.0`) and `recording_studio_messages` `>= 0.47.0`, `< 2.0` (dummy tag `v0.47.0`).
+4. Copy `title`, `body`, and `trigger` under `recording_studio.support.notifications.message_received` into each host locale. English title is "New message". `body` is `"%{body}"`. The trigger is "Sent when someone sends a message in a conversation you can open."
+
+### Verify
+
+```bash
+bundle exec ruby -Itest test/messages_inbox_test.rb test/locales_test.rb
+cd test/dummy && bundle exec rails test test/integration/support_inbox_test.rb
+```
+
 ## 0.40.1
 
 Docs sidebar grouping and Support Ticket wording.

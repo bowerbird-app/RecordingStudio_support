@@ -1,9 +1,12 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "recording_studio_notifications/test_helpers"
 require_relative "../app/helpers/recording_studio_support/messages_inbox_helper"
 
 class MessagesInboxTest < Minitest::Test
+  include RecordingStudioNotifications::TestHelpers
+
   def test_support_mount_key
     assert_equal :support, RecordingStudioSupport::Messages::SUPPORT_MOUNT_KEY
   end
@@ -40,13 +43,25 @@ class MessagesInboxTest < Minitest::Test
     assert_includes type.default_channels, :in_app
     assert_includes type.default_channels, :email
     assert_includes type.available_channels, :email
+    assert_equal :root, type.scope
+    assert_equal RecordingStudioMessages::NOTICE_PARAMS, type.params
+    assert_equal RecordingStudioMessages::NOTICE_SAMPLE, type.sample_params
     assert_equal "recording_studio.support.notifications.message_received.label", type.label_key
     assert_equal "recording_studio.support.notifications.message_received.description", type.description_key
+    assert_equal "recording_studio.support.notifications.message_received.title", type.title_key
+    assert_equal "recording_studio.support.notifications.message_received.body", type.body_key
+    assert_equal "recording_studio.support.notifications.message_received.trigger", type.trigger_key
 
     I18n.with_locale(:en) do
       assert_equal "Message received", type.localized_label
       assert_equal "A new message arrived in a conversation you can see.", type.localized_description
+      assert_equal "New message", I18n.t(type.title_key)
+      assert_equal "The proof is ready.", I18n.t(type.body_key, **type.sample_params)
+      assert_equal "Sent when someone sends a message in a conversation you can open.", I18n.t(type.trigger_key)
     end
+
+    load_support_french!
+    assert_notification_types_valid(types: [:message_received], locales: %i[en fr])
   end
 
   def test_support_does_not_pass_stored_notification_text
@@ -176,6 +191,12 @@ class MessagesInboxTest < Minitest::Test
   end
 
   private
+
+  def load_support_french!
+    path = File.expand_path("dummy/config/locales/fr.yml", __dir__)
+    I18n.available_locales |= [:fr]
+    I18n.backend.load_translations(path)
+  end
 
   def translated_statuses
     { recording_studio: { support: { messages: { statuses: { open: "Ouvert", resolved: "Résolu" } } } } }

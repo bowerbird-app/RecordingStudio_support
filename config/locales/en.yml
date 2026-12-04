@@ -26,6 +26,9 @@ en:
         message_received:
           label: Message received
           description: A new message arrived in a conversation you can see.
+          title: New message
+          body: "%{body}"
+          trigger: Sent when someone sends a message in a conversation you can open.
       search:
         empty: Try another keyword.
         empty_with_contact_html: "Try another keyword or %{contact}."
