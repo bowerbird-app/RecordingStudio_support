@@ -16,6 +16,7 @@ Message-received notices take their title, body, and trigger from registration.
 - The register passes `title_key`, `body_key`, `trigger_key`, `params` (`conversation` and `body`), and `sample_params` for both names. Those are the params Messages passes to `notify_each`. Support does not call `notify`.
 - English title is "New message". The body is the message line (`%{body}`). The trigger is "Sent when someone sends a message in a conversation you can open."
 - `recording_studio_notifications` is `>= 0.25.0`, `< 2.0`. `recording_studio_messages` is `>= 0.47.0`, `< 2.0`. Development and the dummy pin Notifications `v0.25.0` and Messages `v0.47.0`.
+- The dummy pins `image_processing` `~> 2.0` (2.2.2). 1.14.0 is covered by GHSA-jm85-wxjw-3vv5 and GHSA-v99p-m5vm-fqqc. The patched line starts at 2.0.3, and `~> 1.2` cannot install it.
 
 ### Upgrade notes
 - Drain queued notify and fan-out jobs before you deploy. A queued job that still includes `title_key` raises. There is no Support migration and no data migration.
