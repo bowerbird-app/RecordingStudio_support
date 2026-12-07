@@ -41,13 +41,15 @@ class SupportTicketMessagesApiTest < ActionDispatch::IntegrationTest
       role: :view,
       name: "Other person messages #{SecureRandom.hex(4)}"
     )
-    @editor_operations_token = provision_token(
+    operations = provision_client(
       access_point: @admin_root,
       actor: @support_user,
       role: :edit,
       name: "Message operations #{SecureRandom.hex(4)}",
       api: :operations
     )
+    @operations_client = operations.fetch(:api_client)
+    @editor_operations_token = operations.fetch(:access_token)
     @viewer_operations_token = provision_token(
       access_point: @admin_root,
       actor: @support_user,
@@ -211,6 +213,26 @@ class SupportTicketMessagesApiTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal "resolved", response.parsed_body.fetch("status")
+  end
+
+  test "an operations api client reply does not join the group" do
+    ticket_id = open_ticket_via_api!
+    ticket = RecordingStudioSupport::Tickets.find!(ticket_id)
+    group = RecordingStudioSupport::Tickets.group_recording_for(ticket)
+
+    refute RecordingStudioSupport::Api::Access.person?(@operations_client)
+    assert RecordingStudioSupport::Messages.support_team_actor?(@operations_client)
+
+    deliver_ticket_notices do
+      post "#{OPERATIONS_ROOT}/support_ticket_reply/#{ticket_id}",
+           headers: auth(@editor_operations_token),
+           params: { body: "Bot note." },
+           as: :json
+    end
+
+    assert_response :success
+    assert_empty direct_access_roles(group.reload, @operations_client)
+    assert_empty direct_access_roles(group, @support_user)
   end
 
   test "public reply authorizes that ticket without listing every group" do

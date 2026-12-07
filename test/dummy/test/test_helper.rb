@@ -223,9 +223,30 @@ module SupportRecordHelpers
   end
 end
 
+module TicketNoticeHelpers
+  def deliver_ticket_notices
+    yield if block_given?
+    perform_enqueued_jobs(only: RecordingStudioMessages::NotifyGrantedActorsJob)
+  end
+
+  def message_received_for(actor)
+    RecordingStudioNotifications::Notification.where(
+      recipient: actor,
+      notification_type: %w[message_received message_received_personal]
+    )
+  end
+
+  def clear_ticket_notice_jobs
+    clear_enqueued_jobs
+    clear_performed_jobs
+  end
+end
+
 module ActiveSupport
   class TestCase
+    include ActiveJob::TestHelper
     include SupportRecordHelpers
+    include TicketNoticeHelpers
   end
 end
 

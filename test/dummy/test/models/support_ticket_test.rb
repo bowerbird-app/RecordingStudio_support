@@ -13,6 +13,7 @@ class SupportTicketModelTest < ActiveSupport::TestCase
       last_name: "Patron",
       time_zone: "UTC"
     )
+    clear_ticket_notice_jobs
   end
 
   test "open creates ticket group grants and initial message" do
@@ -48,26 +49,28 @@ class SupportTicketModelTest < ActiveSupport::TestCase
     assert_equal "Export dies at 80%.", messages.first.recordable.body
   end
 
-  test "open notifies inherited staff after the ticket is committed" do
+  test "open commits the ticket before the first message and notifies nobody" do
     admin = User.find_by!(email: "admin@admin.com")
     subject = "Quiet crop #{SecureRandom.hex(4)}"
     seen_open_transaction = nil
     seen_ticket = nil
-    original = RecordingStudioMessages::Services::NotifyGrantedActors.method(:call)
-    RecordingStudioMessages::Services::NotifyGrantedActors.define_singleton_method(:call) do |**kwargs|
+    original = RecordingStudioMessages.method(:send_message)
+    RecordingStudioMessages.define_singleton_method(:send_message) do |**kwargs|
       seen_open_transaction = RecordingStudioSupport::SupportTicket.connection.current_transaction.joinable?
       seen_ticket = RecordingStudioSupport::SupportTicket.find_by(subject: subject)
       original.call(**kwargs)
     end
 
     ticket = nil
-    assert_difference -> { message_received_for(admin).count }, +1 do
+    assert_no_difference -> { message_received_for(admin).count } do
       assert_no_difference -> { message_received_for(@patron).count } do
-        ticket = RecordingStudioSupport::Tickets.open!(
-          actor: @patron,
-          subject: subject,
-          body: "Export dies at 80%."
-        )
+        deliver_ticket_notices do
+          ticket = RecordingStudioSupport::Tickets.open!(
+            actor: @patron,
+            subject: subject,
+            body: "Export dies at 80%."
+          )
+        end
       end
     end
 
@@ -76,7 +79,9 @@ class SupportTicketModelTest < ActiveSupport::TestCase
     assert_equal ticket.id, seen_ticket&.id
     assert_empty direct_access_roles(RecordingStudioSupport::Tickets.group_recording_for(ticket), admin)
   ensure
-    RecordingStudioMessages::Services::NotifyGrantedActors.define_singleton_method(:call, original) if original
+    RecordingStudioMessages.define_singleton_method(:send_message) do |*args, **kwargs, &block|
+      original.call(*args, **kwargs, &block)
+    end if original
   end
 
   test "open keeps the ticket when the first message fails" do
@@ -167,10 +172,4 @@ class SupportTicketModelTest < ActiveSupport::TestCase
     RecordingStudioSupport::Tickets.for_actor(actor).count
   end
 
-  def message_received_for(actor)
-    RecordingStudioNotifications::Notification.where(
-      notification_type: "message_received",
-      recipient: actor
-    )
-  end
 end

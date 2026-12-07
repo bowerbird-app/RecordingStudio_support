@@ -167,7 +167,10 @@ class MessagesInboxTest < Minitest::Test
   def test_open_ticket_grants_the_customer_edit_on_an_inherited_mount
     open_source = File.read(File.expand_path("../lib/recording_studio_support/tickets/open.rb", __dir__))
     grant_source = File.read(
-      File.expand_path("../lib/recording_studio_support/tickets/grant_customer_edit.rb", __dir__)
+      File.expand_path("../lib/recording_studio_support/tickets/grant_edit.rb", __dir__)
+    )
+    join_source = File.read(
+      File.expand_path("../lib/recording_studio_support/tickets/join_staff.rb", __dir__)
     )
     center = File.read(
       File.expand_path("../app/models/recording_studio_support/support_center.rb", __dir__)
@@ -176,10 +179,23 @@ class MessagesInboxTest < Minitest::Test
 
     assert_includes center, "access: :inherited"
     assert_includes center, "membership_locked: [:support]"
-    assert_includes open_source, "GrantCustomerEdit.call"
+    assert_includes center, "recipients:"
+    assert_includes center, "after_send:"
+    assert_includes center, "Messages.direct_member_actors"
+    assert_includes center, "Tickets::JoinStaff.call"
+    assert_includes join_source, "Api::Access.person?"
+    assert_includes join_source, "Messages.support_team_actor?"
+    assert_includes join_source, "with_lock"
+    assert_includes join_source, "access_recordings_for_actor"
+    refute File.exist?(
+      File.expand_path("../lib/recording_studio_support/tickets/grant_customer_edit.rb", __dir__)
+    )
+    assert_includes open_source, "GrantEdit.call"
+    assert_includes open_source, "unless Messages.support_team_actor?"
     assert_includes grant_source, "RecordingStudioMessages.allow_membership_change"
     assert_includes grant_source, "role: :edit"
     assert_includes grant_source, "manager_actor: manager"
+    refute_includes grant_source, "support_team_actor?"
     assert_includes open_source, "tags: { Tickets::TAG_KEY => ticket_recording }"
     refute_includes open_source, "OpenAccessManagement"
     refute_includes open_source, "sync_support_team_grants!"
