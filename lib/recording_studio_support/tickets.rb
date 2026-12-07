@@ -135,14 +135,37 @@ module RecordingStudioSupport
       created_by(actor, tickets)
     end
 
+    def visible_to?(actor, ticket)
+      return false if actor.blank? || ticket.blank?
+
+      group = group_recording_for(ticket)
+      return false if group.blank?
+      return false unless RecordingStudioAccessible.authorized?(actor: actor, recording: group, role: :view)
+      return true unless Messages.support_team_actor?(actor)
+
+      opened_by?(actor, ticket)
+    end
+
+    def opened_by?(actor, ticket)
+      recording = ticket_recording_for(ticket)
+      return false if recording.blank?
+
+      created_events_for(actor).exists?(recording_id: recording.id)
+    end
+
     # Inherited :view lists every ticket. A support-team person's own list is
     # the tickets they created.
     def created_by(actor, tickets)
-      created_ids = RecordingStudio::Event.by_actor(actor).with_action("created").where(
+      created_ids = created_events_for(actor).where(
         recording_id: ticket_recordings.where(recordable_id: tickets.select(:id)).select(:id)
       ).select(:recording_id)
       tickets.where(id: ticket_recordings.where(id: created_ids).select(:recordable_id))
     end
+
+    def created_events_for(actor)
+      RecordingStudio::Event.by_actor(actor).with_action("created")
+    end
+    private_class_method :created_events_for
 
     def viewable_group_recording_ids(actor) # rubocop:disable Metrics/MethodLength -- mount then tag filter
       mount = Messages.ensure_message_mount(actor: actor)

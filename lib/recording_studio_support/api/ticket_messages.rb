@@ -49,7 +49,7 @@ module RecordingStudioSupport
         group = Tickets.group_recording_for(recording.recordable)
         raise RecordingStudioApi::NotFoundError, "Resource was not found in this API scope" if group.blank?
 
-        authorize_conversation!(context, group)
+        authorize_conversation!(context, group) if Access.operations_api?(context)
         group
       end
 

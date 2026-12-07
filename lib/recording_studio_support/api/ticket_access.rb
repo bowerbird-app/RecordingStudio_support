@@ -49,10 +49,7 @@ module RecordingStudioSupport
       end
 
       def visible_to_actor?(context, ticket)
-        person = actor(context)
-        return false if person.blank?
-
-        Tickets.for_actor(person).exists?(id: ticket.id)
+        Tickets.visible_to?(actor(context), ticket)
       end
 
       def invalid_input!(error)

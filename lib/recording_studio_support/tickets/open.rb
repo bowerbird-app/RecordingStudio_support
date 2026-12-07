@@ -22,12 +22,9 @@ module RecordingStudioSupport
       def call
         validate!
 
-        SupportTicket.transaction do
-          ticket_recording = create_ticket!
-          group = create_group!(ticket_recording)
-          post_initial_message!(group)
-          ticket_recording.recordable
-        end
+        ticket_recording, group = persist_ticket_conversation!
+        post_initial_message!(group)
+        ticket_recording.recordable
       end
 
       private
@@ -38,6 +35,13 @@ module RecordingStudioSupport
         raise ArgumentError, "body is required" if @body.blank?
 
         Tickets.require_known_priority!(@priority)
+      end
+
+      def persist_ticket_conversation!
+        SupportTicket.transaction do
+          ticket_recording = create_ticket!
+          [ticket_recording, create_group!(ticket_recording)]
+        end
       end
 
       def create_ticket!

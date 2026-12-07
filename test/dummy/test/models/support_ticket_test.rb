@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "minitest/mock"
 
 class SupportTicketModelTest < ActiveSupport::TestCase
   setup do
@@ -47,6 +48,57 @@ class SupportTicketModelTest < ActiveSupport::TestCase
     assert_equal "Export dies at 80%.", messages.first.recordable.body
   end
 
+  test "open notifies inherited staff after the ticket is committed" do
+    admin = User.find_by!(email: "admin@admin.com")
+    subject = "Quiet crop #{SecureRandom.hex(4)}"
+    seen_open_transaction = nil
+    seen_ticket = nil
+    original = RecordingStudioMessages::Services::NotifyGrantedActors.method(:call)
+    RecordingStudioMessages::Services::NotifyGrantedActors.define_singleton_method(:call) do |**kwargs|
+      seen_open_transaction = RecordingStudioSupport::SupportTicket.connection.current_transaction.joinable?
+      seen_ticket = RecordingStudioSupport::SupportTicket.find_by(subject: subject)
+      original.call(**kwargs)
+    end
+
+    ticket = nil
+    assert_difference -> { message_received_for(admin).count }, +1 do
+      assert_no_difference -> { message_received_for(@patron).count } do
+        ticket = RecordingStudioSupport::Tickets.open!(
+          actor: @patron,
+          subject: subject,
+          body: "Export dies at 80%."
+        )
+      end
+    end
+
+    assert_not_nil ticket
+    assert_equal false, seen_open_transaction
+    assert_equal ticket.id, seen_ticket&.id
+    assert_empty direct_access_roles(RecordingStudioSupport::Tickets.group_recording_for(ticket), admin)
+  ensure
+    RecordingStudioMessages::Services::NotifyGrantedActors.define_singleton_method(:call, original) if original
+  end
+
+  test "open keeps the ticket when the first message fails" do
+    subject = "No first line #{SecureRandom.hex(4)}"
+
+    RecordingStudioMessages.stub(:send_message, ->(*) { raise RecordingStudioMessages::Error, "send failed" }) do
+      assert_raises(RecordingStudioMessages::Error) do
+        RecordingStudioSupport::Tickets.open!(
+          actor: @patron,
+          subject: subject,
+          body: "Export dies at 80%."
+        )
+      end
+    end
+
+    ticket = RecordingStudioSupport::SupportTicket.find_by!(subject: subject)
+    group = RecordingStudioSupport::Tickets.group_recording_for(ticket)
+    assert_not_nil group
+    assert_equal [ "edit" ], direct_access_roles(group, @patron)
+    assert_equal 0, RecordingStudioMessages.message_recordings(group).count
+  end
+
   test "open is transactional on blank body" do
     assert_no_difference -> { RecordingStudioSupport::SupportTicket.count } do
       assert_no_difference -> { message_group_count_for(@patron) } do
@@ -59,6 +111,24 @@ class SupportTicketModelTest < ActiveSupport::TestCase
         end
       end
     end
+  end
+
+  test "visible_to is that conversation not every group" do
+    ticket = RecordingStudioSupport::Tickets.open!(
+      actor: @patron,
+      subject: "Mine only",
+      body: "Please look."
+    )
+    stranger = create_support_user!(
+      email: "ticket-stranger-#{SecureRandom.hex(4)}@example.com",
+      password: "Password",
+      first_name: "Sam",
+      last_name: "Stranger",
+      time_zone: "UTC"
+    )
+
+    assert RecordingStudioSupport::Tickets.visible_to?(@patron, ticket)
+    refute RecordingStudioSupport::Tickets.visible_to?(stranger, ticket)
   end
 
   test "resolved_at tracks status" do
@@ -95,5 +165,12 @@ class SupportTicketModelTest < ActiveSupport::TestCase
 
   def message_group_count_for(actor)
     RecordingStudioSupport::Tickets.for_actor(actor).count
+  end
+
+  def message_received_for(actor)
+    RecordingStudioNotifications::Notification.where(
+      notification_type: "message_received",
+      recipient: actor
+    )
   end
 end
