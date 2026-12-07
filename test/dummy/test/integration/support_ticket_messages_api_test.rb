@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "minitest/mock"
 
 class SupportTicketMessagesApiTest < ActionDispatch::IntegrationTest
   PUBLIC_ROOT = "/recording_studio_api/api/v1"
@@ -199,6 +200,24 @@ class SupportTicketMessagesApiTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal "resolved", response.parsed_body.fetch("status")
+  end
+
+  test "public reply authorizes that ticket without listing every group" do
+    ticket_id = open_ticket_via_api!
+    listed = 0
+    RecordingStudioMessages.stub(:viewable_group_recordings, lambda { |**|
+      listed += 1
+      []
+    }) do
+      post "#{PUBLIC_ROOT}/support_ticket_reply/#{ticket_id}",
+           headers: auth(@patron_token),
+           params: { body: "Still stuck on export." },
+           as: :json
+    end
+
+    assert_response :success
+    assert_equal "Still stuck on export.", response.parsed_body.fetch("body")
+    assert_equal 0, listed
   end
 
   test "another signed in person cannot reply or mark a ticket read" do

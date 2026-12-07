@@ -1,5 +1,21 @@
 # Upgrade notes
 
+## 0.41.1
+
+Ticket open commits the ticket conversation before the first message notify. Public ticket member actions check Accessible `:view` on that ticket's group.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.41.1`. There is no Support migration.
+2. Recipients are unchanged: everyone with effective `:view` on the conversation, including inherited staff. Support does not pass a Messages audience.
+
+### Verify
+
+```bash
+bundle exec ruby -Itest test/support_ticket_test.rb test/api_test.rb
+cd test/dummy && bundle exec rails test test/models/support_ticket_test.rb test/integration/support_ticket_messages_api_test.rb test/integration/support_tickets_api_test.rb
+```
+
 ## 0.41.0
 
 Message-received notices take their title, body, and trigger from registration. Email stays a default channel.

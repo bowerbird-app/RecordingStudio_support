@@ -135,6 +135,24 @@ module RecordingStudioSupport
       created_by(actor, tickets)
     end
 
+    def visible_to?(actor, ticket)
+      return false if actor.blank? || ticket.blank?
+
+      group = group_recording_for(ticket)
+      return false if group.blank?
+      return false unless RecordingStudioAccessible.authorized?(actor: actor, recording: group, role: :view)
+      return true unless Messages.support_team_actor?(actor)
+
+      opened_by?(actor, ticket)
+    end
+
+    def opened_by?(actor, ticket)
+      recording = ticket_recording_for(ticket)
+      return false if recording.blank?
+
+      RecordingStudio::Event.by_actor(actor).with_action("created").exists?(recording_id: recording.id)
+    end
+
     # Inherited :view lists every ticket. A support-team person's own list is
     # the tickets they created.
     def created_by(actor, tickets)

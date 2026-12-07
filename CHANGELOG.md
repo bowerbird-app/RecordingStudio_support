@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.41.1] - 2026-12-07
+
+Faster ticket open and reply lookups. Recipients stay everyone who can see the conversation.
+
+### Changed
+- `Tickets.open!` records the ticket, tagged group, and customer grant in one transaction, then posts the first message. Messages' `after_commit` notify runs after that ticket is committed, not as a nested callback inside the open transaction. A failed group or grant still rolls back the ticket. A failed first message can leave a ticket without a line; subject and body are still checked first.
+- Public ticket show, reply, list messages, and mark read authorize that one conversation with Accessible `:view` on the tagged group (`Tickets.visible_to?`). They no longer load every group the actor can see through `viewable_group_recordings`. A support-team public client still only sees tickets that client opened. Ticket list is unchanged.
+- Support does not pass `recipients` into Messages. Recipients stay Messages `NotifyGrantedActors` (`lib/recording_studio_messages/services/notify_granted_actors.rb` lines 39–57): inherited mounts use `RecordingStudioAccessible.actors_with_access` on the group. The SupportCenter mount is `access: :inherited` (`app/models/recording_studio_support/support_center.rb` line 16). Staff are not seated on the group, so narrowing to seated members would skip the support team. Inbox visibility is unchanged.
+
+### Upgrade notes
+- Bump to `0.41.1`. There is no Support migration.
+- Ticket notices still go to everyone with effective `:view` on the conversation, including inherited staff. Group-only recipients need a Messages option; Support does not add one.
+
 ## [0.41.0] - 2026-12-04
 
 Message-received notices take their title, body, and trigger from registration.
@@ -1639,7 +1652,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.41.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.41.1...HEAD
+[0.41.1]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.41.0...v0.41.1
 [0.41.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.40.1...v0.41.0
 [0.38.4]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.38.3...v0.38.4
 [0.38.3]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.38.2...v0.38.3
