@@ -31,5 +31,13 @@ module RecordingStudioSupport
     def present_string(value)
       value.to_s.strip.presence
     end
+
+    def direct_member_actors(group)
+      return [] if group.blank?
+
+      RecordingStudioAccessible.access_recordings_for(group).filter_map do |access_recording|
+        access_recording.recordable&.actor
+      end
+    end
   end
 end
