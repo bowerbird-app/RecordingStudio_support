@@ -113,7 +113,7 @@ class SupportCenterTreeTest < ActionDispatch::IntegrationTest
         message: { body: "We can see this without a seat." }
       }
     end
-    assert_empty direct_access_roles(group.reload, @support_user)
+    assert_equal [ "edit" ], direct_access_roles(group.reload, @support_user)
   end
 
   test "someone outside the support team gets forbidden on support screens" do

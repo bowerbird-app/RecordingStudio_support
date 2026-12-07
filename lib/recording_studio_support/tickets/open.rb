@@ -4,7 +4,8 @@ module RecordingStudioSupport
   module Tickets
     # Opens a support ticket under SupportCenter, then a tagged MessageGroup
     # and the first message. Inherited access seats nobody. A customer gets
-    # :edit. The granter is an admin already on an ancestor and is not added
+    # :edit. A support-team opener is skipped and is not a direct member.
+    # The granter is an admin already on an ancestor and is not added
     # to the group.
     class Open
       def self.call(...)
@@ -71,7 +72,7 @@ module RecordingStudioSupport
           actor: @actor,
           tags: { Tickets::TAG_KEY => ticket_recording }
         )
-        GrantCustomerEdit.call(group:, actor: @actor)
+        GrantEdit.call(group:, actor: @actor) unless Messages.support_team_actor?(@actor)
         group
       end
 

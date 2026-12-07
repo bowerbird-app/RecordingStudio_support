@@ -13,7 +13,16 @@ module RecordingStudioSupport
       include RecordingStudio::Capabilities::Messages.to(
         keys: [:support],
         membership_locked: [:support],
-        access: :inherited
+        access: :inherited,
+        recipients: lambda { |group:, **|
+          return nil if group.blank?
+          return nil if RecordingStudioSupport::Tickets.tickets_by_group_id([group.id])[group.id].blank?
+
+          RecordingStudioMessages.granted_actors(group)
+        },
+        after_send: lambda { |actor:, group:, **|
+          RecordingStudioSupport::Tickets::JoinStaff.call(group:, actor:)
+        }
       )
     end
   end

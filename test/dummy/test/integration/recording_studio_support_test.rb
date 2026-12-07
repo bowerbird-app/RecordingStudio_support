@@ -160,7 +160,7 @@ class RecordingStudioSupportTest < ActiveSupport::TestCase
     card_group = RecordingStudioSupport::Tickets.group_recording_for(card)
     [ invoice_group, card_group ].each do |group|
       assert_equal [ "edit" ], direct_access_roles(group, customer)
-      assert_empty direct_access_roles(group, admin)
+      assert_equal [ "edit" ], direct_access_roles(group, admin)
       assert RecordingStudioAccessible.authorized?(actor: admin, recording: group, role: :view)
       assert RecordingStudioAccessible.authorized?(actor: admin, recording: group, role: :edit)
     end

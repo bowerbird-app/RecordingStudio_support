@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
-require_relative "tickets/grant_customer_edit"
+require_relative "tickets/grant_edit"
+require_relative "tickets/join_staff"
 require_relative "tickets/open"
 require_relative "tickets/update"
 require_relative "tickets/reopen_from_customer_message"

@@ -2,9 +2,9 @@
 
 module RecordingStudioSupport
   module Tickets
-    # The only direct grant on a ticket conversation. The granter is an admin
+    # Direct :edit on a ticket conversation. The recorded granter is an admin
     # already held on an ancestor. That admin is not added to the group.
-    class GrantCustomerEdit
+    class GrantEdit
       def self.call(group:, actor:)
         new(group:, actor:).call
       end
@@ -15,7 +15,7 @@ module RecordingStudioSupport
       end
 
       def call
-        return if Messages.support_team_actor?(@actor)
+        return if @actor.blank? || @group.blank?
 
         RecordingStudioMessages.allow_membership_change do
           manager = inherited_admin

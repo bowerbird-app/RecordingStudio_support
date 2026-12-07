@@ -1,5 +1,25 @@
 # Upgrade notes
 
+## 0.42.0
+
+Ticket notices go to direct members of that conversation. Staff who reply join the group. Inbox visibility does not change.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.42.0`. There is no Support migration.
+2. Install `recording_studio_messages` `>= 0.49.0`, `< 2.0` (dummy tag `v0.49.0`). Notifications can stay `>= 0.25.0`, `< 2.0`. Messages 0.49 itself needs Notifications `>= 0.25.0`, `< 1`.
+3. Run an ActiveJob backend. `send_message` enqueues `NotifyGrantedActorsJob` after commit. Inline `:async` is enough in development. Production needs a worker.
+4. Replace `Tickets::GrantCustomerEdit` with `Tickets::GrantEdit`. The old constant is removed, not aliased. `GrantEdit` is the grant for the customer on open and for staff who join on reply.
+5. A new ticket does not notify staff. A staff reply seats that person and notifies the customer. Later customer messages notify seated staff. A joined person stays on the group. There is no un-join. A support-team opener is not seated by `open!`. An ApiClient reply does not join. If `GrantEdit` raises from `after_send`, the reply rolls back with it.
+6. Untagged groups on the `:support` mount keep inherited notices. Ticket-only recipient and join hooks use `Tickets.tickets_by_group_id`.
+
+### Verify
+
+```bash
+bundle exec ruby -Itest test/messages_inbox_test.rb test/recording_studio_support_test.rb
+cd test/dummy && bundle exec rails test test/models/support_ticket_test.rb test/models/support_ticket_notices_test.rb test/integration/support_inbox_test.rb test/integration/support_ticket_messages_api_test.rb
+```
+
 ## 0.41.1
 
 Ticket open commits the ticket conversation before the first message notify. Public ticket member actions check Accessible `:view` on that ticket's group.

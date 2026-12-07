@@ -26,6 +26,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
       last_name: "Stranger",
       time_zone: "UTC"
     )
+    clear_ticket_notice_jobs
   end
 
   test "logged out help stays open without a composer" do
@@ -318,7 +319,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     assert_select "a[href='/help/messages']", text: /Contact support/
   end
 
-  test "a customer reply notifies a support admin with only inherited access" do
+  test "a customer reply before any staff reply notifies nobody" do
     sign_in @patron
     ticket = open_ticket!(@patron, subject: "Ping the inbox", body: "Ping the inbox.")
     group = RecordingStudioSupport::Tickets.group_recording_for(ticket)
@@ -326,26 +327,44 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     assert_empty direct_access_roles(group, @support_user)
     assert RecordingStudioAccessible.authorized?(actor: @support_user, recording: group, role: :view)
 
-    assert_difference -> { message_received_for(@support_user).count }, +1 do
+    assert_no_difference -> { message_received_for(@support_user).count } do
       assert_no_difference -> { message_received_for(@patron).count } do
-        assert_emails 1 do
-          RecordingStudioMessages.send_message(
-            group_recording: group,
-            body: "Still stuck on the quieter crop.",
-            actor: @patron
-          )
+        assert_emails 0 do
+          deliver_ticket_notices do
+            RecordingStudioMessages.send_message(
+              group_recording: group,
+              body: "Still stuck on the quieter crop.",
+              actor: @patron
+            )
+          end
         end
       end
     end
 
-    notice = message_received_for(@support_user).order(:created_at).last
-    assert_equal "message_received", notice.notification_type
-    assert_equal @support_user, notice.recipient
-    assert_equal "recording_studio.support.notifications.message_received.title", notice.title_key
-    assert_equal "recording_studio.support.notifications.message_received.body", notice.body_key
-    assert_equal "Ping the inbox", notice.params["conversation"]
-    assert_equal "Still stuck on the quieter crop.", notice.params["body"]
     assert_empty direct_access_roles(group.reload, @support_user)
+  end
+
+  test "an admin ui reply joins staff and notifies the customer" do
+    ticket = open_ticket!(@patron, subject: "Need a look", body: "Need a look.")
+    group = RecordingStudioSupport::Tickets.group_recording_for(ticket)
+    clear_ticket_notice_jobs
+
+    sign_in @support_user
+    assert_difference -> { message_received_for(@patron).count }, +1 do
+      assert_no_difference -> { message_received_for(@support_user).count } do
+        deliver_ticket_notices do
+          post "/recording_studio_messages/message_groups/#{group.id}/messages", params: {
+            message: { body: "Happy to help — send the invoice number." }
+          }
+        end
+      end
+    end
+
+    notice = message_received_for(@patron).order(:created_at).last
+    assert_equal @patron, notice.recipient
+    assert_equal "Need a look", notice.params["conversation"]
+    assert_equal "Happy to help — send the invoice number.", notice.params["body"]
+    assert_equal [ "edit" ], direct_access_roles(group.reload, @support_user)
   end
 
   test "one to one helpers are not used on the user path" do
@@ -382,10 +401,4 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     RecordingStudioSupport::Tickets.for_actor(actor).count
   end
 
-  def message_received_for(actor)
-    RecordingStudioNotifications::Notification.where(
-      notification_type: "message_received",
-      recipient: actor
-    )
-  end
 end
