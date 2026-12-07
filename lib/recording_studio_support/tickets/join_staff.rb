@@ -2,7 +2,7 @@
 
 module RecordingStudioSupport
   module Tickets
-    # Seats a support-team person on the conversation they just replied in.
+    # Seats a support-team person on the ticket conversation they just replied in.
     # API clients never join. There is no un-join.
     class JoinStaff
       def self.call(group:, actor:, **)
@@ -16,6 +16,7 @@ module RecordingStudioSupport
 
       def call
         return if @group.blank?
+        return if ticket.blank?
         return unless RecordingStudioSupport::Api::Access.person?(@actor)
         return unless Messages.support_team_actor?(@actor)
         return if opening_send?
@@ -29,6 +30,10 @@ module RecordingStudioSupport
 
       private
 
+      def ticket
+        @ticket ||= Tickets.tickets_by_group_id([@group.id])[@group.id]
+      end
+
       def already_direct_member?
         RecordingStudioAccessible.access_recordings_for_actor(
           recording: @group,
@@ -37,8 +42,6 @@ module RecordingStudioSupport
       end
 
       def opening_send?
-        ticket = Tickets.tickets_by_group_id([@group.id])[@group.id]
-        return false if ticket.blank?
         return false unless Tickets.opened_by?(@actor, ticket)
 
         RecordingStudioMessages.message_recordings(@group).count <= 1

@@ -13,16 +13,17 @@ Ticket notices go to the conversation's direct members, not everyone who can see
 
 ### Changed
 - `recording_studio_messages` is `>= 0.49.0`, `< 2.0`. Development and the dummy pin Messages `v0.49.0`. Notifications stays `>= 0.25.0`, `< 2.0` (Messages 0.49 needs Notifications `>= 0.25.0`, `< 1`).
-- The SupportCenter `:support` mount keeps `access: :inherited` and `membership_locked: [:support]`. It now sets Messages `recipients:` and `after_send:` on `Messages.to`. Chat composer, public reply, operations reply, and `Tickets.open!` all go through those hooks. Support does not fork Chat::Layout or Chat::Panel.
-- Recipients are the group's direct Accessible grants. Messages drops the sender. An empty list notifies nobody and does not enqueue a job. A customer who cannot `:view` the conversation root still gets a notice as Messages `:message_received_personal`. Staff who can view that root still get Support's `:message_received`.
-- `Tickets::GrantEdit` is the one grant helper for the customer on open and for staff who join on reply. Both use `RecordingStudioMessages.allow_membership_change` and `RecordingStudioAccessible.grant_access`. Open still skips a support-team actor, so a staff opener is not a direct member after `open!`. A later reply from that person joins them.
-- `Tickets::JoinStaff` runs from `after_send`. It joins a person actor for whom `Messages.support_team_actor?` is true. It uses `Api::Access.person?` so an ApiClient never joins. It locks the group recording, re-checks `access_recordings_for_actor`, and skips a duplicate grant. There is no un-join and no ticket assignee.
+- The SupportCenter `:support` mount keeps `access: :inherited` and `membership_locked: [:support]`. It now sets Messages `recipients:` and `after_send:` on `Messages.to`. Those hooks apply only when `Tickets.tickets_by_group_id` finds a ticket for the group. A non-ticket group on the same mount keeps Messages' inherited notices (`recipients:` returns `nil`) and does not seat staff. Chat composer, public reply, operations reply, and `Tickets.open!` all go through those hooks. Support does not fork Chat::Layout or Chat::Panel.
+- For a ticket group, `recipients:` is `RecordingStudioMessages.granted_actors(group)` (direct Accessible grants). Messages drops the sender. An empty list notifies nobody and does not enqueue a job. A customer who cannot `:view` the conversation root still gets a notice as Messages `:message_received_personal`. Staff who can view that root still get Support's `:message_received`.
+- `Tickets::GrantCustomerEdit` is gone. `Tickets::GrantEdit` is the one grant helper for the customer on open and for staff who join on reply. Hosts that called `GrantCustomerEdit` must call `GrantEdit`. Both paths use `RecordingStudioMessages.allow_membership_change` and `RecordingStudioAccessible.grant_access`. Open still skips a support-team actor, so a staff opener is not a direct member after `open!`. A later reply from that person joins them.
+- `Tickets::JoinStaff` runs from `after_send` inside the send transaction. A `GrantEdit` error rolls back the reply. It joins a person actor for whom `Messages.support_team_actor?` is true. It uses `Api::Access.person?` so an ApiClient never joins. It locks the group recording, re-checks `access_recordings_for_actor`, and skips a duplicate grant. There is no un-join and no ticket assignee.
 - Who can open the inbox or a ticket is unchanged. Staff still inherit `:view` / `:edit` from SupportCenter.
 
 ### Upgrade notes
 - Bump to `0.42.0`. There is no Support migration.
 - Install Messages `0.49.0` or newer. Run an ActiveJob backend. Notices run in `NotifyGrantedActorsJob` after commit. Inline `:async` is enough in development. Production needs a worker.
-- A customer message notifies only people already seated on that conversation. Before any staff reply, that set is the customer, so nobody is notified. Each staff person who replies is seated and is then notified on later customer messages.
+- Replace `Tickets::GrantCustomerEdit` with `Tickets::GrantEdit`. The old constant is removed, not aliased.
+- A customer message on a ticket notifies only people already seated on that conversation. Before any staff reply, that set is the customer, so nobody is notified. Each staff person who replies is seated and is then notified on later customer messages. If seating that person fails, the reply is rolled back with it. Untagged groups on `:support` still fan out to inherited viewers.
 
 ## [0.41.1] - 2026-12-07
 

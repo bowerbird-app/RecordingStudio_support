@@ -89,6 +89,10 @@ class SupportTicketNoticesTest < ActiveSupport::TestCase
         end
       end
     end
+    assert_equal 1, RecordingStudioAccessible.access_recordings_for_actor(
+      recording: group.reload,
+      actor: @patron
+    ).size
 
     assert_difference -> { message_received_for(@patron).count }, +1 do
       assert_difference -> { message_received_for(@staff_a).count }, +1 do
@@ -134,6 +138,47 @@ class SupportTicketNoticesTest < ActiveSupport::TestCase
       recording: group.reload,
       actor: @staff_a
     ).size
+    assert_equal 1, RecordingStudioAccessible.access_recordings_for_actor(
+      recording: group,
+      actor: @patron
+    ).size
+  end
+
+  test "a non-ticket support group notifies inherited viewers and does not seat staff" do
+    mount = RecordingStudioSupport::Messages.ensure_message_mount(actor: @staff_a)
+    group = RecordingStudioMessages.create_group(mount, title: "Not a ticket", actor: @staff_a)
+    assert_nil RecordingStudioSupport::Tickets.tickets_by_group_id([group.id])[group.id]
+    assert_empty RecordingStudioAccessible.access_recordings_for(group)
+
+    assert_difference -> { message_received_for(@staff_b).count }, +1 do
+      assert_no_difference -> { message_received_for(@staff_a).count } do
+        assert_no_difference -> { message_received_for(@patron).count } do
+          deliver_ticket_notices do
+            RecordingStudioMessages.send_message(
+              group_recording: group,
+              body: "This is not a ticket thread.",
+              actor: @staff_a
+            )
+          end
+        end
+      end
+    end
+    assert_empty direct_access_roles(group.reload, @staff_a)
+    assert_empty direct_access_roles(group, @staff_b)
+
+    assert_difference -> { message_received_for(@staff_a).count }, +1 do
+      assert_no_difference -> { message_received_for(@staff_b).count } do
+        deliver_ticket_notices do
+          RecordingStudioMessages.send_message(
+            group_recording: group,
+            body: "Staff B on the untagged thread.",
+            actor: @staff_b
+          )
+        end
+      end
+    end
+    assert_empty direct_access_roles(group.reload, @staff_a)
+    assert_empty direct_access_roles(group, @staff_b)
   end
 
   test "a concurrent double join yields one grant" do
