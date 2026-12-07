@@ -55,6 +55,17 @@ class SupportTicketMessagesApiTest < ActionDispatch::IntegrationTest
       name: "Message viewer operations #{SecureRandom.hex(4)}",
       api: :operations
     )
+    staff_public = provision_client(
+      access_point: @root,
+      actor: @support_user,
+      role: :view,
+      name: "Staff public messages #{SecureRandom.hex(4)}",
+      admin_root_recording: @admin_root,
+      admin_root_role: :edit
+    )
+    @staff_public_client = staff_public.fetch(:api_client)
+    @staff_public_token = staff_public.fetch(:access_token)
+    grant!(@center, @staff_public_client, :edit)
     Current.actor = nil
   end
 
@@ -218,6 +229,47 @@ class SupportTicketMessagesApiTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "Still stuck on export.", response.parsed_body.fetch("body")
     assert_equal 0, listed
+  end
+
+  test "support team public client cannot use another opener's ticket" do
+    other_id = open_ticket_via_api!
+    own_id = open_ticket_via_api!(token: @staff_public_token)
+
+    assert RecordingStudioSupport::Messages.support_team_actor?(@staff_public_client)
+
+    get "#{PUBLIC_ROOT}/support_tickets/#{other_id}", headers: auth(@staff_public_token), as: :json
+    assert_response :not_found
+
+    get "#{PUBLIC_ROOT}/support_ticket_messages/#{other_id}", headers: auth(@staff_public_token), as: :json
+    assert_response :not_found
+
+    post "#{PUBLIC_ROOT}/support_ticket_reply/#{other_id}",
+         headers: auth(@staff_public_token),
+         params: { body: "Not my ticket." },
+         as: :json
+    assert_response :not_found
+
+    post "#{PUBLIC_ROOT}/support_ticket_mark_read/#{other_id}",
+         headers: auth(@staff_public_token),
+         as: :json
+    assert_response :not_found
+
+    get "#{PUBLIC_ROOT}/support_tickets/#{own_id}", headers: auth(@staff_public_token), as: :json
+    assert_response :success
+
+    get "#{PUBLIC_ROOT}/support_ticket_messages/#{own_id}", headers: auth(@staff_public_token), as: :json
+    assert_response :success
+
+    post "#{PUBLIC_ROOT}/support_ticket_reply/#{own_id}",
+         headers: auth(@staff_public_token),
+         params: { body: "Still looking." },
+         as: :json
+    assert_response :success
+
+    post "#{PUBLIC_ROOT}/support_ticket_mark_read/#{own_id}",
+         headers: auth(@staff_public_token),
+         as: :json
+    assert_response :success
   end
 
   test "another signed in person cannot reply or mark a ticket read" do

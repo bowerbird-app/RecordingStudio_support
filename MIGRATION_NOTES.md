@@ -8,6 +8,7 @@ Ticket open commits the ticket conversation before the first message notify. Pub
 
 1. Bump `recording_studio_support` to `0.41.1`. There is no Support migration.
 2. Recipients are unchanged: everyone with effective `:view` on the conversation, including inherited staff. Support does not pass a Messages audience.
+3. If the first message fails after the ticket commits, the ticket, group, and grant stay with no messages. There is no cleanup.
 
 ### Verify
 

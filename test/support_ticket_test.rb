@@ -47,33 +47,6 @@ class SupportTicketTest < Minitest::Test
     assert_includes create, "t.datetime :resolved_at"
   end
 
-  def test_open_posts_the_first_message_after_the_ticket_commits
-    source = File.read(File.expand_path("../lib/recording_studio_support/tickets/open.rb", __dir__))
-
-    assert_includes source, "ticket_recording, group = persist_ticket_conversation!"
-    assert_includes source, "post_initial_message!(group)"
-    assert_includes source, "def persist_ticket_conversation!"
-    persist = source[(source.index("def persist_ticket_conversation!")..(source.index("def create_ticket!") - 1))]
-    assert_includes persist, "SupportTicket.transaction"
-    assert_includes persist, "create_ticket!"
-    assert_includes persist, "create_group!"
-    refute_includes persist, "post_initial_message!"
-    refute_includes persist, "send_message"
-  end
-
-  def test_public_member_lookup_checks_one_conversation
-    tickets = File.read(File.expand_path("../lib/recording_studio_support/tickets.rb", __dir__))
-    access = File.read(File.expand_path("../lib/recording_studio_support/api/ticket_access.rb", __dir__))
-    messages = File.read(File.expand_path("../lib/recording_studio_support/api/ticket_messages.rb", __dir__))
-
-    assert_includes tickets, "def visible_to?(actor, ticket)"
-    assert_includes tickets, "RecordingStudioAccessible.authorized?"
-    assert_includes tickets, "opened_by?(actor, ticket)"
-    refute_includes access, "Tickets.for_actor(person).exists?"
-    assert_includes access, "Tickets.visible_to?(actor(context), ticket)"
-    assert_includes messages, "authorize_conversation!(context, group) if Access.operations_api?(context)"
-  end
-
   def test_tickets_module_exposes_open
     assert_respond_to RecordingStudioSupport::Tickets, :open!
     assert defined?(RecordingStudioSupport::Tickets::Open)
