@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.42.3] - 2026-12-08
+
+Declared Support response schemas still publish on Recording Studio API 1.28.0.
+
+### Fixed
+- API 1.28.0 still reads a declared 200 `application/json` schema with `RecordResponseSchema.explicit_schema`. `response_docs_supported?` stays true. Lookup `output_schema` still uses that schema.
+- API 1.28.0 adds optional `target: :public_published` on `register_endpoint` and `register_capability_action`. Support does not pass `target:`. Handlers, inputs, and access checks are unchanged.
+- The development Gemfile and the dummy Gemfile already allow `recording_studio_api` `>= 1.22.0`, `< 2.0`. Neither file caps the gem below 1.28.0. API stays off the Support gemspec.
+
+### Upgrade notes
+- Bump to `0.42.3`. There is no Support migration.
+- Hosts on API 1.22.0 through 1.26.5 still publish a declared schema through private `Lookup#documented_schema`. Hosts on API 1.27.0 or 1.28.0 publish it through `RecordResponseSchema.explicit_schema`.
+- Leave Support registrations without `target:`. `target: :public_published` is an API 1.28 opt-in for a published recording in another root. Support does not use it.
+- Development and the dummy stay on API `v1.22.0`. API 1.26.0 and later require `root_type` on every API, remove `api_management_authorization_required`, and drop `api:` from `ProvisionApiClient`. This dummy still provisions an operations client on a workspace access point, so the pin stays.
+
 ## [0.42.2] - 2026-12-08
 
 OpenAPI and MCP lookup list Support response fields on Recording Studio API 1.27.0.
@@ -1693,7 +1708,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.2...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.3...HEAD
+[0.42.3]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.2...v0.42.3
 [0.42.2]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.1...v0.42.2
 [0.42.1]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.41.1...v0.42.0

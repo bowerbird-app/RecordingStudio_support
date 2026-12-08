@@ -1,5 +1,24 @@
 # Upgrade notes
 
+## 0.42.3
+
+Declared Support response schemas still publish on Recording Studio API 1.28.0.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.42.3`. There is no Support migration.
+2. API 1.22.0 through 1.26.5 still publish a declared schema through private `Lookup#documented_schema`. API 1.27.0 and 1.28.0 publish a declared 200 `application/json` schema through `RecordResponseSchema.explicit_schema`. Lookup `output_schema` uses that schema.
+3. Do not pass `target: :public_published` on Support registrations. That API 1.28 option is for a published recording in another root. Support does not set it. Handlers, inputs, and access checks are unchanged.
+4. Page schemas still list `title`, `description`, `icon`, and `body`. They do not list a draft or status field.
+5. Development and the dummy stay on API `v1.22.0`. The Gemfile range is already `>= 1.22.0`, `< 2.0`. API 1.26.0 and later require `root_type` on every API, remove `api_management_authorization_required`, and drop `api:` from `ProvisionApiClient`. This dummy still provisions an operations client on a workspace access point.
+
+### Verify
+
+```bash
+cd test/dummy && bundle exec rails test test/integration/support_response_schemas_test.rb
+bundle exec ruby -Itest test/response_schemas_test.rb
+```
+
 ## 0.42.2
 
 OpenAPI and MCP lookup list Support response fields on Recording Studio API 1.27.0 as well as on 1.22.0 through 1.26.5.

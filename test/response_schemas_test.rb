@@ -45,6 +45,24 @@ class ResponseSchemasTest < Minitest::Test
     end
   end
 
+  def test_api_1_28_stays_inside_the_dev_constraint_and_the_explicit_schema_reader
+    requirement = Gem::Requirement.new(">= 1.22.0", "< 2.0")
+
+    assert requirement.satisfied_by?(Gem::Version.new("1.22.0"))
+    assert requirement.satisfied_by?(Gem::Version.new("1.27.0"))
+    assert requirement.satisfied_by?(Gem::Version.new("1.28.0"))
+    refute requirement.satisfied_by?(Gem::Version.new("2.0.0"))
+
+    [File.expand_path("../Gemfile", __dir__), File.expand_path("dummy/Gemfile", __dir__)].each do |path|
+      assert_includes File.read(path), 'gem "recording_studio_api", ">= 1.22.0", "< 2.0"'
+    end
+
+    reference = File.read(File.expand_path("../docs/api.md", __dir__))
+    assert_includes reference, "API 1.27.0 and 1.28.0 publish a declared 200"
+    assert_includes reference, "RecordResponseSchema.explicit_schema"
+    assert_includes reference, "Support does not pass it."
+  end
+
   def test_declared_schemas_list_handler_fields_when_docs_are_supported
     Schemas.stub(:response_docs_supported?, true) do
       schema = Search.openapi.dig(:responses, "200", :content, "application/json", :schema)
