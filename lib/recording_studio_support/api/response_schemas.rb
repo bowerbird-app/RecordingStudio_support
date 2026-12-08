@@ -36,7 +36,11 @@ module RecordingStudioSupport
       def response_docs_supported?
         return false unless defined?(RecordingStudioApi::Lookup)
 
-        RecordingStudioApi::Lookup.private_instance_methods(false).include?(:documented_schema)
+        methods = RecordingStudioApi::Lookup.private_instance_methods(false)
+        return true if methods.include?(:documented_schema)
+        return false unless defined?(RecordingStudioApi::RecordResponseSchema)
+
+        RecordingStudioApi::RecordResponseSchema.respond_to?(:explicit_schema)
       end
 
       def documented(openapi, description, schema, status: "200")
