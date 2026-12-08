@@ -57,19 +57,31 @@ module RecordingStudioSupport
 
         def member_openapi(name)
           copy = Copy.copy_for(name)
+          schema = ResponseSchemas.message_schema_for(name)
+          documented = member_document(copy)
+          return documented unless schema
+
+          ResponseSchemas.documented(documented, copy.fetch(:description), schema)
+        end
+
+        def member_document(copy)
           OPENAPI.merge(
             title: copy.fetch(:title), summary: copy.fetch(:title),
-            description: copy.fetch(:description),
-            parameters: [{
-              name: "id", in: "path", required: true,
-              schema: { type: "string" }, description: TICKET_ID
-            }]
+            description: copy.fetch(:description), parameters: [ticket_id_parameter]
           )
         end
 
         def count_openapi
           copy = Copy.copy_for(UNREAD_COUNT)
+          ResponseSchemas.documented(count_document(copy), copy.fetch(:description), ResponseSchemas.unread_count)
+        end
+
+        def count_document(copy)
           OPENAPI.merge(title: copy.fetch(:title), summary: copy.fetch(:title), description: copy.fetch(:description))
+        end
+
+        def ticket_id_parameter
+          { name: "id", in: "path", required: true, schema: { type: "string" }, description: TICKET_ID }
         end
       end
     end

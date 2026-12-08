@@ -1,5 +1,22 @@
 # Upgrade notes
 
+## 0.42.1
+
+Support API actions declare the JSON they return, so OpenAPI and MCP docs list those fields.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.42.1`. There is no Support migration.
+2. An API that reads `responses` on endpoint OpenAPI shows the new schemas. An older API keeps the previous registration and still boots.
+3. Page schemas list `title`, `description`, `icon`, and `body`. They do not list a draft status. Drafts stay hidden by the existing filters.
+
+### Verify
+
+```bash
+cd test/dummy && bundle exec rails test test/integration/support_response_schemas_test.rb
+bundle exec ruby -Itest test/response_schemas_test.rb
+```
+
 ## 0.42.0
 
 Ticket notices go to direct members of that conversation. Staff who reply join the group. Inbox visibility does not change.

@@ -24,6 +24,10 @@ module RecordingStudioSupport
       end
 
       def self.openapi
+        ResponseSchemas.documented(close_openapi, "The resolved support ticket.", ResponseSchemas.ticket_recording)
+      end
+
+      def self.close_openapi
         {
           tags: [PUBLIC_TICKET_TAG], tag: { group: "Support" }, title: TITLE, summary: TITLE,
           description: DESCRIPTION, parameters: [id_parameter]

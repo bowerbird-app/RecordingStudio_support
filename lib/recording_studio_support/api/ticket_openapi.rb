@@ -59,7 +59,7 @@ module RecordingStudioSupport
         title = OperationDocs.operation_title(TICKET_TYPE, operation)
         copy = { title: title, summary: title, description: description }
         copy[:request_body] = request_body if request_body
-        copy
+        ResponseSchemas.documented_operation(copy, TICKET_TYPE, operation)
       end
 
       def open_details_schema
