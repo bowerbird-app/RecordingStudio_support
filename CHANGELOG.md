@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.42.2] - 2026-12-08
+
+OpenAPI and MCP lookup list Support response fields on Recording Studio API 1.27.0.
+
+### Fixed
+- Declared response schemas register when the loaded API can publish a 200 `application/json` schema. API 1.22.0 through 1.26.5 do that with private `Lookup#documented_schema`. API 1.27.0 does it with `RecordResponseSchema.explicit_schema`. An API with neither keeps the previous registration and still boots.
+
+### Upgrade notes
+- Bump to `0.42.2`. There is no Support migration.
+- Hosts on API 1.22.0 or later, including 1.27.0, see those fields in OpenAPI and in Lookup `output_schema`. Handlers, inputs, and access checks are unchanged.
+- Development and the dummy stay on API `v1.22.0`. API 1.26.0 requires `root_type` on every API and drops `api:` from `ProvisionApiClient`. This dummy still provisions an operations client on a workspace access point, so the pin stays.
+
 ## [0.42.1] - 2026-12-08
 
 OpenAPI and MCP docs list the fields Support actions return.
@@ -1681,7 +1693,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.2...HEAD
+[0.42.2]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.1...v0.42.2
 [0.42.1]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.41.1...v0.42.0
 [0.41.1]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.41.0...v0.41.1

@@ -6,7 +6,7 @@ Help pages sit in a section under SupportCenter. Each page has a title and a for
 
 ## Install
 
-Add the gem next to Recording Studio, Accessible, Admin, Attachable, Publishable, Messages, Search, and Flatpack. The tags in the first block are the dummy-tested pins in `test/dummy/Gemfile.lock` (Recording Studio 7.7.0, Accessible 0.50.0, Admin 2.19.0). Support 0.42.1 does not require those pins. The constraint block below is the gemspec floor. GitHub hosting is not a reason to skip the gemspec pins. ViewComponent stays on `>= 4.14, < 5` (this repo locks `4.19.0`).
+Add the gem next to Recording Studio, Accessible, Admin, Attachable, Publishable, Messages, Search, and Flatpack. The tags in the first block are the dummy-tested pins in `test/dummy/Gemfile.lock` (Recording Studio 7.7.0, Accessible 0.50.0, Admin 2.19.0). Support 0.42.2 does not require those pins. The constraint block below is the gemspec floor. GitHub hosting is not a reason to skip the gemspec pins. ViewComponent stays on `>= 4.14, < 5` (this repo locks `4.19.0`).
 
 ```ruby
 # Gemfile
@@ -376,7 +376,7 @@ Who can create, revise, publish, and trash is spelled out in [docs/process-flows
 
 ## JSON API
 
-Support does not gemspec-depend on `recording_studio_api`. If the host adds that gem, Support registers **public** page list, show, and search, plus ticket open/list/show, and **operations** SupportCenter (`index` / `show` / `create`) plus section reads and writes and ticket list/show/update. Operations `SupportPage` `operations:` include those writes so MCP `describe` matches `PATCH`. Public page and ticket registrations pass `auto_capability_actions: false`, so publish, unpublish, move, and trash stay on operations. When the loaded API reads `openapi` `responses`, those actions declare the JSON they return so OpenAPI and MCP list the fields. An older API keeps the previous registration.
+Support does not gemspec-depend on `recording_studio_api`. If the host adds that gem, Support registers **public** page list, show, and search, plus ticket open/list/show, and **operations** SupportCenter (`index` / `show` / `create`) plus section reads and writes and ticket list/show/update. Operations `SupportPage` `operations:` include those writes so MCP `describe` matches `PATCH`. Public page and ticket registrations pass `auto_capability_actions: false`, so publish, unpublish, move, and trash stay on operations. When the loaded API can publish a declared 200 `application/json` schema, those actions declare the JSON they return so OpenAPI and MCP list the fields. API 1.22.0 through 1.26.5 and API 1.27.0 both do. An older API keeps the previous registration.
 
 Full contract for hosts and AI agents: **[docs/api.md](docs/api.md)** (auth, fields, search, examples). Design notes: [docs/api-plan.md](docs/api-plan.md).
 
