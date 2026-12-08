@@ -20,6 +20,12 @@ module RecordingStudioSupport
       end
 
       def self.openapi
+        ResponseSchemas.documented(
+          search_openapi, "Matching published support pages.", ResponseSchemas.page_collection
+        )
+      end
+
+      def self.search_openapi
         {
           title: TITLE, summary: TITLE, description: "Search published support pages by title and body.",
           tags: [PUBLIC_PAGE_TAG], tag: { group: PUBLIC_PAGE_TAG },

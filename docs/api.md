@@ -159,6 +159,16 @@ Tickets serialize `subject`, `status`, `priority`, `resolved_at`. Public writabl
 
 Recording Studio API also returns recording ids, type, and relationship metadata on each record.
 
+## Response schemas
+
+Search, close, and the ticket message actions declare the JSON they return under `openapi` `responses`. Page, section, center, and ticket show, create, and update declare the same recording fields. List and trash stay on the Recording Studio API catalog. A list is the collection envelope. Trash is the recording plus `deleted` and `deleted_via`. An API with no `Lookup#documented_schema` keeps the previous registration and still boots.
+
+Page schemas list `title`, `description`, `icon`, and `body`. They do not list a draft or status field. Drafts stay out of public results through the existing filters.
+
+`search_support_pages` returns `resource`, `type`, `records`, and `meta` (`limit`, `sort`, `order`, `has_more`, `next_pagination_token`, `q` when a query was sent, and `total_count` when `include_total` is true). `list_support_ticket_messages` returns `records` of `id`, `type`, `root_id`, `parent_id`, `created_at`, and `body`. `reply_to_support_ticket` returns one of those messages. `mark_support_ticket_read` returns the ticket recording. `count_unread_support_tickets` returns `unread_count`. `close_support_ticket` returns the ticket recording (`subject`, `status`, `priority`, `resolved_at`).
+
+Publish and unpublish still return the Publishable snapshot. Move still returns the page recording through Moveable. Support does not declare those capability bodies.
+
 ## Search
 
 There is no `GET support/search`. Public `GET …/support_page_search?q=` uses `Pages.for_root` / `SupportPage.search` (pg_trgm on title and body) and keeps customer-visible published pages (Accessible view audience), so drafts and trashed pages stay out and a published page with no indexable URL stays in. Public `GET …/support_pages?q=` uses the same search and still returns drafts to a support-team token. Operations `GET …/support_sections?q=` uses `Sections.public_index(query:)` / `SupportSection.search` (trigram on title and slug). Nested operations `GET …/support_sections/:parent_id/pages?q=` uses `Pages.for_section`. Public page show returns a published page in the current support centre. A draft, or a page in another centre, is not found. The API does not resolve that id through the workspace token. Operations AdminRoot `:view` readers see drafts. Operations AdminRoot `:view` can list and show tickets and ticket messages. Ticket update, close, reply, and mark-read still need SupportCenter `:edit`.

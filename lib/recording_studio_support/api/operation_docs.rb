@@ -51,7 +51,7 @@ module RecordingStudioSupport
         copy = { title: title, summary: title }
         description = destroy_description(type, operation)
         copy[:description] = description if description
-        copy
+        ResponseSchemas.documented_operation(copy, type, operation)
       end
       private_class_method :operation_hash
 

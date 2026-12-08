@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.42.1] - 2026-12-08
+
+OpenAPI and MCP docs list the fields Support actions return.
+
+### Fixed
+- Search, ticket close, and ticket message actions declare a JSON response schema. Page, section, center, and ticket show, create, and update declare the recording fields too. An API that does not read `openapi` `responses` keeps the previous registration.
+
+### Upgrade notes
+- Bump to `0.42.1`. There is no Support migration.
+- Hosts that show OpenAPI or MCP docs see response fields for those Support actions. Handlers, inputs, and access checks are unchanged.
+
 ## [0.42.0] - 2026-12-07
 
 Ticket notices go to the conversation's direct members, not everyone who can see the inbox. Staff who reply join that group.
@@ -1670,7 +1681,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.1...HEAD
+[0.42.1]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.0...v0.42.1
 [0.42.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.41.1...v0.42.0
 [0.41.1]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.41.0...v0.41.1
 [0.41.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.40.1...v0.41.0
