@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioSupportTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.42.3", ::RecordingStudioSupport::VERSION
+    assert_equal "0.42.4", ::RecordingStudioSupport::VERSION
   end
 
   def test_lockfiles_pin_this_gem_version
@@ -238,6 +238,9 @@ class RecordingStudioSupportTest < Minitest::Test
     refute_includes controller_source, "flat_pack_sidebar"
     assert_includes default_layout, "dummy_document_attributes"
     assert_includes default_layout, "dummy_language_selector"
+    assert_includes default_layout, "dummy_content_heading(:title)"
+    assert_includes default_layout, "dummy_content_heading(:subtitle)"
+    refute_includes default_layout, "content_for(:subtitle).to_s.strip"
     assert_includes default_layout, "@layer theme, base, components, utilities"
     assert_includes default_layout, 'stylesheet_link_tag "flat_pack/variables"'
     assert_includes default_layout, 'stylesheet_link_tag "flat_pack/application"'

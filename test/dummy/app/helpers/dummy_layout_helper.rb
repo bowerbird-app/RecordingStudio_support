@@ -38,4 +38,16 @@ module DummyLayoutHelper
   def dummy_page_nav_close_label
     I18n.exists?("flatpack.page_nav.close") ? I18n.t("flatpack.page_nav.close") : "Close"
   end
+
+  # content_for escapes into a SafeBuffer. SafeBuffer#strip returns a plain
+  # String, and PageTitle would escape that string again.
+  def dummy_content_heading(name)
+    value = content_for(name)
+    return if value.blank?
+
+    stripped = value.to_s.strip
+    return if stripped.empty?
+
+    value.html_safe? ? stripped.html_safe : stripped
+  end
 end

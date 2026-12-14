@@ -1,5 +1,22 @@
 # Upgrade notes
 
+## 0.42.4
+
+Staff headings keep apostrophes. Advanced settings uses the bordered Flatpack collapse.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.42.4`. There is no Support migration.
+2. A host that copied Recording Studio's default layout and calls `.strip` on `content_for(:title)` or `content_for(:subtitle)` should mark the stripped string HTML-safe when the buffer was safe. `content_for` has already escaped it. Stripping drops that safety, and PageTitle escapes again. The stock Recording Studio layout still does that. This dummy fork keeps the safety.
+3. The page form no longer passes `border: false` on Advanced settings. Collapse's default border matches the rounded fields above it.
+
+### Verify
+
+```bash
+cd test/dummy && bundle exec rails test test/integration/support_pages_ui_test.rb
+bundle exec ruby -Itest test/pages_test.rb test/support_page_icon_test.rb
+```
+
 ## 0.42.3
 
 Declared Support response schemas still publish on Recording Studio API 1.28.0.

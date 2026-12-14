@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.42.4] - 2026-12-14
+
+Staff headings keep apostrophes, and Advanced settings uses the bordered collapse.
+
+### Fixed
+- The dummy default layout keeps HTML safety when it strips a `content_for` title or subtitle. `content_for` already escapes the string. `SafeBuffer#strip` returns a plain string, and PageTitle escaped that string again, so `you'd` rendered as `you&#39;d`. Staff screens pass those strings through `support_page_chrome`, including the new-page subtitle.
+- The page form Advanced settings block uses `FlatPack::Collapse::Component` with the default border. `border: false` is the borderless variant: no border, no horizontal padding, and no rounding.
+
+### Upgrade notes
+- Bump to `0.42.4`. There is no Support migration.
+- A host that copied Recording Studio's default layout and calls `.strip` on `content_for(:title)` or `content_for(:subtitle)` should keep the stripped string HTML-safe when that buffer was safe. The stock Recording Studio layout still strips in a way that escapes twice. This dummy fork does not.
+- Page forms no longer pass `border: false` to Collapse.
+
 ## [0.42.3] - 2026-12-08
 
 Declared Support response schemas still publish on Recording Studio API 1.28.0.
@@ -1708,7 +1721,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.3...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.4...HEAD
+[0.42.4]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.3...v0.42.4
 [0.42.3]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.2...v0.42.3
 [0.42.2]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.1...v0.42.2
 [0.42.1]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.0...v0.42.1

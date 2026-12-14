@@ -52,8 +52,7 @@
     <%= render FlatPack::Collapse::Component.new(
       id: "page-advanced-settings",
       title: support_t("pages.advanced"),
-      open: advanced_open,
-      border: false
+      open: advanced_open
     ) do %>
       <div class="flex flex-col gap-4">
         <% if with_section_icons %>
