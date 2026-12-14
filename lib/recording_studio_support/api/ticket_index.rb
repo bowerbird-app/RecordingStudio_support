@@ -5,6 +5,10 @@ module RecordingStudioSupport
     class TicketIndex < Index
       private
 
+      def authorize_index!
+        TicketAccess.authorize_read!(context)
+      end
+
       def filtered_recordings
         search_subjects(filter_tickets(TicketAccess.recordings_for(context)))
       end
