@@ -578,6 +578,28 @@ class SupportTicketsApiTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "ticket index advertises only status and priority filters" do
+    [
+      [:public, "/recording_studio_api/api/v1/support_tickets"],
+      [:operations, "/recording_studio_api/apis/operations/v1/support_tickets"]
+    ].each do |api, path|
+      document = RecordingStudioApi::Services::OpenapiDocument.call(api: api)
+      operation = document.dig(:paths, path, "get")
+      parameters = operation.fetch(:parameters)
+      filters = parameters.select { |parameter| parameter.fetch("name").start_with?("filter[") }
+
+      assert_equal %w[filter[priority] filter[status]], filters.map { |parameter| parameter.fetch("name") }.sort
+      assert_equal RecordingStudioSupport::SupportTicket::STATUSES, filter_enum(parameters, "filter[status]")
+      assert_equal RecordingStudioSupport::SupportTicket::PRIORITIES, filter_enum(parameters, "filter[priority]")
+
+      query = parameters.find { |parameter| parameter.fetch("name") == "q" }
+      assert_includes query.fetch("description"), "subject"
+      assert_includes query.fetch("description").downcase, "case-insensitive"
+      refute_includes parameters.map { |parameter| parameter.fetch("name") }, "filter[subject]"
+      refute_includes parameters.map { |parameter| parameter.fetch("name") }, "filter[body]"
+    end
+  end
+
   test "ticket index rejects an unknown filter and a bad status" do
     [[PUBLIC_ROOT, @patron_token], [OPERATIONS_ROOT, @editor_operations_token]].each do |root, token_auth|
       get "#{root}/support_tickets",
@@ -602,6 +624,11 @@ class SupportTicketsApiTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def filter_enum(parameters, name)
+    parameter = parameters.find { |entry| entry.fetch("name") == name }
+    parameter.fetch("schema").fetch("enum")
+  end
 
   def assert_ticket_ids(root, token, params, ids)
     get "#{root}/support_tickets", headers: auth(token), params: params, as: :json

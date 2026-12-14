@@ -6,6 +6,7 @@ module RecordingStudioSupport
       module_function
 
       STATUS_DESCRIPTION = "Ticket status. Allowed values: open, resolved."
+      QUERY = "Case-insensitive search of the ticket subject."
 
       def priority_description
         "Ticket priority. Allowed values: #{SupportTicket::PRIORITIES.join(', ')}."
@@ -38,8 +39,26 @@ module RecordingStudioSupport
         titled(:index, "List tickets the caller can see. Public tokens see the signed-in actor's tickets. " \
                        "A support-team actor's public list is tickets they created. " \
                        "Operations tokens with support-team edit on SupportCenter see every current ticket. " \
-                       "q matches the subject and ignores case. " \
-                       "filter[status] is open or resolved. filter[priority] is low, normal, or high.")
+                       "#{QUERY} filter[status] is open or resolved. filter[priority] is low, normal, or high.")
+          .merge(parameters: list_parameters)
+      end
+
+      def list_parameters
+        [
+          { name: "q", in: "query", required: false, description: QUERY, schema: { type: "string" } },
+          filter_parameter("status", SupportTicket::STATUSES, STATUS_DESCRIPTION),
+          filter_parameter("priority", SupportTicket::PRIORITIES, priority_description)
+        ]
+      end
+
+      def filter_parameter(name, values, description)
+        {
+          name: "filter[#{name}]",
+          in: "query",
+          required: false,
+          description: description,
+          schema: { type: "string", enum: values }
+        }
       end
 
       def show

@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Ticket lists can filter and search. Page body tells MCP which HTML tags it keeps. Section page order has named tools.
 
 ### Added
-- `list_support_tickets` applies `filter[status]` (`open`, `resolved`) and `filter[priority]` (`low`, `normal`, `high`). `q` matches the subject and ignores case. `sort` is still `subject` or `created_at`.
+- `list_support_tickets` applies `filter[status]` (`open`, `resolved`) and `filter[priority]` (`low`, `normal`, `high`). `q` matches the subject and ignores case. `sort` is still `subject` or `created_at`. The list schema advertises only those two filters, with those enums, and documents `q` as a case-insensitive subject search.
 - `create_support_page` and `update_support_page` describe `body` as sanitized HTML and list `Body::TAGS`.
 - Operations MCP names `reorder_support_section_pages` and `move_support_page_position` for the existing section reorder and move-position actions.
 
