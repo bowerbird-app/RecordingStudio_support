@@ -72,8 +72,13 @@ module RecordingStudioSupport
 
       def tool_input(type, verb)
         return open_ticket_input if type.to_s == TICKET && verb.to_sym == :create
+        return page_body_input if type.to_s == PAGE && %i[create update].include?(verb.to_sym)
 
         {}
+      end
+
+      def page_body_input
+        { "body" => { description: RecordingStudioSupport::Body.input_description } }
       end
 
       def open_ticket_input

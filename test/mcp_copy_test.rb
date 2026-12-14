@@ -36,6 +36,8 @@ class McpCopyTest < Minitest::Test
     move_support_page
     publish_support_page
     unpublish_support_page
+    reorder_support_section_pages
+    move_support_page_position
     list_support_ticket_messages
     reply_to_support_ticket
     mark_support_ticket_read
@@ -74,6 +76,8 @@ class McpCopyTest < Minitest::Test
     refute_includes RecordingStudioSupport::McpCopy.tool_names(api: :public), "delete_support_page"
     refute_includes RecordingStudioSupport::McpCopy.tool_names(api: :public), "update_support_ticket"
     refute_includes RecordingStudioSupport::McpCopy.tool_names(api: :public), "close_support_ticket"
+    refute_includes RecordingStudioSupport::McpCopy.tool_names(api: :public), "reorder_support_section_pages"
+    refute_includes RecordingStudioSupport::McpCopy.tool_names(api: :public), "move_support_page_position"
     refute_includes RecordingStudioSupport::McpCopy.tool_names, "trash_support_page"
     refute_includes RecordingStudioSupport::McpCopy.tool_names, "restore_support_page"
     refute_includes RecordingStudioSupport::McpCopy.tool_names, "purge_support_page"
@@ -160,6 +164,36 @@ class McpCopyTest < Minitest::Test
     refute_includes update, "Create it under"
     assert_includes create, grouping
     assert_includes create, "Pass parent_id as the SupportCenter recording id"
+  end
+
+  def test_page_body_schema_lists_allowed_tags
+    description = RecordingStudioSupport::Body.input_description
+    page = RecordingStudioSupport::Api::PAGE_TYPE
+    registration = RecordingStudioSupport::McpCopy::Registration
+
+    assert_includes description, "sanitized HTML"
+    RecordingStudioSupport::Body::TAGS.each { |tag| assert_includes description, tag }
+    %i[create update].each do |verb|
+      assert_equal description, registration.tool_input(page, verb).dig("body", :description)
+    end
+  end
+
+  def test_section_page_order_tools_are_named
+    section = RecordingStudioSupport::Api::SECTION_TYPE
+    copy = RecordingStudioSupport::McpCopy
+    descriptions = copy::OperationDescriptions
+    names = copy.tool_names(api: :operations)
+
+    assert_equal "reorder_support_section_pages", copy.tool_name(section, :reorder)
+    assert_equal "move_support_page_position", copy.tool_name(section, :move_position)
+    assert_includes names, "reorder_support_section_pages"
+    assert_includes names, "move_support_page_position"
+    refute_includes copy.tool_names(api: :public), "reorder_support_section_pages"
+    refute_includes copy.tool_names(api: :public), "move_support_page_position"
+    assert_includes descriptions.description_for(section, :reorder), "ordered_recording_ids"
+    assert_includes descriptions.description_for(section, :move_position), "to_index"
+    assert_equal "The support section after its pages are reordered.", descriptions.output_for(section, :reorder)
+    assert_equal "The support section after the page moves.", descriptions.output_for(section, :move_position)
   end
 
   def test_ticket_message_handlers_wrap_messages_services

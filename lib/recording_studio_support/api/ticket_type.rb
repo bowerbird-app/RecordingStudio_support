@@ -17,8 +17,17 @@ module RecordingStudioSupport
       OUTPUT_KEYS = %i[subject status priority resolved_at].freeze
 
       def register!
+        install_list_filters!
         register_public!
         register_operations!
+      end
+
+      def install_list_filters!
+        registration = RecordingStudioApi::RecordableRegistration
+        return unless registration.method_defined?(:filterable_attributes)
+        return if registration.ancestors.include?(TicketListFilters)
+
+        registration.prepend(TicketListFilters)
       end
 
       def register_public!
@@ -78,6 +87,18 @@ module RecordingStudioSupport
         return false unless RecordingStudioApi.respond_to?(:register_resource_handler)
 
         RecordingStudioApi.method(:register_resource_handler).parameters.any? { |_, name| name == :parent }
+      end
+    end
+
+    # List filters are status and priority. Sortable subject and writable body
+    # stay writable, but they are not list filters.
+    module TicketListFilters
+      NAMES = %w[status priority].freeze
+
+      def filterable_attributes
+        return NAMES if recordable_type == TICKET_TYPE
+
+        super
       end
     end
   end

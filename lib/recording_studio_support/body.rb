@@ -13,6 +13,10 @@ module RecordingStudioSupport
       html_sanitizer.sanitize(html.to_s, tags: TAGS, attributes: ATTRIBUTES).to_s
     end
 
+    def input_description
+      "Takes sanitized HTML. Allowed tags: #{TAGS.join(', ')}."
+    end
+
     def plain_text(html)
       fragment = loofah_fragment(html.to_s)
       fragment.scrub!(:prune)
