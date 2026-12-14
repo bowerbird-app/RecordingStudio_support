@@ -217,6 +217,22 @@ class SupportTicketsApiTest < ActionDispatch::IntegrationTest
     refute_includes tool.fetch(:description), "Leave parent_id blank"
     refute input.key?("parent_id")
 
+    description = RecordingStudioSupport::Body.input_description
+    %w[create_support_page update_support_page].each do |name|
+      body = tools.find { |entry| entry.fetch(:name) == name }.dig(:input, "body")
+
+      assert_equal description, body.fetch(:description)
+      RecordingStudioSupport::Body::TAGS.each { |tag| assert_includes body.fetch(:description), tag }
+    end
+
+    reorder = tools.find { |entry| entry.fetch(:name) == "reorder_support_section_pages" }
+    move = tools.find { |entry| entry.fetch(:name) == "move_support_page_position" }
+    assert_equal :reorder, reorder.fetch(:action)
+    assert_equal RecordingStudioSupport::Api::SECTION_TYPE, reorder.fetch(:type)
+    assert_includes reorder.fetch(:description), "ordered_recording_ids"
+    assert_equal :move_position, move.fetch(:action)
+    assert_includes move.fetch(:description), "to_index"
+
     close = tools.find { |entry| entry.fetch(:name) == "close_support_ticket" }
     assert_equal :close_support_ticket, close.fetch(:endpoint)
     assert_equal ["id"], close.fetch(:input).keys
@@ -538,7 +554,85 @@ class SupportTicketsApiTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "ticket index filters status and priority and searches the subject" do
+    token = SecureRandom.hex(4)
+    alpha = open_listed_ticket!(subject: "Alpha #{token}", priority: "high")
+    bravo = open_listed_ticket!(subject: "Bravo #{token}", priority: "low", body: "alpha lives in the body #{token}")
+    resolved = open_listed_ticket!(subject: "Resolved #{token}")
+    patch "#{OPERATIONS_ROOT}/support_tickets/#{resolved}",
+          headers: auth(@editor_operations_token),
+          params: { status: "resolved" },
+          as: :json
+    assert_response :success
+
+    [[PUBLIC_ROOT, @patron_token], [OPERATIONS_ROOT, @editor_operations_token]].each do |root, token_auth|
+      assert_ticket_ids(root, token_auth, { q: "ALPHA #{token}" }, [alpha])
+      assert_ticket_ids(
+        root, token_auth,
+        { q: token, sort: "subject", order: "asc" },
+        [alpha, bravo, resolved]
+      )
+      assert_ticket_ids(root, token_auth, { q: token, filter: { status: "resolved" } }, [resolved])
+      assert_ticket_ids(root, token_auth, { q: token, filter: { status: "open", priority: "low" } }, [bravo])
+      assert_ticket_ids(root, token_auth, { q: token, filter: { priority: "high" } }, [alpha])
+    end
+  end
+
+  test "ticket index rejects an unknown filter and a bad status" do
+    [[PUBLIC_ROOT, @patron_token], [OPERATIONS_ROOT, @editor_operations_token]].each do |root, token_auth|
+      get "#{root}/support_tickets",
+          headers: auth(token_auth),
+          params: { filter: { subject: "nope" } },
+          as: :json
+
+      assert_response :unprocessable_entity
+      assert_equal "invalid_input", error_code
+      assert_includes error_message, "Unknown filters: subject"
+      assert_includes error_message, "status, priority"
+
+      get "#{root}/support_tickets",
+          headers: auth(token_auth),
+          params: { filter: { status: "closed" } },
+          as: :json
+
+      assert_response :unprocessable_entity
+      assert_equal "invalid_input", error_code
+      assert_includes error_message, "filter[status] must be open, resolved"
+    end
+  end
+
   private
+
+  def assert_ticket_ids(root, token, params, ids)
+    get "#{root}/support_tickets", headers: auth(token), params: params, as: :json
+
+    assert_response :success
+    body = response.parsed_body
+    assert_equal ids, body.fetch("records").map { |record| record.fetch("id") }
+    assert_equal params[:q], body.dig("meta", "q") if params[:q]
+    assert_equal params[:sort], body.dig("meta", "sort") if params[:sort]
+    assert_equal params[:order], body.dig("meta", "order") if params[:order]
+  end
+
+  def open_listed_ticket!(subject:, priority: "normal", body: "Please take a look.")
+    post "#{PUBLIC_ROOT}/support_tickets",
+         headers: auth(@patron_token),
+         params: { subject: subject, body: body, priority: priority },
+         as: :json
+
+    assert_response :created
+    response.parsed_body.fetch("id")
+  end
+
+  def error_code
+    body = response.parsed_body
+    body["code"] || body.dig("error", "code")
+  end
+
+  def error_message
+    body = response.parsed_body
+    body["message"] || body.dig("error", "message").to_s
+  end
 
   def assert_invalid_priority_input
     assert_response :unprocessable_entity

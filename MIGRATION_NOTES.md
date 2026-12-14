@@ -1,5 +1,23 @@
 # Upgrade notes
 
+## 0.42.5
+
+Ticket list accepts status, priority, and a subject search. Page body on MCP lists the HTML tags it keeps. Section page order has named tools.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.42.5`. There is no Support migration.
+2. `GET` support tickets accepts `q` (subject, case-insensitive), `filter[status]` (`open` or `resolved`), and `filter[priority]` (`low`, `normal`, or `high`). `sort` is still `subject` or `created_at`. Any other filter key is `invalid_input`.
+3. `create_support_page` and `update_support_page` describe `body` as sanitized HTML and list `Body::TAGS`. The list is generated from that constant.
+4. Operations MCP `include_tools(*RecordingStudioSupport::McpCopy.tool_names(api: :operations))` now includes `reorder_support_section_pages` and `move_support_page_position`. Those call the existing section `reorder` and `move_position` actions. They are not on the public server.
+
+### Verify
+
+```bash
+bundle exec ruby -Itest test/mcp_copy_test.rb
+cd test/dummy && bundle exec rails test test/integration/support_tickets_api_test.rb test/integration/support_api_test.rb -n "/ticket_index_filters|ticket_index_rejects|open_support_ticket_mcp|reorder_section_pages/"
+```
+
 ## 0.42.4
 
 Staff headings keep apostrophes. Advanced settings uses the bordered Flatpack collapse.

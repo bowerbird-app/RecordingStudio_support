@@ -29,31 +29,13 @@ module RecordingStudioSupport
           "use search_support_pages.",
         "RecordingStudioSupport::SupportTicket" =>
           "Use show_support_ticket for one ticket. Messages are list_support_ticket_messages with this " \
-          "ticket's recording id."
+          "ticket's recording id. q matches the subject and ignores case. " \
+          "filter[status] is open or resolved. filter[priority] is low, normal, or high."
       }.freeze
+
       SECTION_UPDATE_LEAD =
         "A SupportSection groups help pages under a SupportCenter. This tool updates that section. " \
         "Pass the section recording id."
-      PAGE_LEADS = {
-        move:
-          "Moves a support page to another SupportSection. Pass the page recording id and parent_id " \
-          "as the destination section recording id from list_support_sections.",
-        publish:
-          "Publishes a support page so people can read it. Pass the page recording id. The page must " \
-          "already exist. Create it first with create_support_page.",
-        unpublish:
-          "Unpublishes a support page. Pass the page recording id. The page must already exist.",
-        destroy:
-          "Removes a help page from the SupportCenter. That page is an article staff publish for " \
-          "people to read. It moves to trash the same way staff delete it on the admin site, so " \
-          "it is no longer live. Pass the page recording id."
-      }.freeze
-      PAGE_OUTPUTS = {
-        move: "The support page after the move.",
-        publish: "The support page after publish.",
-        unpublish: "The support page after unpublish.",
-        destroy: "Returns the help page after it is moved to trash."
-      }.freeze
 
       module_function
 
@@ -72,11 +54,12 @@ module RecordingStudioSupport
       end
 
       def output_for(type, verb)
-        PAGE_OUTPUTS[verb.to_sym] || output_for_noun(noun_for(type), verb)
+        ActionCopy.output_for(type, verb) || output_for_noun(noun_for(type), verb)
       end
 
       def lead_for(type, verb)
-        return PAGE_LEADS[verb.to_sym] if PAGE_LEADS.key?(verb.to_sym)
+        copied = ActionCopy.lead_for(type, verb)
+        return copied if copied
         return SECTION_UPDATE_LEAD if verb.to_sym == :update && type.to_s == Api::SECTION_TYPE
         return "Opens a support ticket." if verb.to_sym == :create && type.to_s == Api::TICKET_TYPE
 

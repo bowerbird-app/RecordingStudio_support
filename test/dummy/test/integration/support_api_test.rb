@@ -1231,7 +1231,38 @@ class SupportApiTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "operations can reorder section pages and move one page" do
+    post "#{OPERATIONS_ROOT}/support_sections/#{@section.id}/actions/reorder",
+         headers: auth(@viewer_operations_token),
+         params: { ordered_recording_ids: [@draft.id, @live.id] },
+         as: :json
+    assert_response :forbidden
+
+    post "#{OPERATIONS_ROOT}/support_sections/#{@section.id}/actions/reorder",
+         headers: auth(@editor_operations_token),
+         params: { ordered_recording_ids: [@draft.id, @live.id] },
+         as: :json
+
+    assert_response :success
+    assert_equal @section.id, response.parsed_body.fetch("id")
+    assert_equal [@draft.id, @live.id], section_page_ids
+    assert_equal @section.id, @live.reload.parent_recording_id
+
+    post "#{OPERATIONS_ROOT}/support_sections/#{@section.id}/actions/move_position",
+         headers: auth(@editor_operations_token),
+         params: { recording_id: @live.id, to_index: 0 },
+         as: :json
+
+    assert_response :success
+    assert_equal [@live.id, @draft.id], section_page_ids
+    assert_equal @section.id, @draft.reload.parent_recording_id
+  end
+
   private
+
+  def section_page_ids
+    @section.reload.recording_studio_orderable_children.map(&:id)
+  end
 
   def assert_unknown_icon_input(name)
     assert_response :unprocessable_entity

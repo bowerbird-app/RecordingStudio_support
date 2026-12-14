@@ -2,6 +2,7 @@
 
 require_relative "mcp_copy/type_descriptions"
 require_relative "mcp_copy/ticket_operation_copy"
+require_relative "mcp_copy/action_copy"
 require_relative "mcp_copy/operation_descriptions"
 require_relative "mcp_copy/registration"
 
@@ -26,7 +27,10 @@ module RecordingStudioSupport
       [PAGE, :index], [PAGE, :show], [PAGE, :create], [PAGE, :update], [PAGE, :destroy],
       [TICKET, :index], [TICKET, :show], [TICKET, :update]
     ].freeze
-    OPERATIONS_ACTIONS = [[PAGE, :move], [PAGE, :publish], [PAGE, :unpublish]].freeze
+    OPERATIONS_ACTIONS = [
+      [PAGE, :move], [PAGE, :publish], [PAGE, :unpublish],
+      [SECTION, :reorder], [SECTION, :move_position]
+    ].freeze
     SEARCH_COPY = {
       title: Api::Search::TITLE,
       description:
@@ -40,7 +44,11 @@ module RecordingStudioSupport
       "mark_support_ticket_read" => "The support ticket after it is marked read.",
       "count_unread_support_tickets" => "unread_count for the signed-in person."
     }.freeze
-    TOOL_NAME_OVERRIDES = { [TICKET, :create] => "open_support_ticket" }.freeze
+    TOOL_NAME_OVERRIDES = {
+      [TICKET, :create] => "open_support_ticket",
+      [SECTION, :reorder] => "reorder_support_section_pages",
+      [SECTION, :move_position] => "move_support_page_position"
+    }.freeze
     # Catalog metrics are not register_tool targets. Hosts include them by name.
     OPERATIONS_METRIC_NAMES = %w[
       support_tickets-open

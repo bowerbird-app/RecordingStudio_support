@@ -37,7 +37,9 @@ module RecordingStudioSupport
       def index
         titled(:index, "List tickets the caller can see. Public tokens see the signed-in actor's tickets. " \
                        "A support-team actor's public list is tickets they created. " \
-                       "Operations tokens with support-team edit on SupportCenter see every current ticket.")
+                       "Operations tokens with support-team edit on SupportCenter see every current ticket. " \
+                       "q matches the subject and ignores case. " \
+                       "filter[status] is open or resolved. filter[priority] is low, normal, or high.")
       end
 
       def show

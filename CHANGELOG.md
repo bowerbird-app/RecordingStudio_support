@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.42.5] - 2026-12-14
+
+Ticket lists can filter and search. Page body tells MCP which HTML tags it keeps. Section page order has named tools.
+
+### Added
+- `list_support_tickets` applies `filter[status]` (`open`, `resolved`) and `filter[priority]` (`low`, `normal`, `high`). `q` matches the subject and ignores case. `sort` is still `subject` or `created_at`.
+- `create_support_page` and `update_support_page` describe `body` as sanitized HTML and list `Body::TAGS`.
+- Operations MCP names `reorder_support_section_pages` and `move_support_page_position` for the existing section reorder and move-position actions.
+
+### Upgrade notes
+- Bump to `0.42.5`. There is no Support migration.
+- Operations MCP `include_tools(*RecordingStudioSupport::McpCopy.tool_names(api: :operations))` now includes `reorder_support_section_pages` and `move_support_page_position`. They are not on the public server.
+- Ticket list clients can send `q` and `filter[status]` or `filter[priority]`. Any other filter key is `invalid_input`.
+
 ## [0.42.4] - 2026-12-14
 
 Staff headings keep apostrophes, and Advanced settings uses the bordered collapse.
@@ -1721,7 +1735,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.4...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.5...HEAD
+[0.42.5]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.4...v0.42.5
 [0.42.4]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.3...v0.42.4
 [0.42.3]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.2...v0.42.3
 [0.42.2]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.1...v0.42.2
