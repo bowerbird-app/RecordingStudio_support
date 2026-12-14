@@ -6,7 +6,7 @@ Help pages sit in a section under SupportCenter. Each page has a title and a for
 
 ## Install
 
-Add the gem next to Recording Studio, Accessible, Admin, Attachable, Publishable, Messages, Search, and Flatpack. The tags in the first block are the dummy-tested pins in `test/dummy/Gemfile.lock` (Recording Studio 7.7.0, Accessible 0.50.0, Admin 2.19.0). Support 0.42.3 does not require those pins. The constraint block below is the gemspec floor. GitHub hosting is not a reason to skip the gemspec pins. ViewComponent stays on `>= 4.14, < 5` (this repo locks `4.19.0`).
+Add the gem next to Recording Studio, Accessible, Admin, Attachable, Publishable, Messages, Search, and Flatpack. The tags in the first block are the dummy-tested pins in `test/dummy/Gemfile.lock` (Recording Studio 7.7.0, Accessible 0.50.0, Admin 2.19.0). Support 0.42.4 does not require those pins. The constraint block below is the gemspec floor. GitHub hosting is not a reason to skip the gemspec pins. ViewComponent stays on `>= 4.14, < 5` (this repo locks `4.19.0`).
 
 ```ruby
 # Gemfile

@@ -123,6 +123,32 @@ class SupportPagesUiTest < ActionDispatch::IntegrationTest
     assert_select "figure img[alt='nope']"
   end
 
+  test "new page subtitle keeps the apostrophe" do
+    get "/admin/support/new"
+
+    assert_response :success
+    subtitle = css_select("p").map(&:text).find { |text| text.include?("Write it like you") }
+    assert_equal "Write it like you'd tell a teammate.", subtitle
+    refute_includes response.body, "&amp;#39;"
+
+    collapse = css_select("[data-controller='flat-pack--collapse']").first
+    assert_includes collapse["class"], "border-[var(--collapse-border-color)]"
+    assert_includes collapse["class"], "rounded-[var(--collapse-border-radius)]"
+
+    post "/admin/support", params: {
+      page: {
+        section_id: seeded_section("Getting started").id,
+        title: "",
+        body: ""
+      }
+    }
+
+    assert_response :unprocessable_entity
+    alert = css_select("[role='alert']").map(&:text).join
+    assert_includes alert, "Couldn't save that page. Give it a title and try again."
+    refute_includes response.body, "&amp;#39;"
+  end
+
   test "page editor follows the French locale" do
     patch "/recording_studio_internationalization/locale",
           params: { locale: "fr", return_to: "/admin/support/new" }

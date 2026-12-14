@@ -337,7 +337,7 @@ class PagesTest < Minitest::Test
     assert_includes form, 'scope: "page"'
     assert_includes form, "FlatPack::Collapse::Component"
     assert_includes form, 'support_t("pages.advanced")'
-    assert_includes form, "border: false"
+    refute_includes form, "border: false"
     assert_includes form, "preset: :content"
     assert_includes form, 'placeholder: support_t("pages.body_placeholder")'
     assert_includes form, "uploads: { url: uploads_path }"
