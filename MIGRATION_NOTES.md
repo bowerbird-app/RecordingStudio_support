@@ -1,5 +1,21 @@
 # Upgrade notes
 
+## 0.42.6
+
+The signed-in conversation page keeps the back arrow and no longer shows a close X.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.42.6`. There is no Support migration.
+2. `/help/messages/:id` still links back to the ticket list. It does not pass a close/anchor href.
+
+### Verify
+
+```bash
+bundle exec ruby -Itest test/pages_test.rb
+cd test/dummy && bundle exec rails test test/integration/support_inbox_test.rb -n "/thread header|opens a ticket/"
+```
+
 ## 0.42.5
 
 Ticket list accepts status, priority, and a subject search. Page body on MCP lists the HTML tags it keeps. Section page order has named tools.

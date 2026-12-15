@@ -103,6 +103,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Quieter crop stuck"
     assert_includes response.body, "The quieter crop is stuck."
     assert_select "[aria-label='Your Support HQ'][href='/help/messages']"
+    assert_select "a[aria-label='Close']", count: 0
     refute_includes response.body, "+ Access"
     assert_includes response.body, "Write a message"
 
