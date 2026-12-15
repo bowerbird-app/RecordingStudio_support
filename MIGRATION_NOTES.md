@@ -2,18 +2,18 @@
 
 ## 0.42.6
 
-The signed-in conversation page keeps the back arrow and no longer shows a close X.
+Signed-in new and conversation pages keep the back arrow. Close is only the inbound `return_to` X.
 
 ### Host app
 
 1. Bump `recording_studio_support` to `0.42.6`. There is no Support migration.
-2. `/help/messages/:id` still links back to the ticket list. It does not pass a close/anchor href.
+2. `/help/messages/new` and `/help/messages/:id` still link back to the ticket list. They do not pass a close/anchor href. Flatpack shows Close when `?return_to=` is a local URL.
 
 ### Verify
 
 ```bash
 bundle exec ruby -Itest test/pages_test.rb
-cd test/dummy && bundle exec rails test test/integration/support_inbox_test.rb -n "/thread header|opens a ticket/"
+cd test/dummy && bundle exec rails test test/integration/support_inbox_test.rb -n "/return_to|opens a ticket/"
 ```
 
 ## 0.42.5

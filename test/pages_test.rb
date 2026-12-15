@@ -253,7 +253,7 @@ class PagesTest < Minitest::Test
     refute_includes support_page, "Capabilities::Orderable"
   end
 
-  def test_user_messages_show_keeps_back_and_drops_close
+  def test_user_messages_new_and_show_omit_hardcoded_close
     show = File.read(
       File.expand_path("../app/views/recording_studio_support/user_messages/show.html.erb", __dir__)
     )
@@ -264,15 +264,15 @@ class PagesTest < Minitest::Test
       File.expand_path("../app/views/recording_studio_support/user_messages/new.html.erb", __dir__)
     )
 
-    assert_includes show, "back_href: help_messages_path_for"
-    assert_includes show, "back_tooltip: support_t(\"messages.title\")"
-    refute_includes show, "anchor_href"
-    refute_includes show, "anchor_tooltip"
-    refute_includes show, "messages.new.close"
+    [show, new_page].each do |source|
+      assert_includes source, "back_href: help_messages_path_for"
+      assert_includes source, "back_tooltip: support_t(\"messages.title\")"
+      refute_includes source, "anchor_href"
+      refute_includes source, "anchor_tooltip"
+      refute_includes source, "messages.new.close"
+    end
 
     refute_includes index, "anchor_href"
-    assert_includes new_page, "anchor_href: help_messages_path_for"
-    assert_includes new_page, "anchor_tooltip: support_t(\"messages.new.close\")"
   end
 
   def test_public_show_is_a_simple_article

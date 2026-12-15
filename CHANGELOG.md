@@ -9,10 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.42.6] - 2026-12-15
 
-The customer conversation page keeps a back arrow and drops the close X.
+Customer new and show ticket pages keep a back arrow. Close appears only when the request has a local `return_to`.
 
 ### Fixed
-- `/help/messages/:id` chrome still uses `back_href` to the ticket list. It no longer passes `anchor_href`, so the header has no close X.
+- `/help/messages/new` and `/help/messages/:id` still pass `back_href` to the ticket list. They no longer pass `anchor_href`. Flatpack PageNav fills Close from a safe inbound `return_to` (Rails `url_from`). No param, or an external URL, means no X.
 
 ### Upgrade notes
 - Bump to `0.42.6`. There is no Support migration.
