@@ -74,7 +74,34 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Start a chat"
     assert_select "h1", text: "Start a chat"
     assert_select "[aria-label='Your Support HQ'][href='/help/messages']"
+    assert_select "a[aria-label='Close']", count: 0
     refute_includes response.body, "New ticket"
+  end
+
+  test "new and show close only for a local return_to" do
+    sign_in @patron
+    ticket = open_ticket!(@patron, subject: "Return to chrome", body: "Hello from the field.")
+    paths = ["/help/messages/new", "/help/messages/#{ticket.id}"]
+
+    paths.each do |path|
+      get path
+
+      assert_response :success
+      assert_select "[aria-label='Your Support HQ'][href='/help/messages']"
+      assert_select "a[aria-label='Close']", count: 0
+
+      get path, params: { return_to: "/help" }
+
+      assert_response :success
+      assert_select "[aria-label='Your Support HQ'][href='/help/messages']"
+      assert_select "a[aria-label='Close'][href='/help']"
+
+      get path, params: { return_to: "https://evil.example/phish" }
+
+      assert_response :success
+      assert_select "[aria-label='Your Support HQ'][href='/help/messages']"
+      assert_select "a[aria-label='Close']", count: 0
+    end
   end
 
   test "signed in user opens a ticket and can send follow up" do
@@ -103,6 +130,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Quieter crop stuck"
     assert_includes response.body, "The quieter crop is stuck."
     assert_select "[aria-label='Your Support HQ'][href='/help/messages']"
+    assert_select "a[aria-label='Close']", count: 0
     refute_includes response.body, "+ Access"
     assert_includes response.body, "Write a message"
 

@@ -253,6 +253,28 @@ class PagesTest < Minitest::Test
     refute_includes support_page, "Capabilities::Orderable"
   end
 
+  def test_user_messages_new_and_show_omit_hardcoded_close
+    show = File.read(
+      File.expand_path("../app/views/recording_studio_support/user_messages/show.html.erb", __dir__)
+    )
+    index = File.read(
+      File.expand_path("../app/views/recording_studio_support/user_messages/index.html.erb", __dir__)
+    )
+    new_page = File.read(
+      File.expand_path("../app/views/recording_studio_support/user_messages/new.html.erb", __dir__)
+    )
+
+    [show, new_page].each do |source|
+      assert_includes source, "back_href: help_messages_path_for"
+      assert_includes source, "back_tooltip: support_t(\"messages.title\")"
+      refute_includes source, "anchor_href"
+      refute_includes source, "anchor_tooltip"
+      refute_includes source, "messages.new.close"
+    end
+
+    refute_includes index, "anchor_href"
+  end
+
   def test_public_show_is_a_simple_article
     show = File.read(File.expand_path("../app/views/recording_studio_support/public_pages/show.html.erb", __dir__))
     body_helper = File.read(

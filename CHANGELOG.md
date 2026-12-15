@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.42.6] - 2026-12-15
+
+Customer new and show ticket pages keep a back arrow. Close appears only when the request has a local `return_to`.
+
+### Fixed
+- `/help/messages/new` and `/help/messages/:id` still pass `back_href` to the ticket list. They no longer pass `anchor_href`. Flatpack PageNav fills Close from a safe inbound `return_to` (Rails `url_from`). No param, or an external URL, means no X.
+
+### Upgrade notes
+- Bump to `0.42.6`. There is no Support migration.
+
 ## [0.42.5] - 2026-12-14
 
 Ticket lists can filter and search. Page body tells MCP which HTML tags it keeps. Section page order has named tools.
@@ -1735,7 +1745,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.5...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.6...HEAD
+[0.42.6]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.5...v0.42.6
 [0.42.5]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.4...v0.42.5
 [0.42.4]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.3...v0.42.4
 [0.42.3]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.2...v0.42.3
