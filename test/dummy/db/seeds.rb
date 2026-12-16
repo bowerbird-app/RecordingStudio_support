@@ -420,7 +420,7 @@ puts "Seeded: Admin root with owner access for admin@admin.com"
 puts "Seeded: jordan.lee@example.com / Password with two support tickets and support-team replies"
 
 if defined?(RecordingStudioApi)
-  provision_support_api_client = lambda do |name:, access_point:, role:, api: :public|
+  provision_support_api_client = lambda do |name:, access_point:, role:|
     existing = RecordingStudioApi::ApiClient.find_by(name: name)
     next if existing.present?
 
@@ -428,8 +428,7 @@ if defined?(RecordingStudioApi)
       access_point_recording: access_point,
       manager_actor: user,
       role: role,
-      name: name,
-      api: api
+      name: name
     )
     raise "Failed to provision #{name}: #{result.error}" if result.failure?
 
@@ -445,8 +444,7 @@ if defined?(RecordingStudioApi)
   provision_support_api_client.call(
     name: "Support operations API",
     access_point: admin_root_recording,
-    role: :edit,
-    api: :operations
+    role: :edit
   )
   puts "Seeded: API clients 'Workspace help API' (public view) and 'Support operations API' (operations edit)"
 end

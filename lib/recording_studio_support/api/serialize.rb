@@ -3,6 +3,18 @@
 module RecordingStudioSupport
   module Api
     module Serialize
+      NULLABLE_STRING = { type: "string", nullable: true }.freeze
+      PAGE_OUTPUT_KEYS = {
+        title: { type: "string" },
+        description: NULLABLE_STRING,
+        icon: NULLABLE_STRING,
+        body: NULLABLE_STRING
+      }.freeze
+      SECTION_OUTPUT_KEYS = {
+        title: { type: "string" },
+        slug: { type: "string" },
+        icon: NULLABLE_STRING
+      }.freeze
       SECTION = lambda { |section, **|
         { title: section.title, slug: section.slug, icon: section.icon }
       }

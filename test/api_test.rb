@@ -210,9 +210,13 @@ class ApiTest < Minitest::Test
     refute_includes publish, "Lookup.page!"
   end
 
-  def test_gemspec_still_omits_api_dependency
+  def test_gemspec_requires_recording_studio_api_1_31
     gemspec = File.read(File.expand_path("../recording_studio_support.gemspec", __dir__))
+    requirement = Gem::Requirement.new(">= 1.31.0", "< 2.0")
 
-    refute_includes gemspec, 'spec.add_dependency "recording_studio_api"'
+    assert_includes gemspec, 'spec.add_dependency "recording_studio_api", ">= 1.31.0", "< 2.0"'
+    assert requirement.satisfied_by?(Gem::Version.new("1.31.0"))
+    refute requirement.satisfied_by?(Gem::Version.new("1.30.0"))
+    refute requirement.satisfied_by?(Gem::Version.new("2.0.0"))
   end
 end

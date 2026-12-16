@@ -2,7 +2,7 @@
 
 How a host, person, or AI agent talks to Support sections and pages over **Recording Studio API**. Public anonymous browse stays `/help`. This surface is authenticated.
 
-Support does **not** gemspec-depend on `recording_studio_api`. Add that gem in the **host**. Dummy pins `v1.22.0` (`>= 1.22.0`, `< 2.0`). It does not pin 1.27.0 or 1.28.0. API 1.26.0 requires `root_type` on every API and drops `api:` from `ProvisionApiClient`, and this dummy still provisions an operations client on a workspace access point. An older API still boots: public ticket create passes `parent: :server` only when `register_resource_handler` accepts `parent:`. If the constant is missing, Support boots with no JSON routes. Only API 1.22 requires Recording Studio `>= 7.7.0`, Accessible `>= 0.50.0`, and `config/recording_studio_api.yml`. Rails raises at boot when that file is missing.
+Support gemspec-depends on `recording_studio_api` `>= 1.31.0`, `< 2.0`. Dummy pins `v1.31.0`. Every output field declares a type. Page description, icon, and body are nullable strings. Section icon is a nullable string. Ticket status is `open` or `resolved`. Ticket priority is `low`, `normal`, or `high`. `resolved_at` is a nullable `date-time` string. Declare `root_type` on every API. This dummy binds public to `Workspace` and operations to `AdminRoot`. `ProvisionApiClient` does not take `api:`. The access point's root type picks the API. A workspace access point cannot hold an operations client. Public ticket create passes `parent: :server`. API 1.31 needs Recording Studio `>= 7.7.0`, Accessible `>= 0.50.0`, and `config/recording_studio_api.yml`. Rails raises at boot when that file is missing.
 
 API refuses a registered path that captures `:id` unless that endpoint passes `recordable_type` or `scope_id: false`. Recording Studio API 1.21.7 also refuses to boot when a non-GET endpoint sets `scope_id: false` and omits `required_role`. Public reply and mark-read pass `required_role: :view`, the same role as `access_grant.authorize!` on the grant scope. GET `support_ticket_messages/:id` is exempt. `GET support_ticket_unread_count` does not set `scope_id: false`. Operations message routes pass `recordable_type` and leave `scope_id` unset. Messages `v0.49.0` does not register conversation routes until the host calls `Api.place`. A placed send, read, rename, or mark-read sets the conversation recordable type, so the dummy wrapper leaves that id scoped. Notifications `v0.25.0` and Users `v0.33.0` pass `scope_id: false` and `required_role` because those ids are notification rows and user rows. API 1.22 refuses to boot a non-GET endpoint that sets `scope_id: false` and omits `required_role`. The dummy initializer `recording_studio_api_sibling_scope.rb` still passes `scope_id: false` for any of those endpoint names that arrive without either declaration. Support's own page and ticket routes are resource handlers. They do not use that initializer.
 
@@ -13,7 +13,7 @@ Do not add a Support `ApiController`. Writes go through `Pages` / `Sections`. Ac
 ## Install (host)
 
 ```ruby
-gem "recording_studio_api", ">= 1.22.0", "< 2.0", github: "bowerbird-app/RecordingStudio_api", tag: "v1.22.0"
+gem "recording_studio_api", ">= 1.31.0", "< 2.0", github: "bowerbird-app/RecordingStudio_api", tag: "v1.31.0"
 ```
 
 ```bash

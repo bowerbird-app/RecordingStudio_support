@@ -66,6 +66,39 @@ class SupportResponseSchemasTest < ActiveSupport::TestCase
     end
   end
 
+  test "api 1.31 registers typed support output without a configuration error" do
+    assert Gem::Requirement.new(">= 1.31.0").satisfied_by?(Gem::Version.new(RecordingStudioApi::VERSION))
+
+    page = schema_for("RecordingStudioSupport::SupportPage", :public)
+    section = schema_for("RecordingStudioSupport::SupportSection", :operations)
+    ticket = schema_for("RecordingStudioSupport::SupportTicket", :operations)
+    pages = page_relationship_schema
+
+    assert_equal "string", page.dig(:properties, :title, :type)
+    assert_equal true, page.dig(:properties, :description, :nullable)
+    assert_equal true, page.dig(:properties, :icon, :nullable)
+    assert_equal true, page.dig(:properties, :body, :nullable)
+    assert_equal page.dig(:properties, :title), pages.dig(:properties, :title)
+    assert_equal page.dig(:properties, :description), pages.dig(:properties, :description)
+    assert_equal page.dig(:properties, :icon), pages.dig(:properties, :icon)
+    assert_equal page.dig(:properties, :body), pages.dig(:properties, :body)
+
+    assert_equal "string", section.dig(:properties, :slug, :type)
+    assert_equal true, section.dig(:properties, :icon, :nullable)
+    refute section.dig(:properties, :title).key?(:nullable)
+
+    assert_equal RecordingStudioSupport::SupportTicket::STATUSES, ticket.dig(:properties, :status, :enum)
+    assert_equal RecordingStudioSupport::SupportTicket::PRIORITIES, ticket.dig(:properties, :priority, :enum)
+    assert_equal "date-time", ticket.dig(:properties, :resolved_at, :format)
+    assert_equal true, ticket.dig(:properties, :resolved_at, :nullable)
+    assert_equal ticket.dig(:properties, :status, :enum),
+                 RecordingStudioSupport::Api::TicketOpenapi.filter_parameter(
+                   "status",
+                   RecordingStudioSupport::SupportTicket::STATUSES,
+                   RecordingStudioSupport::Api::TicketOpenapi::STATUS_DESCRIPTION
+                 ).dig(:schema, :enum)
+  end
+
   test "older api registers the same openapi without responses" do
     Schemas.stub(:response_docs_supported?, false) do
       refute RecordingStudioSupport::Api::Search.openapi.key?(:responses)
@@ -82,6 +115,23 @@ class SupportResponseSchemasTest < ActiveSupport::TestCase
   end
 
   private
+
+  def schema_for(type, api)
+    RecordingStudioApi::Services::DocumentationCatalog.recording_schema(type, api: api)
+  end
+
+  def page_relationship_schema
+    registration = RecordingStudioApi.recordable_registration_for(
+      "RecordingStudioSupport::SupportSection",
+      api: :operations
+    )
+    relationship = registration.relationships.fetch("pages")
+    RecordingStudioApi::Services::DocumentationCatalog.new(api: :operations).recording_schema(
+      relationship.child_type,
+      output_keys: relationship.output_keys,
+      field_schemas: relationship.output_schema
+    )
+  end
 
   def endpoint_schema(name, api)
     schema = RecordingStudioApi.lookup(api: api, endpoint: name).output_schema

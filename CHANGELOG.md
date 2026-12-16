@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.43.0] - 2026-12-16
+
+Support output fields declare a type for Recording Studio API 1.31.0.
+
+### Changed
+- Page, section, and ticket `output_keys` are typed hashes. Page description, icon, and body are nullable strings. Section icon is a nullable string. Ticket status is `open` or `resolved`. Ticket priority is `low`, `normal`, or `high`. `resolved_at` is a nullable `date-time` string.
+- The gemspec depends on `recording_studio_api` `>= 1.31.0`, `< 2.0`.
+
+### Upgrade notes
+- Bump to `0.43.0`. There is no Support migration.
+- Hosts need Recording Studio API `>= 1.31.0`. Declare `root_type` on every API. This dummy binds public to `Workspace` and operations to `AdminRoot`. `ProvisionApiClient` no longer takes `api:`. The access point's root type picks the API. A workspace access point cannot hold an operations client.
+
 ## [0.42.6] - 2026-12-15
 
 Customer new and show ticket pages keep a back arrow. Close appears only when the request has a local `return_to`.
@@ -1745,7 +1757,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.6...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.0...HEAD
+[0.43.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.6...v0.43.0
 [0.42.6]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.5...v0.42.6
 [0.42.5]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.4...v0.42.5
 [0.42.4]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.3...v0.42.4

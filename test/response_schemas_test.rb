@@ -45,16 +45,15 @@ class ResponseSchemasTest < Minitest::Test
     end
   end
 
-  def test_api_1_28_stays_inside_the_dev_constraint_and_the_explicit_schema_reader
-    requirement = Gem::Requirement.new(">= 1.22.0", "< 2.0")
+  def test_api_1_31_is_the_dev_floor_and_the_explicit_schema_reader_stays
+    requirement = Gem::Requirement.new(">= 1.31.0", "< 2.0")
 
-    assert requirement.satisfied_by?(Gem::Version.new("1.22.0"))
-    assert requirement.satisfied_by?(Gem::Version.new("1.27.0"))
-    assert requirement.satisfied_by?(Gem::Version.new("1.28.0"))
+    assert requirement.satisfied_by?(Gem::Version.new("1.31.0"))
+    refute requirement.satisfied_by?(Gem::Version.new("1.30.0"))
     refute requirement.satisfied_by?(Gem::Version.new("2.0.0"))
 
     [File.expand_path("../Gemfile", __dir__), File.expand_path("dummy/Gemfile", __dir__)].each do |path|
-      assert_includes File.read(path), 'gem "recording_studio_api", ">= 1.22.0", "< 2.0"'
+      assert_includes File.read(path), 'gem "recording_studio_api", ">= 1.31.0", "< 2.0"'
     end
 
     reference = File.read(File.expand_path("../docs/api.md", __dir__))

@@ -1,5 +1,15 @@
 # Upgrade notes
 
+## 0.43.0
+
+API output fields are typed. Support requires Recording Studio API 1.31.0.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.43.0`. There is no Support migration.
+2. Require `recording_studio_api` `>= 1.31.0`, `< 2.0`. Declare `root_type` on every API. Public is the workspace root. Operations is the admin root.
+3. Stop passing `api:` to `ProvisionApiClient`. The access point's root type picks the API. A workspace access point cannot hold an operations client.
+
 ## 0.42.6
 
 Signed-in new and conversation pages keep the back arrow. Close is only the inbound `return_to` X.
