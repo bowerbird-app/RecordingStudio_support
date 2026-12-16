@@ -33,9 +33,8 @@ gem "recording_studio_root_switchable", github: "bowerbird-app/RecordingStudio_r
 # Dummy-only language switching. The support gem ships English; hosts own other languages.
 gem "recording_studio_internationalization", github: "bowerbird-app/RecordingStudio_Internationalization", tag: "v0.3.0"
 
-# Optional JSON API. Not a Support gemspec dependency.
-# Open-ticket create passes parent: :server, which needs API >= 1.22.0.
-gem "recording_studio_api", ">= 1.22.0", "< 2.0", github: "bowerbird-app/RecordingStudio_api", tag: "v1.22.0"
+# Required by the Support gemspec. API 1.31 types every output field.
+gem "recording_studio_api", ">= 1.31.0", "< 2.0", github: "bowerbird-app/RecordingStudio_api", tag: "v1.31.0"
 
 # Host registers Metrics endpoints. Support only registers metric definitions.
 gem "recording_studio_metrics", github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.9.0"

@@ -27,6 +27,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "recording_studio", ">= 7.0.0", "< 8.0"
   spec.add_dependency "recording_studio_accessible", ">= 0.44.0", "< 2.0"
   spec.add_dependency "recording_studio_admin", ">= 2.16.0", "< 3.0"
+  spec.add_dependency "recording_studio_api", ">= 1.31.0", "< 2.0"
   spec.add_dependency "recording_studio_attachable", ">= 0.28.0", "< 2.0"
   spec.add_dependency "recording_studio_messages", ">= 0.49.0", "< 2.0"
   spec.add_dependency "recording_studio_metrics", ">= 0.9.0", "< 2.0"

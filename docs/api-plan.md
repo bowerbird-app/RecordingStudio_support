@@ -31,9 +31,9 @@ API 0.26 resolves each operations route id through the token scope and requires 
 
 ## Host vs gem
 
-Support does **not** gemspec-depend on `recording_studio_api` (same pattern as Moveable). If the constant is missing, Support boots with no JSON routes.
+Support gemspec-depends on `recording_studio_api` `>= 1.31.0`, `< 2.0`.
 
-The **host** adds the API gem, runs its install/migrations, mounts the engine, names `:operations`, enables `:accessible` and `:api_access_point` on roots that hold API keys, and provisions clients. Dummy wires this (API `v1.22.0`, optional for hosts) and sets Trashable / Moveable host hooks to `support_team_permission`. An older API still boots. Public ticket create passes `parent: :server` only when that keyword exists.
+The host runs the API install and migrations, mounts the engine, names `:operations`, sets `root_type` (`Workspace` for public, `AdminRoot` for operations), enables `:accessible` and `:api_access_point` on roots that hold API keys, and provisions clients. Dummy pins API `v1.31.0` and sets Trashable / Moveable host hooks to `support_team_permission`. `ProvisionApiClient` does not take `api:`. Public ticket create passes `parent: :server`.
 
 Support registers Metrics definitions; the host calls `RecordingStudioMetrics::Api.register!(api: :operations)`.
 
@@ -48,7 +48,11 @@ RecordingStudioApi.register_recordable_type_api(
   serializer: ->(section, **) {
     { title: section.title, slug: section.slug, icon: section.icon }
   },
-  output_keys: %i[title slug icon],
+  output_keys: {
+    title: { type: "string" },
+    slug: { type: "string" },
+    icon: { type: "string", nullable: true }
+  },
   writable_attributes: %i[title icon],
   operations: %i[index show create update destroy],
   openapi: { tags: ["Support"], tag: { group: "Support" } },
@@ -66,7 +70,12 @@ RecordingStudioApi.register_recordable_type_api(
           body: page.body
         }
       },
-      output_keys: %i[title description icon body],
+      output_keys: {
+        title: { type: "string" },
+        description: { type: "string", nullable: true },
+        icon: { type: "string", nullable: true },
+        body: { type: "string", nullable: true }
+      },
       limit: 50,
       endpoints: %i[index show create update destroy]
     }
@@ -84,7 +93,12 @@ RecordingStudioApi.register_recordable_type_api(
       body: page.body
     }
   },
-  output_keys: %i[title description icon body],
+  output_keys: {
+    title: { type: "string" },
+    description: { type: "string", nullable: true },
+    icon: { type: "string", nullable: true },
+    body: { type: "string", nullable: true }
+  },
   writable_attributes: %i[title description icon body],
   operations: %i[index show],
   openapi: { tags: ["Support"], tag: { group: "Support" } }
@@ -101,7 +115,12 @@ RecordingStudioApi.register_recordable_type_api(
       body: page.body
     }
   },
-  output_keys: %i[title description icon body],
+  output_keys: {
+    title: { type: "string" },
+    description: { type: "string", nullable: true },
+    icon: { type: "string", nullable: true },
+    body: { type: "string", nullable: true }
+  },
   writable_attributes: %i[title description icon body],
   operations: %i[index show create update destroy],
   capability_actions: %i[move publish unpublish],

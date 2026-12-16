@@ -178,17 +178,17 @@ class SupportApiTest < ActionDispatch::IntegrationTest
     assert(details.any? { |detail| detail.fetch("attribute").to_s == "parent_id" }, body)
   end
 
-  test "operations token without AdminRoot access is forbidden on support centers" do
+  test "workspace token is unauthorized on support centers" do
     get "#{OPERATIONS_ROOT}/support_centers", headers: auth(@workspace_operations_token), as: :json
 
-    assert_response :forbidden
+    assert_response :unauthorized
 
     post "#{OPERATIONS_ROOT}/support_centers",
          headers: auth(@workspace_operations_token),
          params: { parent_id: @admin_root.id },
          as: :json
 
-    assert_response :forbidden
+    assert_response :unauthorized
   end
 
   test "page create with a non-section parent is a client error" do
@@ -332,6 +332,8 @@ class SupportApiTest < ActionDispatch::IntegrationTest
          as: :json
 
     assert_response :created
+    assert_equal "sparkles", response.parsed_body.fetch("icon")
+    assert response.parsed_body.fetch("slug").present?
     section_id = response.parsed_body.fetch("id")
     section_recordable_id = RecordingStudio::Recording.find(section_id).recordable_id
 
@@ -353,6 +355,8 @@ class SupportApiTest < ActionDispatch::IntegrationTest
     page_id = response.parsed_body.fetch("id")
     assert_equal "Nested page", response.parsed_body.fetch("title")
     assert_equal "<p>Hello</p>", response.parsed_body.fetch("body")
+    assert_nil response.parsed_body["description"]
+    assert_nil response.parsed_body["icon"]
     assert_equal section_id, RecordingStudio::Recording.find(page_id).parent_recording_id
     refute_equal page_id, RecordingStudio::Recording.find(page_id).recordable_id
 
@@ -615,7 +619,7 @@ class SupportApiTest < ActionDispatch::IntegrationTest
     assert_response :forbidden
     refute_equal "not_found", response.parsed_body.dig("error", "code")
     message = response.parsed_body["message"] || response.parsed_body.dig("error", "message").to_s
-    assert_match(/edit role or higher|not authorized|not allowed/i, message)
+    assert_match(/edit role or higher|not authorized|not allowed|view access/i, message)
     refute_match(/not found/i, message)
     @live.reload
     assert_nil @live.trashed_at
@@ -634,13 +638,13 @@ class SupportApiTest < ActionDispatch::IntegrationTest
     RecordingStudioSupport::Api::Access.authorize_edit!(delegated_edit_context(edit_payload))
   end
 
-  test "operations token scoped to a workspace cannot write admin-root help" do
+  test "workspace token cannot write admin-root help on the operations API" do
     post "#{OPERATIONS_ROOT}/support_sections",
          headers: auth(@workspace_operations_token),
          params: { title: "Nope", parent_id: @root.id },
          as: :json
 
-    assert_response :forbidden
+    assert_response :unauthorized
 
     refute_handler_runs(RecordingStudioSupport::Api::Update) do
       patch "#{OPERATIONS_ROOT}/support_pages/#{@live.id}",
@@ -648,7 +652,7 @@ class SupportApiTest < ActionDispatch::IntegrationTest
             params: { title: "Hijack" },
             as: :json
 
-      assert_response :not_found
+      assert_response :unauthorized
     end
 
     refute_handler_runs(RecordingStudioSupport::Api::Publish) do
@@ -656,7 +660,7 @@ class SupportApiTest < ActionDispatch::IntegrationTest
            headers: auth(@workspace_operations_token),
            as: :json
 
-      assert_response :not_found
+      assert_response :unauthorized
     end
 
     refute_handler_runs(RecordingStudioSupport::Api::Move) do
@@ -665,7 +669,7 @@ class SupportApiTest < ActionDispatch::IntegrationTest
            params: { parent_id: @section.id },
            as: :json
 
-      assert_response :not_found
+      assert_response :unauthorized
     end
 
     refute_handler_runs(RecordingStudioSupport::Api::Destroy) do
@@ -673,7 +677,7 @@ class SupportApiTest < ActionDispatch::IntegrationTest
              headers: auth(@workspace_operations_token),
              as: :json
 
-      assert_response :not_found
+      assert_response :unauthorized
     end
 
     assert_equal @live.recordable.title, @live.reload.recordable.title
@@ -1349,8 +1353,7 @@ class SupportApiTest < ActionDispatch::IntegrationTest
       access_point_recording: @admin_root,
       manager_actor: @support_user,
       role: role,
-      name: "Delegated #{role} #{SecureRandom.hex(4)}",
-      api: :operations
+      name: "Delegated #{role} #{SecureRandom.hex(4)}"
     )
     raise result.error unless result.success?
 
@@ -1373,8 +1376,7 @@ class SupportApiTest < ActionDispatch::IntegrationTest
       access_point_recording: access_point,
       manager_actor: actor,
       role: role,
-      name: name,
-      api: api
+      name: name
     )
     raise result.error unless result.success?
 
@@ -1385,7 +1387,7 @@ class SupportApiTest < ActionDispatch::IntegrationTest
       grant_type: "client_credentials",
       client_id: payload.fetch(:credential).oauth_client_id,
       client_secret: payload.fetch(:token),
-      api: api
+      api: payload.fetch(:api_client).api_key
     )
     raise token_result.error unless token_result.success?
 

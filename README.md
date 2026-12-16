@@ -81,7 +81,7 @@ bin/rails generate recording_studio_accessible:migrations
 bin/rails db:migrate
 ```
 
-Accessible `v0.50.0` stores roles as strings (`view`, `edit`, `admin`). Set `config.access_management_actor_scope` before manage access. Run its migrations through that tag. Grant through `bootstrap_owner_access!` / `grant_access` — do not create `RecordingStudio::Access` rows. Dummy pins API `v1.22.0`. Set Accessible `admin_root_resolver` to the Studio Workspace admin root. For operations move and trash by an AdminRoot-only client, the **host** sets Trashable and Moveable hooks (Support does not). `nil` falls through to Accessible `:edit`:
+Accessible `v0.50.0` stores roles as strings (`view`, `edit`, `admin`). Set `config.access_management_actor_scope` before manage access. Run its migrations through that tag. Grant through `bootstrap_owner_access!` / `grant_access` — do not create `RecordingStudio::Access` rows. Dummy pins API `v1.31.0`. Set Accessible `admin_root_resolver` to the Studio Workspace admin root. For operations move and trash by an AdminRoot-only client, the **host** sets Trashable and Moveable hooks (Support does not). `nil` falls through to Accessible `:edit`:
 
 ```ruby
 RecordingStudioTrashable.configure do |config|
@@ -376,7 +376,7 @@ Who can create, revise, publish, and trash is spelled out in [docs/process-flows
 
 ## JSON API
 
-Support does not gemspec-depend on `recording_studio_api`. If the host adds that gem, Support registers **public** page list, show, and search, plus ticket open/list/show, and **operations** SupportCenter (`index` / `show` / `create`) plus section reads and writes and ticket list/show/update. Operations `SupportPage` `operations:` include those writes so MCP `describe` matches `PATCH`. Public page and ticket registrations pass `auto_capability_actions: false`, so publish, unpublish, move, and trash stay on operations. When the loaded API can publish a declared 200 `application/json` schema, those actions declare the JSON they return so OpenAPI and MCP list the fields. API 1.22.0 through 1.28.0 publish that schema. An older API keeps the previous registration. Support does not pass `target: :public_published`.
+Support gemspec-depends on `recording_studio_api` `>= 1.31.0`, `< 2.0`. It registers **public** page list, show, and search, plus ticket open/list/show, and **operations** SupportCenter (`index` / `show` / `create`) plus section reads and writes and ticket list/show/update. Output fields are typed hashes. Operations `SupportPage` `operations:` include those writes so MCP `describe` matches `PATCH`. Public page and ticket registrations pass `auto_capability_actions: false`, so publish, unpublish, move, and trash stay on operations. Those actions declare the JSON they return so OpenAPI and MCP list the fields. API 1.22.0 through 1.31.0 publish that schema. Support does not pass `target: :public_published`.
 
 Full contract for hosts and AI agents: **[docs/api.md](docs/api.md)** (auth, fields, search, examples). Design notes: [docs/api-plan.md](docs/api-plan.md).
 
@@ -459,10 +459,10 @@ end
 
 Do not add a Support `ApiController`. Domain writes stay `Pages` / `Sections` / `Tickets`. Public anonymous browse stays `/help`.
 
-Dummy pin. Optional. API 1.22 drops `parent_id` from public ticket open. An older API still boots.
+Dummy pin. API 1.31 types every output field and drops `api:` from `ProvisionApiClient`.
 
 ```ruby
-gem "recording_studio_api", ">= 1.22.0", "< 2.0", github: "bowerbird-app/RecordingStudio_api", tag: "v1.22.0"
+gem "recording_studio_api", ">= 1.31.0", "< 2.0", github: "bowerbird-app/RecordingStudio_api", tag: "v1.31.0"
 ```
 
 ```bash
@@ -529,7 +529,7 @@ Dummy kit pins:
 | Views | `v0.14.0` |
 | Metrics | `v0.9.0` |
 | Cache | `v0.7.0` (dummy only; Users and Root Switchable rate limiting) |
-| API | `v1.22.0` (dummy pin `>= 1.22.0`, `< 2.0`; not a Support gemspec dependency). Optional. On 1.22, public ticket create omits `parent_id`. That release needs Recording Studio `>= 7.7.0`, Accessible `>= 0.50.0`, and `config/recording_studio_api.yml`. |
+| API | `v1.31.0` (gemspec `>= 1.31.0`, `< 2.0`). Typed output fields. Public `root_type` is `Workspace`. Operations `root_type` is `AdminRoot`. Needs Recording Studio `>= 7.7.0`, Accessible `>= 0.50.0`, and `config/recording_studio_api.yml`. |
 | Internationalization | `v0.3.0` (dummy only; not a Support gemspec dependency) |
 | FlatPack | `0.2.0` |
 | ViewComponent | `4.19.0` |

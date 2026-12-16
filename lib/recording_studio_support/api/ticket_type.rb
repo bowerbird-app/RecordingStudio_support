@@ -14,8 +14,6 @@ module RecordingStudioSupport
         }
       }
 
-      OUTPUT_KEYS = %i[subject status priority resolved_at].freeze
-
       def register!
         install_list_filters!
         register_public!
@@ -62,12 +60,21 @@ module RecordingStudioSupport
 
       def type_options(api:, writable_attributes:, operations:, openapi:)
         options = {
-          api: api, serializer: TICKET_SERIALIZER, output_keys: OUTPUT_KEYS,
+          api: api, serializer: TICKET_SERIALIZER, output_keys: output_keys,
           writable_attributes: writable_attributes, sortable_attributes: %i[subject],
           operations: operations, capability_actions: [], openapi: openapi
         }
         options[:auto_capability_actions] = false if api == :public
         options
+      end
+
+      def output_keys
+        {
+          subject: { type: "string" },
+          status: { type: "string", enum: SupportTicket::STATUSES },
+          priority: { type: "string", enum: SupportTicket::PRIORITIES },
+          resolved_at: { type: "string", format: "date-time", nullable: true }
+        }
       end
 
       def register_handler(action, api:, handler:, owns_scoping: false, parent: nil)

@@ -294,34 +294,29 @@ class SupportMetricsApiTest < ActionDispatch::IntegrationTest
     ].each { |identifier| assert_includes identifiers, identifier }
   end
 
-  test "non-admin operations token is denied support metrics" do
+  test "workspace token is unauthorized on operations support metrics" do
     get "#{OPERATIONS_ROOT}/metrics/support_tickets/oldest_open_age",
         headers: auth(@workspace_operations_token),
         as: :json
-    assert_response :forbidden
+    assert_response :unauthorized
 
     get "#{OPERATIONS_ROOT}/metrics/support_tickets/open",
         headers: auth(@workspace_operations_token),
         as: :json
-    assert_response :forbidden
+    assert_response :unauthorized
 
     get "#{OPERATIONS_ROOT}/metrics/support_pages/total",
         headers: auth(@workspace_operations_token),
         as: :json
-    assert_response :forbidden
+    assert_response :unauthorized
 
     get "#{OPERATIONS_ROOT}/metrics/support_page_views/over_time",
         headers: auth(@workspace_operations_token),
         as: :json
-    assert_response :forbidden
+    assert_response :unauthorized
 
     get "#{OPERATIONS_ROOT}/metrics", headers: auth(@workspace_operations_token), as: :json
-    assert_response :success
-    identifiers = response.parsed_body.fetch("metrics").map { |row| row.fetch("identifier") }
-    refute_includes identifiers, "support_tickets.open"
-    refute_includes identifiers, "support_tickets.oldest_open_age"
-    refute_includes identifiers, "support_pages.total"
-    refute_includes identifiers, "support_page_views.over_time"
+    assert_response :unauthorized
   end
 
   test "public API token is denied operations support metrics" do
@@ -464,8 +459,7 @@ class SupportMetricsApiTest < ActionDispatch::IntegrationTest
       access_point_recording: access_point,
       manager_actor: actor,
       role: role,
-      name: name,
-      api: api
+      name: name
     )
     raise result.error unless result.success?
 
@@ -474,7 +468,7 @@ class SupportMetricsApiTest < ActionDispatch::IntegrationTest
       grant_type: "client_credentials",
       client_id: payload.fetch(:credential).oauth_client_id,
       client_secret: payload.fetch(:token),
-      api: api
+      api: payload.fetch(:api_client).api_key
     )
     raise token_result.error unless token_result.success?
 

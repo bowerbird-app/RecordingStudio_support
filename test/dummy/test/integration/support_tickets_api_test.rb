@@ -76,6 +76,7 @@ class SupportTicketsApiTest < ActionDispatch::IntegrationTest
     assert_equal subject, created.fetch("subject")
     assert_equal "high", created.fetch("priority")
     assert_equal "open", created.fetch("status")
+    assert_nil created["resolved_at"]
 
     get "#{PUBLIC_ROOT}/support_tickets", headers: auth(@patron_token), as: :json
 
@@ -753,8 +754,7 @@ class SupportTicketsApiTest < ActionDispatch::IntegrationTest
       access_point_recording: access_point,
       manager_actor: actor,
       role: role,
-      name: name,
-      api: api
+      name: name
     )
     raise result.error unless result.success?
 
@@ -765,7 +765,7 @@ class SupportTicketsApiTest < ActionDispatch::IntegrationTest
       grant_type: "client_credentials",
       client_id: payload.fetch(:credential).oauth_client_id,
       client_secret: payload.fetch(:token),
-      api: api
+      api: payload.fetch(:api_client).api_key
     )
     raise token_result.error unless token_result.success?
 

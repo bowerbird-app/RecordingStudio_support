@@ -434,8 +434,7 @@ class SupportTicketMessagesApiTest < ActionDispatch::IntegrationTest
       access_point_recording: access_point,
       manager_actor: actor,
       role: role,
-      name: name,
-      api: api
+      name: name
     )
     raise result.error unless result.success?
 
@@ -446,7 +445,7 @@ class SupportTicketMessagesApiTest < ActionDispatch::IntegrationTest
       grant_type: "client_credentials",
       client_id: payload.fetch(:credential).oauth_client_id,
       client_secret: payload.fetch(:token),
-      api: api
+      api: payload.fetch(:api_client).api_key
     )
     raise token_result.error unless token_result.success?
 
