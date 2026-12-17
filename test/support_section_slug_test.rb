@@ -17,6 +17,7 @@ class SupportSectionSlugTest < Minitest::Test
     assert_includes show, 'icon: "trash"'
     assert_includes show, "icon_only: true"
     assert_includes show, 'support_t("pages.trash")'
+    refute_includes show, "size: :sm"
   end
 
   def test_public_help_index_has_no_close_anchor
