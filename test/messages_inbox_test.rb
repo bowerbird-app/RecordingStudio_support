@@ -40,9 +40,9 @@ class MessagesInboxTest < Minitest::Test
     RecordingStudioSupport::Engine.register_message_received_with_email!
     type = RecordingStudioNotifications.notification_types.fetch(:message_received)
 
-    assert_includes type.default_channels, :in_app
-    assert_includes type.default_channels, :email
-    assert_includes type.available_channels, :email
+    assert_equal %i[in_app email], type.default_channels
+    assert_equal %i[in_app email push], type.available_channels
+    refute_includes type.default_channels, :push
     assert_equal :root, type.scope
     assert_equal RecordingStudioMessages::NOTICE_PARAMS, type.params
     assert_equal RecordingStudioMessages::NOTICE_SAMPLE, type.sample_params

@@ -1,5 +1,13 @@
 # Upgrade notes
 
+## 0.43.2
+
+`:message_received` lists Push as an opt-in channel.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.43.2`. There is no Support migration. No host action. People can enable Push for Message received in Notification preferences.
+
 ## 0.43.1
 
 The staff page trash button in the top nav uses the default medium button size.

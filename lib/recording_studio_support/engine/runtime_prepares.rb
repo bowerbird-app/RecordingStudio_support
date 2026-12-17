@@ -41,7 +41,7 @@ module RecordingStudioSupport
         title_key: "#{key}.title", body_key: "#{key}.body", trigger_key: "#{key}.trigger",
         params: RecordingStudioMessages::NOTICE_PARAMS, sample_params: RecordingStudioMessages::NOTICE_SAMPLE,
         icon: :chat_bubble_left, category: :general, scope: :root,
-        default_channels: %i[in_app email], available_channels: %i[in_app email]
+        default_channels: %i[in_app email], available_channels: %i[in_app email push]
       )
     end
   end
