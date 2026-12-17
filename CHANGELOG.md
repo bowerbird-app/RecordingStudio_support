@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.43.2] - 2026-12-17
+
+`:message_received` offers Push in Notification preferences. It stays off until someone turns it on.
+
+### Added
+- Support's `:message_received` registration sets `available_channels` to `%i[in_app email push]`. `default_channels` stays `%i[in_app email]`.
+
+### Upgrade notes
+- Bump to `0.43.2`. There is no Support migration. No host action. People can enable Push for Message received in Notification preferences.
+
 ## [0.43.1] - 2026-12-17
 
 The staff page trash button matches the PageNav back button.
@@ -1767,7 +1777,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.2...HEAD
+[0.43.2]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.1...v0.43.2
 [0.43.1]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.0...v0.43.1
 [0.43.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.6...v0.43.0
 [0.42.6]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.5...v0.42.6
