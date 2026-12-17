@@ -1,5 +1,13 @@
 # Upgrade notes
 
+## 0.43.1
+
+The staff page trash button in the top nav uses the default medium button size.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.43.1`. There is no Support migration. No host action.
+
 ## 0.43.0
 
 API output fields are typed. Support requires Recording Studio API 1.31.0.

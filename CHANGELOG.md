@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.43.1] - 2026-12-17
+
+The staff page trash button matches the PageNav back button.
+
+### Fixed
+- The icon-only trash button on the staff page show view no longer passes `size: :sm` to `FlatPack::Button::Component`. Flatpack 0.3.8 made `:sm` smaller than the PageNav back button, which is `:md`. The trash button uses the button default, medium.
+
+### Upgrade notes
+- Bump to `0.43.1`. There is no Support migration. No host action.
+
 ## [0.43.0] - 2026-12-16
 
 Support output fields declare a type for Recording Studio API 1.31.0.
@@ -1757,7 +1767,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.1...HEAD
+[0.43.1]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.0...v0.43.1
 [0.43.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.6...v0.43.0
 [0.42.6]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.5...v0.42.6
 [0.42.5]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.4...v0.42.5
