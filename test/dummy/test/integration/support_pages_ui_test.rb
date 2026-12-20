@@ -45,7 +45,7 @@ class SupportPagesUiTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "href=\"/admin/support/#{seeded_page('How do I change my password?').id}\""
     refute_includes response.body, "recordable"
     assert_includes response.body, "card-border-color"
-    assert_select "ul[role='list'] a svg path", minimum: 2
+    assert_select "ul[role='list'] svg path", minimum: 2
     refute_includes response.body, "<span>Open</span>"
     refute_includes response.body, "<span>Read</span>"
   end
