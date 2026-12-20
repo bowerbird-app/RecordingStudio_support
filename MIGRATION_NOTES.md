@@ -1,5 +1,20 @@
 # Upgrade notes
 
+## 0.43.7
+
+Customers no longer pick ticket priority. New chats and public API/MCP opens start at `normal`.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.43.7`. There is no Support migration.
+2. The customer Start a chat form no longer shows Priority. Public `POST /support_tickets` and `open_support_ticket` take `subject` and `body`. A sent `priority` is ignored. Staff still change priority on operations screens and `PATCH /support_tickets/:id`.
+
+### Verify
+
+```bash
+cd test/dummy && bundle exec rails test test/integration/support_inbox_test.rb test/integration/support_tickets_api_test.rb
+```
+
 ## 0.43.6
 
 A signed-in person with no support chats sees the new chat form on `/help/messages`.

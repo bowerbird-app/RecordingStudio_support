@@ -27,8 +27,7 @@ module RecordingStudioSupport
         {
           actor: TicketAccess.actor(context),
           subject: attrs[:subject],
-          body: attrs[:body],
-          priority: attrs[:priority].presence || :normal
+          body: attrs[:body]
         }
       end
     end

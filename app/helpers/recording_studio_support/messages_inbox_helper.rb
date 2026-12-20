@@ -93,13 +93,6 @@ module RecordingStudioSupport
       support_ticket_status_label_for(ticket.status)
     end
 
-    def support_ticket_priority_label(priority)
-      key = "messages.priorities.#{priority}"
-      return Copy.t(key) if I18n.exists?("recording_studio.support.#{key}")
-
-      priority.to_s.humanize
-    end
-
     def support_ticket_status_badge(ticket)
       style = ticket.status.to_s == "resolved" ? :success : :info
       render FlatPack::Badge::Component.new(
@@ -130,10 +123,6 @@ module RecordingStudioSupport
       return Copy.t(key) if I18n.exists?("recording_studio.support.#{key}")
 
       status.to_s.humanize
-    end
-
-    def support_ticket_priority_options
-      SupportTicket::PRIORITIES.map { |priority| [support_ticket_priority_label(priority), priority] }
     end
 
     def messages_panel_right_header(group_recording, actor:, mount:)
