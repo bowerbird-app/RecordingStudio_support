@@ -14,6 +14,9 @@ The public help article section badge sits on the left, under the title and upda
 ### Changed
 - The section badge on a public help article is left-aligned with the title and body. It stays a plain Flatpack badge under the layout title and updated date.
 
+### Fixed
+- Dummy lockfile updates `jwt` to `3.3.1` and `omniauth` to `2.4.3` so Bundler Audit passes.
+
 ### Upgrade notes
 - Bump to `0.43.3`. There is no Support migration. No host action.
 
