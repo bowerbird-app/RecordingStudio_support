@@ -15,13 +15,14 @@ Operations can update a support page's publishing and SEO settings. Public help 
 - Operations API pages allow Publishable `update_publishable`. Operations MCP names that action `update_support_page_publishing`. The tool can change slug, schedule, SEO, and social fields. `publish_support_page` still only publishes. The public API and public MCP do not expose this action.
 
 ### Fixed
-- The public help page head prints saved Publishable canonical, robots, social image, social title, and social description. The document title uses the saved SEO title when one is set. Meta description prefers the saved SEO description. Tags that Core's default layout already prints are not repeated.
+- The public help page head prints saved Publishable canonical, robots, social image, social title, and social description. The document title uses the saved SEO title when one is set. Meta description prefers the saved SEO description. Core 7.15.0's default layout prints `<title>`, `og:title`, `og:description`, `og:type`, `og:url`, and one `og:site_name`.
 - `Body.plain_text` puts a space between adjacent blocks, so a paragraph followed by a heading no longer runs together. Snippets and automatic meta descriptions use that text.
 
 ### Upgrade notes
 - Bump to `0.43.4`. There is no Support migration.
+- Require Recording Studio `>= 7.15.0`, `< 8.0`. Public help pages set Core's `:document_title`, `:og_title`, `:og_description`, `:og_type`, and `:og_url` slots. Keep `content_for(:title)` for the visible heading.
 - Operations MCP `include_tools(*RecordingStudioSupport::McpCopy.tool_names(api: :operations))` now includes `update_support_page_publishing`. It is not on the public server.
-- A host that copied Recording Studio's default layout should use `content_for(:document_title)` for the HTML title when that value is present, and keep `content_for(:title)` for the page heading. This dummy layout does that.
+- A host that still copies Recording Studio's default layout should read those same slots with `recording_studio_layout_content`, as Core 7.15.0 documents. Hosts that use Core's layout need no layout copy.
 
 ## [0.43.3] - 2026-12-20
 

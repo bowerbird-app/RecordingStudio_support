@@ -6,8 +6,8 @@ source "https://rubygems.org"
 gemspec
 
 # These gems are not published to RubyGems; resolve the gemspec pins from GitHub.
-gem "flat_pack", ">= 0.2.0", "< 1.0", github: "bowerbird-app/flatpack", tag: "v0.2.0"
-gem "recording_studio", ">= 7.0", "< 8.0", github: "bowerbird-app/RecordingStudio", tag: "v7.7.0"
+gem "flat_pack", ">= 0.2.0", "< 1.0", github: "bowerbird-app/flatpack", tag: "v0.5.12"
+gem "recording_studio", ">= 7.15.0", "< 8.0", github: "bowerbird-app/RecordingStudio", tag: "v7.15.0"
 gem "recording_studio_accessible", ">= 0.50.0", "< 1.0",
     github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.50.0"
 gem "recording_studio_admin", ">= 2.19.0", "< 3.0", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.19.0"

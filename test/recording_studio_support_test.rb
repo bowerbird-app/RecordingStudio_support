@@ -22,7 +22,7 @@ class RecordingStudioSupportTest < Minitest::Test
   def test_gemspec_pins_recording_studio_kit_and_support_mixins
     gemspec = File.read(File.expand_path("../recording_studio_support.gemspec", __dir__))
 
-    assert_includes gemspec, 'spec.add_dependency "recording_studio", ">= 7.0.0", "< 8.0"'
+    assert_includes gemspec, 'spec.add_dependency "recording_studio", ">= 7.15.0", "< 8.0"'
     assert_includes gemspec, 'spec.add_dependency "flat_pack", ">= 0.2.0", "< 1.0"'
     assert_includes gemspec, 'spec.add_dependency "view_component", ">= 4.14", "< 5"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_accessible", ">= 0.44.0", "< 2.0"'
@@ -55,8 +55,8 @@ class RecordingStudioSupportTest < Minitest::Test
     assert requirements.fetch("recording_studio_messages").satisfied_by?(Gem::Version.new("0.49.0"))
     assert requirements.fetch("recording_studio_messages").satisfied_by?(Gem::Version.new("1.0.0"))
     refute requirements.fetch("recording_studio_messages").satisfied_by?(Gem::Version.new("2.0.0"))
-    refute requirements.fetch("recording_studio").satisfied_by?(Gem::Version.new("6.14.0"))
-    assert requirements.fetch("recording_studio").satisfied_by?(Gem::Version.new("7.0.0"))
+    refute requirements.fetch("recording_studio").satisfied_by?(Gem::Version.new("7.14.0"))
+    assert requirements.fetch("recording_studio").satisfied_by?(Gem::Version.new("7.15.0"))
     refute requirements.fetch("recording_studio").satisfied_by?(Gem::Version.new("8.0.0"))
     refute requirements.fetch("recording_studio_admin").satisfied_by?(Gem::Version.new("2.15.0"))
     assert requirements.fetch("recording_studio_admin").satisfied_by?(Gem::Version.new("2.16.0"))
@@ -130,7 +130,7 @@ class RecordingStudioSupportTest < Minitest::Test
   def test_dummy_gemfile_pins_latest_github_release_tags
     gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
 
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio", tag: "v7.7.0"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio", tag: "v7.15.0"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.50.0"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_admin", tag: "v2.19.0"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_attachable", tag: "v0.31.0"'
@@ -160,7 +160,7 @@ class RecordingStudioSupportTest < Minitest::Test
     assert_includes dummy_hooks, "RecordingStudioSupport.support_team_permission"
     assert_includes dummy_hooks, "authorization_resolver"
     assert_includes dummy_hooks, "authorization_hook"
-    assert_includes gemfile, 'github: "bowerbird-app/flatpack", tag: "v0.2.0"'
+    assert_includes gemfile, 'github: "bowerbird-app/flatpack", tag: "v0.5.12"'
     assert_includes gemfile, 'gem "view_component", "4.19.0"'
     refute_includes gemfile, "recording_studio/v3.0.0"
     refute_includes gemfile, 'tag: "v0.6.1"'
@@ -226,8 +226,14 @@ class RecordingStudioSupportTest < Minitest::Test
   def test_dummy_app_uses_recording_studio_default_layout
     application_controller_path = File.expand_path("dummy/app/controllers/application_controller.rb", __dir__)
     controller_source = File.read(application_controller_path)
-    default_layout = File.read(
-      File.expand_path("dummy/app/views/layouts/recording_studio/default_layout.html.erb", __dir__)
+    layout_before = File.read(
+      File.expand_path("dummy/app/views/recording_studio/_default_layout_before.html.erb", __dir__)
+    )
+    layout_head = File.read(
+      File.expand_path("dummy/app/views/recording_studio/_default_layout_head.html.erb", __dir__)
+    )
+    layout_body_end = File.read(
+      File.expand_path("dummy/app/views/recording_studio/_default_layout_body_end.html.erb", __dir__)
     )
 
     assert_includes controller_source, "recording_studio_layout { devise_controller? ? \"application\" : nil }"
@@ -236,27 +242,10 @@ class RecordingStudioSupportTest < Minitest::Test
     refute_match(%r{layout\s+["']recording_studio/}, controller_source)
     assert_includes controller_source, "recording_studio_user/auth"
     refute_includes controller_source, "flat_pack_sidebar"
-    assert_includes default_layout, "dummy_document_attributes"
-    assert_includes default_layout, "dummy_language_selector"
-    assert_includes default_layout, "dummy_content_heading(:title)"
-    assert_includes default_layout, "dummy_content_heading(:subtitle)"
-    assert_includes default_layout, "dummy_content_heading(:document_title)"
-    refute_includes default_layout, "content_for(:subtitle).to_s.strip"
-    assert_includes default_layout, "@layer theme, base, components, utilities"
-    assert_includes default_layout, 'stylesheet_link_tag "flat_pack/variables"'
-    assert_includes default_layout, 'stylesheet_link_tag "flat_pack/application"'
-    assert_includes default_layout, 'stylesheet_link_tag "flat_pack/rich_text"'
-    assert_includes default_layout, 'stylesheet_link_tag "flat_pack/content_editor"'
-    assert_includes default_layout, 'stylesheet_link_tag "tailwind"'
-    assert_includes default_layout, "flat_pack_page_nav_tag"
-    assert_includes default_layout, "page_nav_button_group"
-    assert_includes default_layout, "FlatPack::TopNav::Component.new(padding: :none, size: :lg)"
-    assert_includes default_layout, "viewport-fit=cover"
-    refute_includes default_layout, "page_nav_secondary_anchor"
-    refute_includes default_layout, "FlatPack::PageNav::Component"
-    refute_includes default_layout, "floating_top_nav"
-    refute_includes default_layout, "mobile_menu_label"
-    assert_includes default_layout, "recording_studio_track_views"
+    refute File.exist?(File.expand_path("dummy/app/views/layouts/recording_studio/default_layout.html.erb", __dir__))
+    assert_includes layout_before, "dummy_language_selector"
+    assert_includes layout_head, 'stylesheet_link_tag "flat_pack/content_editor"'
+    assert_includes layout_body_end, "recording_studio_track_views"
     tailwind_source = File.read(File.expand_path("dummy/app/assets/tailwind/application.css", __dir__))
     assert_includes tailwind_source, ".fp-card-hover-strong:hover"
     assert_includes tailwind_source, "--card-hover-strong-shadow"
@@ -434,7 +423,7 @@ class RecordingStudioSupportTest < Minitest::Test
     readme = File.read(File.expand_path("../README.md", __dir__))
 
     assert_includes readme, "Recording Studio Support"
-    assert_includes readme, "v7.7.0"
+    assert_includes readme, "v7.15.0"
     assert_includes readme, "v0.31.0"
     assert_includes readme, "v0.50.0"
     assert_includes readme, "0.2.0"

@@ -190,12 +190,16 @@ class PublicSupportPagesTest < ActionDispatch::IntegrationTest
     assert_select "meta[name='robots']", count: 1
     assert_select "meta[name='robots'][content=?]", "noindex,follow"
     assert_select "meta[property='og:title']", count: 1
+    assert_select "meta[property='og:title'][content=?]", "Studio sign in"
     assert_select "meta[property='og:description']", count: 1
+    assert_select "meta[property='og:description'][content=?]", "Open the sign-in page and use your invite."
     assert_select "meta[property='og:type']", count: 1
+    assert_select "meta[property='og:type'][content=?]", "article"
     assert_select "meta[property='og:url']", count: 1
+    assert_select "meta[property='og:url'][content=?]", "#{request.base_url}#{path}"
+    assert_select "meta[property='og:site_name']", count: 1
     assert_select "meta[name='twitter:title'][content=?]", "Studio sign in"
     assert_select "meta[name='twitter:description'][content=?]", "Open the sign-in page and use your invite."
-    refute_select "meta[property='og:title'][content=?]", "Studio sign in"
   end
 
   test "published article canonical falls back to the public help url" do
