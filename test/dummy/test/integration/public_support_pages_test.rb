@@ -148,6 +148,7 @@ class PublicSupportPagesTest < ActionDispatch::IntegrationTest
       page.description = nil
       page.body = "<p>Pay &amp; save the card. &lt;Keep receipts&gt;.</p>"
     end
+    update_publishable!(current, seo_description: "")
 
     get path
 
@@ -157,6 +158,74 @@ class PublicSupportPagesTest < ActionDispatch::IntegrationTest
       content = nodes.first["content"]
       assert_equal "Pay & save the card. <Keep receipts>.", content
     end
+  end
+
+  test "published article head uses saved publishable seo without duplicate layout tags" do
+    current = seeded_page("How do I sign in?")
+    path = current.recordable.published_url
+    assert path.present?
+
+    update_publishable!(
+      current,
+      seo_title: "Sign in to Studio",
+      seo_description: "Use the invite email and password.",
+      canonical_url: "https://example.test/help/sign-in",
+      meta_robots: "noindex,follow",
+      social_title: "Studio sign in",
+      social_description: "Open the sign-in page and use your invite."
+    )
+
+    get path
+
+    assert_response :success
+    assert_select "h1", text: "How do I sign in?"
+    assert_select "title", text: "Sign in to Studio"
+    assert_select "meta[name='description']", count: 1
+    assert_select "meta[name='description'][content=?]", "Use the invite email and password."
+    assert_select "link[rel='canonical']", count: 1
+    assert_select "link[rel='canonical'][href=?]", "https://example.test/help/sign-in"
+    assert_select "meta[name='robots']", count: 1
+    assert_select "meta[name='robots'][content=?]", "noindex,follow"
+    assert_select "meta[property='og:title']", count: 1
+    assert_select "meta[property='og:description']", count: 1
+    assert_select "meta[property='og:type']", count: 1
+    assert_select "meta[property='og:url']", count: 1
+    assert_select "meta[name='twitter:title'][content=?]", "Studio sign in"
+    assert_select "meta[name='twitter:description'][content=?]", "Open the sign-in page and use your invite."
+    refute_select "meta[property='og:title'][content=?]", "Studio sign in"
+  end
+
+  test "published article canonical falls back to the public help url" do
+    current = seeded_page("How do I sign in?")
+    path = current.recordable.published_url
+    assert path.present?
+
+    update_publishable!(current, canonical_url: "")
+
+    get path
+
+    assert_response :success
+    assert_select "link[rel='canonical']", count: 1
+    assert_select "link[rel='canonical']" do |nodes|
+      assert_equal "#{request.base_url}#{path}", nodes.first["href"]
+    end
+  end
+
+  test "published article meta description separates adjacent body blocks" do
+    current = seeded_page("How do I update payment details?")
+    path = current.recordable.published_url
+    assert path.present?
+
+    current.root_recording.revise(current, actor: User.find_by!(email: "admin@admin.com")) do |page|
+      page.description = nil
+      page.body = "<p>Ask a teammate personally.</p><h2>What this means for you</h2>"
+    end
+    update_publishable!(current, seo_description: "")
+
+    get path
+
+    assert_response :success
+    assert_select "meta[name='description'][content=?]", "Ask a teammate personally. What this means for you"
   end
 
   test "published billing article shows header without related pages" do
@@ -470,11 +539,19 @@ class PublicSupportPagesTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/admin"
   end
 
+  def update_publishable!(page_recording, **attributes)
+    result = RecordingStudioPublishable::Services::Publishables::Update.call(
+      parent_recording: page_recording,
+      actor: User.find_by!(email: "admin@admin.com"),
+      attributes: attributes
+    )
+    raise result.error if result.failure?
+  end
+
   test "logged out visitors are asked to sign in for support screens" do
     get "/admin/support/new"
 
     assert_response :redirect
     assert_match "/users/sign_in", response.redirect_url
   end
-
 end

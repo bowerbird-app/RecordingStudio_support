@@ -25,6 +25,23 @@ class BodyTest < Minitest::Test
     assert_equal "Pay & save <today>.", text
   end
 
+  def test_plain_text_separates_adjacent_blocks_and_keeps_inline_text
+    text = RecordingStudioSupport::Body.plain_text(
+      "<p>Ask a teammate personally.</p><h2>What this means for you</h2>" \
+      "<p>Hello <strong>there</strong>.</p>"
+    )
+
+    assert_equal "Ask a teammate personally. What this means for you Hello there.", text
+    refute_includes text, "personally.What"
+  end
+
+  def test_snippet_and_meta_description_keep_spaces_between_blocks
+    html = "<p>Open Billing.</p><h2>Then invoices</h2>"
+
+    assert_equal "Open Billing. Then invoices", RecordingStudioSupport::Body.snippet(html)
+    assert_equal "Open Billing. Then invoices", RecordingStudioSupport::Body.meta_description(html)
+  end
+
   def test_meta_description_truncates_long_plain_text
     long = "a" * 200
     description = RecordingStudioSupport::Body.meta_description("<p>#{long}</p>")

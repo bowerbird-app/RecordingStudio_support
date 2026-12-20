@@ -1,5 +1,15 @@
 # Upgrade notes
 
+## 0.43.4
+
+Operations can update support page publishing and SEO. Public help pages print those saved tags.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.43.4`. There is no Support migration.
+2. Operations MCP `include_tools(*RecordingStudioSupport::McpCopy.tool_names(api: :operations))` now includes `update_support_page_publishing`. The public server does not. `publish_support_page` still only publishes.
+3. A host that copied Recording Studio's default layout should use `content_for(:document_title)` for the HTML title when that value is present, and keep `content_for(:title)` for the page heading.
+
 ## 0.43.2
 
 `:message_received` lists Push as an opt-in channel.

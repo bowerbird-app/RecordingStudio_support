@@ -12,6 +12,11 @@ module RecordingStudioSupport
           "already exist. Create it first with create_support_page.",
         unpublish:
           "Unpublishes a support page. Pass the page recording id. The page must already exist.",
+        update_publishable:
+          "Updates a support page's slug, schedule, SEO, and social fields. Pass the page recording id. " \
+          "Send slug, publish_at, unpublish_at, time_zone, seo_title, seo_description, canonical_url, " \
+          "meta_robots, social_title, social_description, or social_image_attachment_recording_id. " \
+          "Leave a field out to keep the current value. publish_support_page still publishes the page.",
         destroy:
           "Removes a help page from the SupportCenter. That page is an article staff publish for " \
           "people to read. It moves to trash the same way staff delete it on the admin site, so " \
@@ -21,6 +26,7 @@ module RecordingStudioSupport
         move: "The support page after the move.",
         publish: "The support page after publish.",
         unpublish: "The support page after unpublish.",
+        update_publishable: "The support page after the publishing settings change.",
         destroy: "Returns the help page after it is moved to trash."
       }.freeze
       SECTION_LEADS = {

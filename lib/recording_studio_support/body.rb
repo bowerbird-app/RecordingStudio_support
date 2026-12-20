@@ -8,6 +8,7 @@ module RecordingStudioSupport
     ATTRIBUTES = %w[href rel target src alt].freeze
     META_DESCRIPTION_LENGTH = 160
     SNIPPET_LENGTH = 120
+    BLOCK_TAGS = %w[p hr h1 h2 h3 h4 h5 h6 ul ol li blockquote pre br].freeze
 
     def sanitize(html)
       html_sanitizer.sanitize(html.to_s, tags: TAGS, attributes: ATTRIBUTES).to_s
@@ -20,6 +21,7 @@ module RecordingStudioSupport
     def plain_text(html)
       fragment = loofah_fragment(html.to_s)
       fragment.scrub!(:prune)
+      fragment.css(BLOCK_TAGS.join(",")).each { |node| node.after(" ") }
       text = fragment.text(encode_special_chars: false)
       text.to_s.gsub(/\s+/, " ").strip
     end

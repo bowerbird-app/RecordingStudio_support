@@ -418,6 +418,7 @@ Bearer token: public `POST /recording_studio_api/oauth/token`; operations `POST 
 | `POST` | `/recording_studio_api/apis/operations/v1/support_pages/:id/actions/move` |
 | `POST` | `/recording_studio_api/apis/operations/v1/support_pages/:id/actions/publish` |
 | `POST` | `/recording_studio_api/apis/operations/v1/support_pages/:id/actions/unpublish` |
+| `PATCH` | `/recording_studio_api/apis/operations/v1/support_pages/:id/actions/update_publishable` |
 | `GET` | `/recording_studio_api/apis/operations/v1/metrics` |
 | `GET` | `/recording_studio_api/apis/operations/v1/metrics/support_tickets/open` |
 | `GET` | `/recording_studio_api/apis/operations/v1/metrics/support_tickets/oldest_open_age` |

@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.43.4] - 2026-12-20
+
+Operations can update a support page's publishing and SEO settings. Public help pages print those saved tags. Automatic excerpts put a space between blocks.
+
+### Added
+- Operations API pages allow Publishable `update_publishable`. Operations MCP names that action `update_support_page_publishing`. The tool can change slug, schedule, SEO, and social fields. `publish_support_page` still only publishes. The public API and public MCP do not expose this action.
+
+### Fixed
+- The public help page head prints saved Publishable canonical, robots, social image, social title, and social description. The document title uses the saved SEO title when one is set. Meta description prefers the saved SEO description. Tags that Core's default layout already prints are not repeated.
+- `Body.plain_text` puts a space between adjacent blocks, so a paragraph followed by a heading no longer runs together. Snippets and automatic meta descriptions use that text.
+
+### Upgrade notes
+- Bump to `0.43.4`. There is no Support migration.
+- Operations MCP `include_tools(*RecordingStudioSupport::McpCopy.tool_names(api: :operations))` now includes `update_support_page_publishing`. It is not on the public server.
+- A host that copied Recording Studio's default layout should use `content_for(:document_title)` for the HTML title when that value is present, and keep `content_for(:title)` for the page heading. This dummy layout does that.
+
 ## [0.43.2] - 2026-12-17
 
 `:message_received` offers Push in Notification preferences. It stays off until someone turns it on.
@@ -1777,7 +1793,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.2...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.4...HEAD
+[0.43.4]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.2...v0.43.4
 [0.43.2]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.1...v0.43.2
 [0.43.1]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.0...v0.43.1
 [0.43.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.6...v0.43.0

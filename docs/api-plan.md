@@ -123,7 +123,7 @@ RecordingStudioApi.register_recordable_type_api(
   },
   writable_attributes: %i[title description icon body],
   operations: %i[index show create update destroy],
-  capability_actions: %i[move publish unpublish],
+  capability_actions: %i[move publish unpublish update_publishable],
   openapi: { tags: ["Support"], tag: { group: "Support" } }
 )
 ```
