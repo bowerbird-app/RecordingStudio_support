@@ -86,6 +86,9 @@ class PublicSupportPagesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Your email"
     assert_includes response.body, "Getting started"
     assert_select "[class*='badge-default-background-color']", text: "Getting started"
+    assert_select "div.items-start.gap-1\\.5 [class*='badge-default-background-color']", text: "Getting started"
+    refute_select "div.items-center.gap-1\\.5"
+    refute_select "div.text-center.gap-1\\.5"
     assert_select "h2", text: "Open the sign-in page"
     assert_select "h2", text: "Enter your details"
     assert_select "ul li", text: "Your email"
@@ -242,6 +245,9 @@ class PublicSupportPagesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: "How do I update payment details?"
     assert_select "[class*='badge-default-background-color']", text: "Billing"
+    assert_select "div.items-start.gap-1\\.5 [class*='badge-default-background-color']", text: "Billing"
+    refute_select "div.items-center.gap-1\\.5"
+    refute_select "div.text-center.gap-1\\.5"
     assert_includes response.body, 'class="w-fit"'
     assert_select "meta[name='description'][content=?]", "Open billing and save the card you want us to use."
     assert_select "h1 + p", text: /\bUpdated [A-Z][a-z]+ \d{1,2}, \d{4}\b/

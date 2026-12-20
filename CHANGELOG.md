@@ -23,6 +23,19 @@ Operations can update a support page's publishing and SEO settings. Public help 
 - Operations MCP `include_tools(*RecordingStudioSupport::McpCopy.tool_names(api: :operations))` now includes `update_support_page_publishing`. It is not on the public server.
 - A host that copied Recording Studio's default layout should use `content_for(:document_title)` for the HTML title when that value is present, and keep `content_for(:title)` for the page heading. This dummy layout does that.
 
+## [0.43.3] - 2026-12-20
+
+The public help article section badge sits on the left, under the title and updated date.
+
+### Changed
+- The section badge on a public help article is left-aligned with the title and body. It stays a plain Flatpack badge under the layout title and updated date.
+
+### Fixed
+- Dummy lockfile updates `jwt` to `3.3.1` and `omniauth` to `2.4.3` so Bundler Audit passes.
+
+### Upgrade notes
+- Bump to `0.43.3`. There is no Support migration. No host action.
+
 ## [0.43.2] - 2026-12-17
 
 `:message_received` offers Push in Notification preferences. It stays off until someone turns it on.
@@ -1794,7 +1807,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Basic test suite with Minitest
 
 [Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.4...HEAD
-[0.43.4]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.2...v0.43.4
+[0.43.4]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.3...v0.43.4
+[0.43.3]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.2...v0.43.3
 [0.43.2]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.1...v0.43.2
 [0.43.1]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.0...v0.43.1
 [0.43.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.42.6...v0.43.0
