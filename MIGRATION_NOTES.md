@@ -1,5 +1,16 @@
 # Upgrade notes
 
+## 0.43.4
+
+Operations can update support page publishing and SEO. Public help pages print those saved tags.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.43.4`. There is no Support migration.
+2. Require Recording Studio `>= 7.15.0`. Public help pages set Core's `:document_title`, `:og_title`, `:og_description`, `:og_type`, and `:og_url` slots. The visible heading stays `content_for(:title)`.
+3. Operations MCP `include_tools(*RecordingStudioSupport::McpCopy.tool_names(api: :operations))` now includes `update_support_page_publishing`. The public server does not. `publish_support_page` still only publishes.
+4. A host that still copies Recording Studio's default layout should read those slots with `recording_studio_layout_content`. Hosts on Core's layout need no layout copy.
+
 ## 0.43.3
 
 The public help article section badge is left-aligned under the title.

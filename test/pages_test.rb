@@ -303,7 +303,7 @@ class PagesTest < Minitest::Test
     refute_includes show, "support_page_body_class"
     refute_includes show, "flat-pack-content-editor-content"
     assert_includes show, "publishable_preview_badge"
-    assert_includes show, "support_page_meta_description"
+    assert_includes show, "support_public_page_seo"
     assert_includes show, 'anchor_icon: "home"'
     refute_includes show, "page_nav_secondary_anchor"
     assert_includes show, '"home"'

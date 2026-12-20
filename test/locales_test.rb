@@ -6,6 +6,7 @@ require_relative "../app/helpers/recording_studio_support/copy_helper"
 require_relative "../app/helpers/recording_studio_support/public_section_helper"
 require_relative "../app/helpers/recording_studio_support/list_helper"
 require_relative "../app/helpers/recording_studio_support/body_helper"
+require_relative "../app/helpers/recording_studio_support/public_page_seo_helper"
 require_relative "../app/helpers/recording_studio_support/application_helper"
 
 class LocalesTest < Minitest::Test

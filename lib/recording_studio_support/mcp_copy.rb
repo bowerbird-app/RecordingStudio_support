@@ -28,7 +28,7 @@ module RecordingStudioSupport
       [TICKET, :index], [TICKET, :show], [TICKET, :update]
     ].freeze
     OPERATIONS_ACTIONS = [
-      [PAGE, :move], [PAGE, :publish], [PAGE, :unpublish],
+      [PAGE, :move], [PAGE, :publish], [PAGE, :unpublish], [PAGE, :update_publishable],
       [SECTION, :reorder], [SECTION, :move_position]
     ].freeze
     SEARCH_COPY = {
@@ -46,6 +46,7 @@ module RecordingStudioSupport
     }.freeze
     TOOL_NAME_OVERRIDES = {
       [TICKET, :create] => "open_support_ticket",
+      [PAGE, :update_publishable] => "update_support_page_publishing",
       [SECTION, :reorder] => "reorder_support_section_pages",
       [SECTION, :move_position] => "move_support_page_position"
     }.freeze

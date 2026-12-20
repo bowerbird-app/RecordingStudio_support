@@ -6,11 +6,11 @@ Help pages sit in a section under SupportCenter. Each page has a title and a for
 
 ## Install
 
-Add the gem next to Recording Studio, Accessible, Admin, Attachable, Publishable, Messages, Search, and Flatpack. The tags in the first block are the dummy-tested pins in `test/dummy/Gemfile.lock` (Recording Studio 7.7.0, Accessible 0.50.0, Admin 2.19.0). Support 0.42.6 does not require those pins. The constraint block below is the gemspec floor. GitHub hosting is not a reason to skip the gemspec pins. ViewComponent stays on `>= 4.14, < 5` (this repo locks `4.19.0`).
+Add the gem next to Recording Studio, Accessible, Admin, Attachable, Publishable, Messages, Search, and Flatpack. The tags in the first block are the dummy-tested pins in `test/dummy/Gemfile.lock` (Recording Studio 7.15.0, Accessible 0.50.0, Admin 2.19.0). Support 0.43.4 requires Recording Studio `>= 7.15.0` for the default-layout SEO slots. The constraint block below is the gemspec floor. GitHub hosting is not a reason to skip the gemspec pins. ViewComponent stays on `>= 4.14, < 5` (this repo locks `4.19.0`).
 
 ```ruby
 # Gemfile
-gem "recording_studio", ">= 7.7.0", "< 8.0", github: "bowerbird-app/RecordingStudio", tag: "v7.7.0"
+gem "recording_studio", ">= 7.15.0", "< 8.0", github: "bowerbird-app/RecordingStudio", tag: "v7.15.0"
 gem "recording_studio_accessible", ">= 0.50.0", "< 2.0", github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.50.0"
 gem "recording_studio_admin", ">= 2.19.0", "< 3.0", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.19.0"
 gem "recording_studio_attachable", ">= 0.28.0", "< 2.0", github: "bowerbird-app/RecordingStudio_attachable", tag: "v0.31.0"
@@ -31,13 +31,13 @@ gem "recording_studio_search", ">= 0.14.0", "< 2.0",
 gem "recording_studio_support", github: "bowerbird-app/RecordingStudio_support"
 # Host-owned auth (not a Support gemspec dependency):
 gem "recording_studio_user", github: "bowerbird-app/RecordingStudio_users", tag: "v0.33.0"
-gem "flat_pack", ">= 0.2.0", "< 1.0", github: "bowerbird-app/flatpack", tag: "v0.2.0"
+gem "flat_pack", ">= 0.2.0", "< 1.0", github: "bowerbird-app/flatpack", tag: "v0.5.12"
 gem "view_component", "4.19.0"
 ```
 
 ```ruby
 # gemspec / host Gemfile constraints
-gem "recording_studio", ">= 7.0.0", "< 8.0"
+gem "recording_studio", ">= 7.15.0", "< 8.0"
 gem "flat_pack", ">= 0.2.0", "< 1.0"
 gem "view_component", ">= 4.14", "< 5"
 gem "recording_studio_accessible", ">= 0.44.0", "< 2.0"
@@ -418,6 +418,7 @@ Bearer token: public `POST /recording_studio_api/oauth/token`; operations `POST 
 | `POST` | `/recording_studio_api/apis/operations/v1/support_pages/:id/actions/move` |
 | `POST` | `/recording_studio_api/apis/operations/v1/support_pages/:id/actions/publish` |
 | `POST` | `/recording_studio_api/apis/operations/v1/support_pages/:id/actions/unpublish` |
+| `PATCH` | `/recording_studio_api/apis/operations/v1/support_pages/:id/actions/update_publishable` |
 | `GET` | `/recording_studio_api/apis/operations/v1/metrics` |
 | `GET` | `/recording_studio_api/apis/operations/v1/metrics/support_tickets/open` |
 | `GET` | `/recording_studio_api/apis/operations/v1/metrics/support_tickets/oldest_open_age` |
@@ -499,7 +500,7 @@ Help article titles and bodies, section names, and other support-written databas
 
 Dummy credentials (`test/dummy/config/credentials.yml.enc`) are encrypted with the shared RecordingStudio_* development master key. Set `RAILS_MASTER_KEY` or put that key in `test/dummy/config/master.key` (gitignored). Keep the encrypted file; do not generate a per-repo dummy key.
 
-Public and support help pages use `recording_studio_layout`. A nil setting selects `recording_studio/default_layout`. Dummy still overrides that layout file so `<html>` gets `lang` and Flatpack copy data, the body calls `recording_studio_track_views`, and the top nav's right slot includes the language selector. Flatpack stylesheets load before Tailwind. Support screens and Admin Support screens keep that chrome only. Dummy does not inject Sign out or Root Switchable into the top nav (including dummy host pages, `/admin/support`, `/help`, and `/admin`). Access can stay on Admin. Do not put a login button there. Sign-in uses the Users gem (`recording_studio_user` `v0.33.0`): email at `/users/sign_in`, password at `/users/sign_in/password`. The auth shell is `recording_studio_user/auth` inside `recording_studio/default_layout`, with `html data-theme="rounded"`. Help-page edit boots Flatpack's TipTap `TextArea` (`rich_text: true`, `preset: :content`, image upload). Dummy Stimulus registers `flat-pack--tiptap` on first paint. Support controllers are pinned with `preload: false`, so they are not modulepreloaded on every page. Dummy still calls `eagerLoadControllersFrom("controllers/recording_studio_support", application)`, which loads icon preview on section and page forms. The dummy switches English and French with Recording Studio Internationalization. Article titles and seeded bodies stay in the language they were written.
+Public and support help pages use `recording_studio_layout`. A nil setting selects Core 7.15.0's `recording_studio/default_layout`. Dummy does not copy that layout. Core sets `<html>` `lang` and `data-theme="rounded"`. Dummy's `_default_layout_before` puts the language selector in the top nav right slot, `_default_layout_head` loads the content-editor sheet, and `_default_layout_body_end` calls `recording_studio_track_views`. Flatpack stylesheets load before Tailwind. Support screens and Admin Support screens keep that chrome only. Dummy does not inject Sign out or Root Switchable into the top nav (including dummy host pages, `/admin/support`, `/help`, and `/admin`). Access can stay on Admin. Do not put a login button there. Sign-in uses the Users gem (`recording_studio_user` `v0.33.0`): email at `/users/sign_in`, password at `/users/sign_in/password`. The auth shell is `recording_studio_user/auth` inside `recording_studio/default_layout`, with `html data-theme="rounded"`. Help-page edit boots Flatpack's TipTap `TextArea` (`rich_text: true`, `preset: :content`, image upload). Dummy Stimulus registers `flat-pack--tiptap` on first paint. Support controllers are pinned with `preload: false`, so they are not modulepreloaded on every page. Dummy still calls `eagerLoadControllersFrom("controllers/recording_studio_support", application)`, which loads icon preview on section and page forms. The dummy switches English and French with Recording Studio Internationalization. Article titles and seeded bodies stay in the language they were written.
 
 | Field    | Value           |
 |----------|-----------------|
@@ -510,7 +511,7 @@ Dummy kit pins:
 
 | Gem | Pin |
 |-----|-----|
-| Recording Studio | `v7.7.0` |
+| Recording Studio | `v7.15.0` |
 | Accessible | `v0.50.0` |
 | Admin | `v2.19.0` |
 | Attachable | `v0.31.0` |
@@ -531,7 +532,7 @@ Dummy kit pins:
 | Cache | `v0.7.0` (dummy only; Users and Root Switchable rate limiting) |
 | API | `v1.31.0` (gemspec `>= 1.31.0`, `< 2.0`). Typed output fields. Public `root_type` is `Workspace`. Operations `root_type` is `AdminRoot`. Needs Recording Studio `>= 7.7.0`, Accessible `>= 0.50.0`, and `config/recording_studio_api.yml`. |
 | Internationalization | `v0.3.0` (dummy only; not a Support gemspec dependency) |
-| FlatPack | `0.2.0` |
+| FlatPack | `0.5.12` |
 | ViewComponent | `4.19.0` |
 
 ```bash

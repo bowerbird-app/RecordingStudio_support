@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
-# Host layout helpers. Engine screens (Users, Admin) also render the forked
-# default layout, so this module is included on ActionView, not only
-# ApplicationHelper.
+# Host layout helpers. Core's default layout is used as-is; this module is
+# included on ActionView so the before hook can render the language selector.
 module DummyLayoutHelper
   def dummy_language_selector
     return unless respond_to?(:recording_studio_language_selector)
@@ -20,34 +19,5 @@ module DummyLayoutHelper
         action: "change->dummy-language-selector#submit"
       }
     )
-  end
-
-  def dummy_document_attributes
-    attributes = { "data-theme" => "rounded", lang: I18n.locale.to_s }
-    attributes.merge!(recording_studio_locale_attributes) if respond_to?(:recording_studio_locale_attributes)
-    return attributes unless respond_to?(:flat_pack_copy_data)
-
-    attributes[:data] = (attributes[:data] || {}).merge(flat_pack_copy_data)
-    attributes
-  end
-
-  def dummy_page_nav_back_label
-    I18n.exists?("flatpack.page_nav.back") ? I18n.t("flatpack.page_nav.back") : "Go back"
-  end
-
-  def dummy_page_nav_close_label
-    I18n.exists?("flatpack.page_nav.close") ? I18n.t("flatpack.page_nav.close") : "Close"
-  end
-
-  # content_for escapes into a SafeBuffer. SafeBuffer#strip returns a plain
-  # String, and PageTitle would escape that string again.
-  def dummy_content_heading(name)
-    value = content_for(name)
-    return if value.blank?
-
-    stripped = value.to_s.strip
-    return if stripped.empty?
-
-    value.html_safe? ? stripped.html_safe : stripped
   end
 end

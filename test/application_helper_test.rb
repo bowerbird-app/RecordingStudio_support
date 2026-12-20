@@ -52,6 +52,19 @@ class ApplicationHelperTest < Minitest::Test
     refute_includes source, "@publishable&.publish_at"
   end
 
+  def test_public_page_seo_helper_uses_core_layout_slots
+    source = File.read(
+      File.expand_path("../app/helpers/recording_studio_support/public_page_seo_helper.rb", __dir__)
+    )
+
+    assert_includes source, "content_for(:document_title, document_title)"
+    assert_includes source, "og_title:"
+    assert_includes source, "og_description:"
+    assert_includes source, "og_type:"
+    assert_includes source, "og_url:"
+    assert_includes source, 'meta[property="og:site_name"]'
+  end
+
   def test_support_page_meta_description_prefers_description_when_present
     helper = Object.new.extend(load_helper)
 
@@ -251,6 +264,7 @@ class ApplicationHelperTest < Minitest::Test
     require File.join(dir, "public_section_helper.rb")
     require File.join(dir, "list_helper.rb")
     require File.join(dir, "body_helper.rb")
+    require File.join(dir, "public_page_seo_helper.rb")
     require File.join(dir, "application_helper.rb")
     Module.new do
       include ActionView::Helpers::OutputSafetyHelper

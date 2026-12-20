@@ -36,6 +36,7 @@ class McpCopyTest < Minitest::Test
     move_support_page
     publish_support_page
     unpublish_support_page
+    update_support_page_publishing
     reorder_support_section_pages
     move_support_page_position
     list_support_ticket_messages
@@ -78,6 +79,8 @@ class McpCopyTest < Minitest::Test
     refute_includes RecordingStudioSupport::McpCopy.tool_names(api: :public), "close_support_ticket"
     refute_includes RecordingStudioSupport::McpCopy.tool_names(api: :public), "reorder_support_section_pages"
     refute_includes RecordingStudioSupport::McpCopy.tool_names(api: :public), "move_support_page_position"
+    refute_includes RecordingStudioSupport::McpCopy.tool_names(api: :public), "update_support_page_publishing"
+    refute_includes RecordingStudioSupport::McpCopy.tool_names(api: :public), "update_publishable_support_page"
     refute_includes RecordingStudioSupport::McpCopy.tool_names, "trash_support_page"
     refute_includes RecordingStudioSupport::McpCopy.tool_names, "restore_support_page"
     refute_includes RecordingStudioSupport::McpCopy.tool_names, "purge_support_page"
@@ -176,6 +179,26 @@ class McpCopyTest < Minitest::Test
     %i[create update].each do |verb|
       assert_equal description, registration.tool_input(page, verb).dig("body", :description)
     end
+  end
+
+  def test_update_support_page_publishing_is_an_operations_tool
+    page = RecordingStudioSupport::Api::PAGE_TYPE
+    copy = RecordingStudioSupport::McpCopy
+    descriptions = copy::OperationDescriptions
+
+    assert_equal "update_support_page_publishing", copy.tool_name(page, :update_publishable)
+    assert_includes copy.tool_names(api: :operations), "update_support_page_publishing"
+    refute_includes copy.tool_names(api: :public), "update_support_page_publishing"
+    assert_equal "Update support page publishing", descriptions.title_for(page, :update_publishable)
+    description = descriptions.description_for(page, :update_publishable)
+    assert_includes description, "seo_title"
+    assert_includes description, "canonical_url"
+    assert_includes description, "social_image_attachment_recording_id"
+    assert_includes description, "publish_support_page"
+    assert_equal(
+      "The support page after the publishing settings change.",
+      descriptions.output_for(page, :update_publishable)
+    )
   end
 
   def test_section_page_order_tools_are_named

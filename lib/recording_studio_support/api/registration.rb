@@ -33,7 +33,7 @@ module RecordingStudioSupport
         register_pages!(
           api: OPERATIONS_API,
           operations: ADMIN_PAGE_OPERATIONS,
-          capability_actions: %i[move publish unpublish]
+          capability_actions: %i[move publish unpublish update_publishable]
         )
       end
 

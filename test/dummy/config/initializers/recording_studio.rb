@@ -27,6 +27,7 @@ RecordingStudio.configure do |config|
   config.require_recordable_declarations = true
 
   config.app_name = "Dummy host" if config.respond_to?(:app_name=)
+  config.layout_flash_style = :inline if config.respond_to?(:layout_flash_style=)
 
   config.actor = -> { Current.actor }
 

@@ -321,6 +321,12 @@ class SupportApiTest < ActionDispatch::IntegrationTest
          headers: auth(@support_public_token),
          as: :json
     assert_public_write_unavailable
+
+    patch "#{PUBLIC_ROOT}/support_pages/#{@live.id}/actions/update_publishable",
+          headers: auth(@support_public_token),
+          params: { seo_title: "Nope" },
+          as: :json
+    assert_public_write_unavailable
   end
 
   test "operations editor token can write sections nested pages and pages including move" do
@@ -854,7 +860,7 @@ class SupportApiTest < ActionDispatch::IntegrationTest
     assert operations_page.supports_operation?(:update)
     assert operations_page.supports_operation?(:create)
     assert operations_page.supports_operation?(:destroy)
-    assert_equal %w[move publish unpublish], operations_page.capability_actions
+    assert_equal %w[move publish unpublish update_publishable], operations_page.capability_actions
 
     assert_equal %i[create destroy index show update], operations_section.operations
     assert operations_section.supports_operation?(:update)
@@ -1116,6 +1122,27 @@ class SupportApiTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_predicate @draft.reload.recordable, :indexable?
+
+    patch "#{OPERATIONS_ROOT}/support_pages/#{@live.id}/actions/update_publishable",
+          headers: auth(@editor_operations_token),
+          params: {
+            seo_title: "Sign in to Studio",
+            seo_description: "Use the email and password from your invite.",
+            canonical_url: "https://example.test/help/sign-in",
+            meta_robots: "noindex,follow",
+            social_title: "Studio sign in",
+            social_description: "Open the sign-in page and use your invite."
+          },
+          as: :json
+
+    assert_response :success
+    publishable = @live.reload.current_publishable
+    assert_equal "Sign in to Studio", publishable.seo_title
+    assert_equal "Use the email and password from your invite.", publishable.seo_description
+    assert_equal "https://example.test/help/sign-in", publishable.canonical_url
+    assert_equal "noindex,follow", publishable.meta_robots
+    assert_equal "Studio sign in", publishable.social_title
+    assert_equal "Open the sign-in page and use your invite.", publishable.social_description
 
     disposable = record_as_support_team do
       record_support_page(@admin_root, @section, title: "Disposable #{SecureRandom.hex(4)}")

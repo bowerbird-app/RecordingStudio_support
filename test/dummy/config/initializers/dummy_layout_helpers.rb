@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The forked recording_studio/default_layout is also used by Users and Admin.
+# Core default layout is used by Users, Admin, and public help.
 ActiveSupport.on_load(:action_view) do
   include DummyLayoutHelper
 end
