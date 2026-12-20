@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.43.5] - 2026-12-20
+
+Operations page reads return the current publishing and SEO snapshot. Public page reads stay the same.
+
+### Added
+- Operations API page list, show, create, update, and nested section pages return `status`, `slug`, `publish_at`, `unpublish_at`, `time_zone`, `seo_title`, `seo_description`, `canonical_url`, `meta_robots`, `social_title`, `social_description`, `social_image_attachment_recording_id`, `publishable_recording_id`, and `public_url`. Those values match the Publishable snapshot. A page with no saved publishing settings returns `status` `draft` and blank values. `just_published` stays on publish, unpublish, and update-publishing action responses.
+
+### Upgrade notes
+- Bump to `0.43.5`. There is no Support migration.
+- Operations clients and MCP `show_support_page` / `list_support_pages` now receive the publishing and SEO fields. Public page list, show, and search stay `title`, `description`, `icon`, and `body`.
+
 ## [0.43.4] - 2026-12-20
 
 Operations can update a support page's publishing and SEO settings. Public help pages print those saved tags. Automatic excerpts put a space between blocks.
@@ -1807,7 +1818,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.4...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.5...HEAD
+[0.43.5]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.4...v0.43.5
 [0.43.4]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.3...v0.43.4
 [0.43.3]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.2...v0.43.3
 [0.43.2]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.1...v0.43.2

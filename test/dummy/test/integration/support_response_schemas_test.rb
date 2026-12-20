@@ -45,6 +45,7 @@ class SupportResponseSchemasTest < ActiveSupport::TestCase
     close = document_schema(:operations, "Close support ticket", "200")
     reply = document_schema(:public, "Reply to support ticket", "200")
     page = document_schema(:public, "Show support page", "200")
+    operations_page = document_schema(:operations, "Show support page", "200")
     section = document_schema(:operations, "Create support section", "201")
 
     assert_equal "How do I get a receipt?", search.dig("example", "records", 0, "title")
@@ -55,6 +56,11 @@ class SupportResponseSchemasTest < ActiveSupport::TestCase
     assert_equal "How do I get a receipt?", page.dig("example", "title")
     refute page.fetch("properties").key?("status")
     refute page.fetch("properties").key?("draft")
+    refute page.fetch("properties").key?("seo_title")
+    assert_equal "published", operations_page.dig("example", "status")
+    assert operations_page.fetch("properties").key?("seo_title")
+    assert operations_page.fetch("properties").key?("public_url")
+    refute operations_page.fetch("properties").key?("just_published")
     assert_equal "billing", section.dig("example", "slug")
   end
 
@@ -70,6 +76,7 @@ class SupportResponseSchemasTest < ActiveSupport::TestCase
     assert Gem::Requirement.new(">= 1.31.0").satisfied_by?(Gem::Version.new(RecordingStudioApi::VERSION))
 
     page = schema_for("RecordingStudioSupport::SupportPage", :public)
+    operations_page = schema_for("RecordingStudioSupport::SupportPage", :operations)
     section = schema_for("RecordingStudioSupport::SupportSection", :operations)
     ticket = schema_for("RecordingStudioSupport::SupportTicket", :operations)
     pages = page_relationship_schema
@@ -78,10 +85,19 @@ class SupportResponseSchemasTest < ActiveSupport::TestCase
     assert_equal true, page.dig(:properties, :description, :nullable)
     assert_equal true, page.dig(:properties, :icon, :nullable)
     assert_equal true, page.dig(:properties, :body, :nullable)
+    refute page[:properties].key?(:status)
+    refute page[:properties].key?(:seo_title)
     assert_equal page.dig(:properties, :title), pages.dig(:properties, :title)
     assert_equal page.dig(:properties, :description), pages.dig(:properties, :description)
     assert_equal page.dig(:properties, :icon), pages.dig(:properties, :icon)
     assert_equal page.dig(:properties, :body), pages.dig(:properties, :body)
+    assert_equal "string", operations_page.dig(:properties, :status, :type)
+    assert_includes operations_page.dig(:properties, :status, :enum), "draft"
+    assert_equal true, operations_page.dig(:properties, :seo_title, :nullable)
+    assert_equal "date-time", operations_page.dig(:properties, :publish_at, :format)
+    assert_equal operations_page.dig(:properties, :status), pages.dig(:properties, :status)
+    assert_equal operations_page.dig(:properties, :public_url), pages.dig(:properties, :public_url)
+    refute operations_page[:properties].key?(:just_published)
 
     assert_equal "string", section.dig(:properties, :slug, :type)
     assert_equal true, section.dig(:properties, :icon, :nullable)

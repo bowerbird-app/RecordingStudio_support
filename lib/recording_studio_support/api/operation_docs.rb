@@ -15,9 +15,9 @@ module RecordingStudioSupport
 
       module_function
 
-      def for(type, operations:, openapi: SUPPORT_OPENAPI)
+      def for(type, operations:, openapi: SUPPORT_OPENAPI, api: :operations)
         Array(operations).each_with_object(openapi.dup) do |operation, copy|
-          assign_operation(copy, type, operation)
+          assign_operation(copy, type, operation, api)
         end
       end
 
@@ -39,19 +39,19 @@ module RecordingStudioSupport
         OperationTitles.capability_titles
       end
 
-      def assign_operation(copy, type, operation)
+      def assign_operation(copy, type, operation, api)
         title = operation_title(type, operation)
         return if title.nil?
 
-        copy[operation.to_sym] = operation_hash(type, operation, title)
+        copy[operation.to_sym] = operation_hash(type, operation, title, api)
       end
       private_class_method :assign_operation
 
-      def operation_hash(type, operation, title)
+      def operation_hash(type, operation, title, api)
         copy = { title: title, summary: title }
         description = destroy_description(type, operation)
         copy[:description] = description if description
-        ResponseSchemas.documented_operation(copy, type, operation)
+        ResponseSchemas.documented_operation(copy, type, operation, api: api)
       end
       private_class_method :operation_hash
 

@@ -95,8 +95,8 @@ module RecordingStudioSupport
         RecordingStudioApi.register_recordable_type_api(
           PAGE_TYPE,
           api: api,
-          serializer: Serialize::PAGE,
-          output_keys: Serialize::PAGE_OUTPUT_KEYS,
+          serializer: (api == OPERATIONS_API ? Serialize::OPERATIONS_PAGE : Serialize::PAGE),
+          output_keys: (api == OPERATIONS_API ? Serialize::OPERATIONS_PAGE_OUTPUT_KEYS : Serialize::PAGE_OUTPUT_KEYS),
           writable_attributes: %i[title description icon body],
           sortable_attributes: %i[title],
           operations: operations,
@@ -110,8 +110,8 @@ module RecordingStudioSupport
           child_type: PAGE_TYPE,
           many: true,
           include: :request,
-          serializer: Serialize::PAGE,
-          output_keys: Serialize::PAGE_OUTPUT_KEYS,
+          serializer: Serialize::OPERATIONS_PAGE,
+          output_keys: Serialize::OPERATIONS_PAGE_OUTPUT_KEYS,
           limit: 50,
           endpoints: endpoints
         }

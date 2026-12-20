@@ -18,6 +18,7 @@ module RecordingStudioSupport
       SECTION = lambda { |section, **|
         { title: section.title, slug: section.slug, icon: section.icon }
       }
+      OPERATIONS_PAGE_OUTPUT_KEYS = PAGE_OUTPUT_KEYS.merge(PagePublishing::OUTPUT_KEYS).freeze
       PAGE = lambda { |page, **|
         {
           title: page.title,
@@ -25,6 +26,9 @@ module RecordingStudioSupport
           icon: page.icon,
           body: page.body
         }
+      }
+      OPERATIONS_PAGE = lambda { |page, context: nil, **|
+        PAGE.call(page).merge(PagePublishing.fields(page, context))
       }
 
       module_function

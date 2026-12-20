@@ -49,14 +49,20 @@ module RecordingStudioSupport
         openapi.merge(responses: json_response(description, schema, status))
       end
 
-      def documented_operation(openapi, type, operation)
-        schema = schema_for(type, operation)
+      def documented_operation(openapi, type, operation, api: :public)
+        schema = schema_for(type, operation, api: api)
         return openapi unless schema
 
         documented(openapi, response_description(openapi), schema, status: status_for(operation))
       end
 
-      def schema_for(type, operation)
+      def schema_for(type, operation, api: :public)
+        if type.to_s == PAGE_TYPE && %i[show create update].include?(operation.to_sym)
+          return operations_page_recording if api.to_s == "operations"
+
+          return page_recording
+        end
+
         name = ITEM_BUILDERS[[type.to_s, operation.to_sym]]
         name && public_send(name)
       end
@@ -72,6 +78,10 @@ module RecordingStudioSupport
 
       def page_recording
         recording(PAGE_TYPE, page_fields, required: RECORDING_REQUIRED + %w[title])
+      end
+
+      def operations_page_recording
+        recording(PAGE_TYPE, operations_page_fields, required: RECORDING_REQUIRED + %w[title status])
       end
 
       def section_recording
