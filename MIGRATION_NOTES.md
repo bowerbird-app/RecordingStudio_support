@@ -1,5 +1,13 @@
 # Upgrade notes
 
+## 0.43.3
+
+The public help article section badge is left-aligned under the title.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.43.3`. There is no Support migration. No host action.
+
 ## 0.43.2
 
 `:message_received` lists Push as an opt-in channel.
