@@ -1,8 +1,8 @@
 <% support_page_chrome(
      title: support_t("messages.new.title"),
      subtitle: support_t("messages.new.subtitle"),
-     back_href: help_messages_path_for,
-     back_tooltip: support_t("messages.title")
+     back_href: help_new_chat_back_href,
+     back_tooltip: help_new_chat_back_tooltip
    ) %>
 
 <div class="flex w-full flex-col gap-6">
@@ -49,7 +49,7 @@
           text: support_t("messages.new.cancel"),
           style: :secondary,
           size: :md,
-          href: help_messages_path_for
+          href: help_new_chat_back_href
         ) %>
       </div>
     </div>

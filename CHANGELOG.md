@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.43.6] - 2026-12-20
+
+A signed-in person with no support chats sees the new chat form on `/help/messages`.
+
+### Changed
+- `GET /help/messages` with no chats renders the Start a chat form on that URL. Back and Cancel go to `/help`. The list's Start a chat action stays hidden on that form. A failed `POST /help/messages` with no chats keeps Back and Cancel on `/help`. People who already have chats still see the list, and `/help/messages/new` still backs to `/help/messages`.
+
+### Upgrade notes
+- Bump to `0.43.6`. There is no Support migration.
+- Hosts that overrode the empty `/help/messages` list should expect the new chat form instead of the "No support chats yet" empty state. `/help/messages/new` is unchanged.
+
 ## [0.43.5] - 2026-12-20
 
 Operations page reads return the current publishing and SEO snapshot. Public page reads stay the same.
@@ -1818,7 +1829,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.5...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.6...HEAD
+[0.43.6]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.5...v0.43.6
 [0.43.5]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.4...v0.43.5
 [0.43.4]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.3...v0.43.4
 [0.43.3]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.2...v0.43.3

@@ -6,7 +6,7 @@ Help pages sit in a section under SupportCenter. Each page has a title and a for
 
 ## Install
 
-Add the gem next to Recording Studio, Accessible, Admin, Attachable, Publishable, Messages, Search, and Flatpack. The tags in the first block are the dummy-tested pins in `test/dummy/Gemfile.lock` (Recording Studio 7.15.0, Accessible 0.50.0, Admin 2.19.0). Support 0.43.5 requires Recording Studio `>= 7.15.0` for the default-layout SEO slots. The constraint block below is the gemspec floor. GitHub hosting is not a reason to skip the gemspec pins. ViewComponent stays on `>= 4.14, < 5` (this repo locks `4.19.0`).
+Add the gem next to Recording Studio, Accessible, Admin, Attachable, Publishable, Messages, Search, and Flatpack. The tags in the first block are the dummy-tested pins in `test/dummy/Gemfile.lock` (Recording Studio 7.15.0, Accessible 0.50.0, Admin 2.19.0). Support 0.43.6 requires Recording Studio `>= 7.15.0` for the default-layout SEO slots. The constraint block below is the gemspec floor. GitHub hosting is not a reason to skip the gemspec pins. ViewComponent stays on `>= 4.14, < 5` (this repo locks `4.19.0`).
 
 ```ruby
 # Gemfile
@@ -320,7 +320,7 @@ Tickets own the conversation lifecycle. Each ticket is recorded under SupportCen
 
 | Screen | Path | Who |
 |---|---|---|
-| User list | `GET /help/messages` | Signed-in user (auth required) |
+| User list | `GET /help/messages` | Signed-in user (auth required). No chats yet renders Start a chat on this URL |
 | User new | `GET /help/messages/new` + `POST /help/messages` | Signed-in user |
 | User show | `GET /help/messages/:id` | Anyone with Accessible `:view` on that conversation |
 | Support inbox | `GET /admin/support/messages` | A signed-in person on the support team with Accessible `:edit` on SupportCenter |
@@ -332,7 +332,7 @@ Opening a ticket runs `Tickets.open!`: record the ticket under SupportCenter, cr
 
 The SupportCenter `:support` mount is **membership locked** (`membership_locked: [:support]`). Ticket panels hide **+ Access** / avatars. Accessible manage, grant, update, and revoke on those conversations is denied unless wrapped in `RecordingStudioMessages.allow_membership_change`. `Tickets::GrantEdit` (was `GrantCustomerEdit`) is the Support path that uses that wrap, for the customer on open and for staff who join on reply. Hosts need an ActiveJob backend: ticket notices run in Messages `NotifyGrantedActorsJob` after commit.
 
-Both screens render `recording_studio_messages/message_groups/message_center` only. The customer thread leaves `return_to` unset, so Messages uses the current request path and an HTML reply stays on `/help/messages/:id`. The staff inbox still passes the customer's thread path. Do not fork Flatpack Chat::Layout or Chat::Panel. Support prepends Messages `PanelHelper` so support ticket controls fill the 0.17 header slots. The panel is a Turbo frame. Support prepends Accessible's access button so "+ Access" uses `data-turbo-frame="_top"` and the access page loads in full. Each screen opens with a Flatpack PageTitle (`Your Support HQ` for the customer list, `Support messages` for the support team). The customer list has no subtitle. The new and show pages label the back control with that same list title. Neither page passes a close/anchor href. Flatpack PageNav adds Close only when the request has a local `return_to`. Keep `data-theme="rounded"` on `<html>` and add Tailwind `@source` lines for Messages views.
+Both screens render `recording_studio_messages/message_groups/message_center` only. The customer thread leaves `return_to` unset, so Messages uses the current request path and an HTML reply stays on `/help/messages/:id`. The staff inbox still passes the customer's thread path. Do not fork Flatpack Chat::Layout or Chat::Panel. Support prepends Messages `PanelHelper` so support ticket controls fill the 0.17 header slots. The panel is a Turbo frame. Support prepends Accessible's access button so "+ Access" uses `data-turbo-frame="_top"` and the access page loads in full. Each screen opens with a Flatpack PageTitle (`Your Support HQ` for the customer list, `Support messages` for the support team). The customer list has no subtitle. When the signed-in person has no chats, `/help/messages` renders the Start a chat form on that URL, backs to `/help` with the Home label, and hides the list's Start a chat action. `/help/messages/new` and a failed create after chats exist still back to the list. The show page labels the back control with that same list title. Neither page passes a close/anchor href. Flatpack PageNav adds Close only when the request has a local `return_to`. Keep `data-theme="rounded"` on `<html>` and add Tailwind `@source` lines for Messages views.
 
 `public_contact_href` defaults to `/help/messages`. Logged-out visitors who click Contact hit sign-in.
 

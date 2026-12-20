@@ -64,6 +64,18 @@ module RecordingStudioSupport
       "#{public_path}/messages"
     end
 
+    def first_support_chat_form?
+      @first_support_chat_form
+    end
+
+    def help_new_chat_back_href
+      first_support_chat_form? ? support_public_help_path : help_messages_path_for
+    end
+
+    def help_new_chat_back_tooltip
+      first_support_chat_form? ? support_t("help.home") : support_t("messages.title")
+    end
+
     def new_help_message_path_for
       "#{help_messages_path_for}/new"
     end

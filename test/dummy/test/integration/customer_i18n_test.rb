@@ -44,9 +44,22 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     get "/help/messages"
 
     assert_response :success
+    assert_select "title", text: "Start a chat"
+    assert_select "h1", text: "Start a chat"
+    assert_select "[aria-label='Home'][href='/help']"
+    assert_select "a[href='/help']", text: "Cancel"
+    refute_includes response.body, "Your Support HQ"
+    refute_includes response.body, "Your notes to support, all in one place."
+    refute_includes response.body, "No support chats yet"
+    refute_includes response.body, "New ticket"
+    assert_select "a[href='/help/messages/new']", text: "Start a chat", count: 0
+
+    sign_in User.find_by!(email: "jordan.lee@example.com")
+    get "/help/messages"
+
+    assert_response :success
     assert_select "title", text: "Your Support HQ"
     assert_select "h1", text: "Your Support HQ"
-    refute_includes response.body, "Your notes to support, all in one place."
     assert_includes response.body, "Start a chat"
     refute_includes response.body, "New ticket"
   end
@@ -105,11 +118,17 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     visible = css_select("main").text
-    assert_includes visible, "Pas encore de chat d’assistance"
+    assert_select "title", text: "Démarrer un chat"
+    assert_select "h1", text: "Démarrer un chat"
+    assert_select "[aria-label='Accueil'][href='/help']"
+    assert_select "a[href='/help']", text: "Annuler"
     assert_includes visible, "Démarrer un chat"
+    refute_includes visible, "Pas encore de chat d’assistance"
     refute_match(/\bNo support chats yet\b/, visible)
     refute_match(/\bNo tickets yet\b/, visible)
     refute_match(/\bWrite a message\b/, visible)
+    refute_match(/\bStart a chat\b/, visible)
+    assert_select "a[href='/help/messages/new']", text: "Démarrer un chat", count: 0
   end
 
   test "config and helper text overrides still win" do
