@@ -15,11 +15,15 @@ module RecordingStudioSupport
 
     def index
       @tickets = RecordingStudioSupport::Tickets.for_actor(current_support_actor)
+      return if @tickets.any?
+
+      prepare_new_ticket
+      @first_support_chat_form = true
+      render :new
     end
 
     def new
-      @ticket = SupportTicket.new(priority: :normal)
-      @body = ""
+      prepare_new_ticket
     end
 
     def create
@@ -49,6 +53,11 @@ module RecordingStudioSupport
       )
     end
 
+    def prepare_new_ticket
+      @ticket = SupportTicket.new(priority: :normal)
+      @body = ""
+    end
+
     def render_new_ticket_error(error)
       @ticket = SupportTicket.new(
         subject: ticket_params[:subject],
@@ -56,6 +65,7 @@ module RecordingStudioSupport
       )
       @ticket.errors.add(:base, error.message)
       @body = ticket_params[:body]
+      @first_support_chat_form = RecordingStudioSupport::Tickets.for_actor(current_support_actor).none?
       render :new, status: :unprocessable_entity
     end
 

@@ -48,7 +48,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_user_session_path
   end
 
-  test "signed in user sees ticket list without bootstrap group" do
+  test "signed in user with no chats sees the new chat form on the list" do
     sign_in @patron
 
     assert_no_difference -> { message_group_count_for(@patron) } do
@@ -56,11 +56,38 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :success
+    assert_select "title", text: "Start a chat"
+    assert_select "h1", text: "Start a chat"
+    assert_select "[aria-label='Home'][href='/help']"
+    assert_select "a[href='/help']", text: "Cancel"
+    assert_select "a[href='/help/messages']", text: "Cancel", count: 0
+    refute_includes response.body, "Your Support HQ"
+    refute_includes response.body, "No support chats yet"
+    refute_includes response.body, "New ticket"
+    refute_includes response.body, "No tickets yet"
+    assert_select "a[href='/help/messages/new']", text: "Start a chat", count: 0
+    assert_flatpack_rounded_theme
+
+    get "/help/messages", params: { return_to: "/help" }
+
+    assert_response :success
+    assert_select "[aria-label='Home'][href='/help']"
+    assert_select "a[aria-label='Close'][href='/help']"
+  end
+
+  test "signed in user with chats still sees the ticket list" do
+    sign_in @patron
+    open_ticket!(@patron, subject: "Need a look", body: "Need a look.")
+
+    get "/help/messages"
+
+    assert_response :success
     assert_select "title", text: "Your Support HQ"
     assert_select "h1", text: "Your Support HQ"
     refute_includes response.body, "Your notes to support, all in one place."
-    assert_includes response.body, "No support chats yet"
+    assert_includes response.body, "Need a look"
     assert_includes response.body, "Start a chat"
+    assert_select "a[href='/help/messages/new']", text: "Start a chat"
     refute_includes response.body, "New ticket"
     refute_includes response.body, "No tickets yet"
     assert_flatpack_rounded_theme
@@ -74,8 +101,52 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     assert_select "title", text: "Start a chat"
     assert_select "h1", text: "Start a chat"
     assert_select "[aria-label='Your Support HQ'][href='/help/messages']"
+    assert_select "a[href='/help/messages']", text: "Cancel"
     assert_select "a[aria-label='Close']", count: 0
     refute_includes response.body, "New ticket"
+  end
+
+  test "new chat page still backs to the list when the user already has chats" do
+    sign_in @patron
+    open_ticket!(@patron, subject: "Already open", body: "Already open.")
+
+    get "/help/messages/new"
+
+    assert_response :success
+    assert_select "title", text: "Start a chat"
+    assert_select "[aria-label='Your Support HQ'][href='/help/messages']"
+    assert_select "a[href='/help/messages']", text: "Cancel"
+    assert_select "a[href='/help']", text: "Cancel", count: 0
+  end
+
+  test "blank ticket create with no chats keeps back and cancel on help" do
+    sign_in @patron
+
+    post "/help/messages", params: {
+      ticket: { subject: "", body: "", priority: "normal" }
+    }
+
+    assert_response :unprocessable_entity
+    assert_select "title", text: "Start a chat"
+    assert_select "[aria-label='Home'][href='/help']"
+    assert_select "a[href='/help']", text: "Cancel"
+    assert_select "a[href='/help/messages']", text: "Cancel", count: 0
+    refute_includes response.body, "Your Support HQ"
+  end
+
+  test "blank ticket create with existing chats keeps back and cancel on the list" do
+    sign_in @patron
+    open_ticket!(@patron, subject: "Already open", body: "Already open.")
+
+    post "/help/messages", params: {
+      ticket: { subject: "", body: "", priority: "normal" }
+    }
+
+    assert_response :unprocessable_entity
+    assert_select "title", text: "Start a chat"
+    assert_select "[aria-label='Your Support HQ'][href='/help/messages']"
+    assert_select "a[href='/help/messages']", text: "Cancel"
+    assert_select "a[href='/help']", text: "Cancel", count: 0
   end
 
   test "new and show close only for a local return_to" do
@@ -255,6 +326,8 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_includes response.body, "This conversation already has a chat."
+    assert_select "[aria-label='Home'][href='/help']"
+    assert_select "a[href='/help']", text: "Cancel"
   ensure
     restore_tickets_method(:open!, original)
   end

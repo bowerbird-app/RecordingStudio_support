@@ -1,5 +1,20 @@
 # Upgrade notes
 
+## 0.43.6
+
+A signed-in person with no support chats sees the new chat form on `/help/messages`.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.43.6`. There is no Support migration.
+2. Empty `/help/messages` now renders Start a chat on that URL. Back and Cancel go to `/help`. `/help/messages/new` still backs to the list.
+
+### Verify
+
+```bash
+cd test/dummy && bundle exec rails test test/integration/support_inbox_test.rb test/integration/customer_i18n_test.rb
+```
+
 ## 0.43.5
 
 Operations page reads return the current publishing and SEO snapshot.

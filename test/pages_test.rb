@@ -264,15 +264,20 @@ class PagesTest < Minitest::Test
       File.expand_path("../app/views/recording_studio_support/user_messages/new.html.erb", __dir__)
     )
 
+    assert_includes show, "back_href: help_messages_path_for"
+    assert_includes show, "back_tooltip: support_t(\"messages.title\")"
+    assert_includes new_page, "back_href: help_new_chat_back_href"
+    assert_includes new_page, "back_tooltip: help_new_chat_back_tooltip"
+    assert_includes new_page, "href: help_new_chat_back_href"
+
     [show, new_page].each do |source|
-      assert_includes source, "back_href: help_messages_path_for"
-      assert_includes source, "back_tooltip: support_t(\"messages.title\")"
       refute_includes source, "anchor_href"
       refute_includes source, "anchor_tooltip"
       refute_includes source, "messages.new.close"
     end
 
     refute_includes index, "anchor_href"
+    refute_includes index, "messages.empty_title"
   end
 
   def test_public_show_is_a_simple_article
