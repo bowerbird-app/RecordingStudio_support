@@ -17,6 +17,12 @@ class ResponseSchemasTest < Minitest::Test
     assert_equal "How do I get a receipt?", page.dig(:example, :title)
     refute page[:properties].key?(:status)
     refute page[:properties].key?(:draft)
+
+    operations_page = Schemas.schema_for(Page, :show, api: :operations)
+    assert_equal "published", operations_page.dig(:example, :status)
+    assert operations_page[:properties].key?(:seo_title)
+    assert operations_page[:properties].key?(:public_url)
+    refute operations_page[:properties].key?(:just_published)
   end
 
   def test_explicit_schema_reader_adds_responses_without_documented_schema

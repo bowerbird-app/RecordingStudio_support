@@ -44,6 +44,11 @@ module RecordingStudioSupport
       end
       private_class_method :page_fields
 
+      def operations_page_fields
+        page_fields.merge(PagePublishingSchema.fields)
+      end
+      private_class_method :operations_page_fields
+
       def section_fields
         {
           title: string_field("Section title.", example: "Billing"),

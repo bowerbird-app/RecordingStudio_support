@@ -1,5 +1,14 @@
 # Upgrade notes
 
+## 0.43.5
+
+Operations page reads return the current publishing and SEO snapshot.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.43.5`. There is no Support migration.
+2. Operations `GET` page list, show, and nested section pages now include `status`, `slug`, schedule, SEO, social, `publishable_recording_id`, and `public_url`. Public page list, show, and search are unchanged.
+
 ## 0.43.4
 
 Operations can update support page publishing and SEO. Public help pages print those saved tags.

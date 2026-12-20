@@ -62,20 +62,8 @@ RecordingStudioApi.register_recordable_type_api(
       child_type: "RecordingStudioSupport::SupportPage",
       many: true,
       include: :request,
-      serializer: ->(page, **) {
-        {
-          title: page.title,
-          description: page.description,
-          icon: page.icon,
-          body: page.body
-        }
-      },
-      output_keys: {
-        title: { type: "string" },
-        description: { type: "string", nullable: true },
-        icon: { type: "string", nullable: true },
-        body: { type: "string", nullable: true }
-      },
+      serializer: RecordingStudioSupport::Api::Serialize::OPERATIONS_PAGE,
+      output_keys: RecordingStudioSupport::Api::Serialize::OPERATIONS_PAGE_OUTPUT_KEYS,
       limit: 50,
       endpoints: %i[index show create update destroy]
     }
@@ -107,20 +95,8 @@ RecordingStudioApi.register_recordable_type_api(
 RecordingStudioApi.register_recordable_type_api(
   "RecordingStudioSupport::SupportPage",
   api: :operations,
-  serializer: ->(page, **) {
-    {
-      title: page.title,
-      description: page.description,
-      icon: page.icon,
-      body: page.body
-    }
-  },
-  output_keys: {
-    title: { type: "string" },
-    description: { type: "string", nullable: true },
-    icon: { type: "string", nullable: true },
-    body: { type: "string", nullable: true }
-  },
+  serializer: RecordingStudioSupport::Api::Serialize::OPERATIONS_PAGE,
+  output_keys: RecordingStudioSupport::Api::Serialize::OPERATIONS_PAGE_OUTPUT_KEYS,
   writable_attributes: %i[title description icon body],
   operations: %i[index show create update destroy],
   capability_actions: %i[move publish unpublish update_publishable],

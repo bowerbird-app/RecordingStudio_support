@@ -10,6 +10,8 @@ end
 require_relative "api/access"
 require_relative "api/lookup"
 require_relative "api/payload"
+require_relative "api/page_publishing"
+require_relative "api/page_publishing_schema"
 require_relative "api/serialize"
 require_relative "api/response_schemas"
 require_relative "api/center_type"
@@ -83,7 +85,7 @@ module RecordingStudioSupport
           RecordingStudioApi.register_recordable_type_api(
             type,
             api: api,
-            openapi: OperationDocs.for(type, operations: existing&.operations, openapi: base),
+            openapi: OperationDocs.for(type, operations: existing&.operations, openapi: base, api: api),
             operations: existing&.operations
           )
         end
