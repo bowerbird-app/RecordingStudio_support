@@ -16,6 +16,32 @@ module RecordingStudioSupport
       end
     end
 
+    def search_articles(query)
+      pages = Pages.for_public_sections(query: query).to_a
+      titles = section_titles_for(pages)
+      pages.filter_map do |page|
+        article = article_for(page)
+        next unless article
+
+        section_title = titles[page.id]
+        article[:section] = section_title if section_title.present?
+        article
+      end
+    end
+
+    def section_titles_for(pages)
+      ids = pages.map(&:id)
+      return {} if ids.empty?
+
+      RecordingStudio::Recording.kept.where(
+        recordable_type: Pages::SUPPORT_PAGE_TYPE,
+        recordable_id: ids
+      ).includes(parent_recording: :recordable).each_with_object({}) do |recording, titles|
+        title = recording.parent_recording&.recordable&.title
+        titles[recording.recordable_id] = title if title.present?
+      end
+    end
+
     def article_for(page)
       href = page.published_url
       return if href.blank?

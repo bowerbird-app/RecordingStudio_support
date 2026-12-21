@@ -1,5 +1,22 @@
 # Upgrade notes
 
+## 0.45.0
+
+`/help` search lists published articles. Search fields use Flatpack's own styling.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.45.0`. There is no Support migration.
+2. `GET /help` with no query still lists sections. `GET /help?q=` lists published articles whose title or body matches, across kept sections. Drafts and trashed articles stay hidden.
+3. If you overrode `public_pages/index`, show article cards for a query and keep the section grid when the query is blank.
+4. Remove copied `--search-input-background-color`, `--search-input-border-color`, and `--search-padding-*` overrides. Direct `FlatPack::Search::Component` renders use `round: true`. `instant_search_field` does not take `round`.
+
+### Verify
+
+```bash
+cd test/dummy && bundle exec rails test test/integration/public_support_pages_test.rb test/models/support_pages_domain_test.rb
+```
+
 ## 0.44.0
 
 Signed-in Contact support can open in a navigable Flatpack modal. Full-page `/help/messages` stays the default.

@@ -44,6 +44,7 @@ class LocalesTest < Minitest::Test
       assert_equal "Search in Billing…", Copy.t("section.search_placeholder", title: "Billing")
       assert_equal "Contact support", Copy.t("contact.label")
       assert_equal "Need something else in Billing?", Copy.t("contact.prompt", title: "Billing")
+      assert_equal "Need something else?", Copy.t("contact.prompt_general")
       assert_equal "Try another keyword.", Copy.t("search.empty")
       assert_equal "Try another keyword or email us.",
                    Copy.t("search.empty_with_contact_html", contact: "email us")

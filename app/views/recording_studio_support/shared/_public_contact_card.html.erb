@@ -1,10 +1,10 @@
 <% if (contact_href = support_public_contact_href).present? %>
+  <% section = local_assigns[:section] %>
+  <% prompt = section.present? ? support_public_contact_prompt(section) : support_t("contact.prompt_general") %>
   <%= render FlatPack::Card::Component.new(background: :default, border: :default) do |card| %>
     <% card.body do %>
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <% if (section = local_assigns[:section]).present? %>
-          <p class="text-[var(--surface-content-color)]"><%= support_public_contact_prompt(section) %></p>
-        <% end %>
+        <p class="text-[var(--surface-content-color)]"><%= prompt %></p>
         <%= render FlatPack::Button::Component.new(
           text: support_public_contact_label,
           style: :secondary,

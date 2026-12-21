@@ -200,6 +200,67 @@ class SupportPagesDomainTest < ActiveSupport::TestCase
     assert_includes titles, "Unlisted help #{token}"
   end
 
+  test "public section search matches published title and body and skips hidden pages" do
+    token = SecureRandom.hex(4)
+    other = record_support_section(@root_recording, title: "Elsewhere #{token}")
+    titled = RecordingStudioSupport::Pages.create!(
+      parent_recording: @section_recording,
+      title: "Visible title #{token}",
+      body: "Ordinary body.",
+      actor: @user
+    )
+    bodied = RecordingStudioSupport::Pages.create!(
+      parent_recording: @section_recording,
+      title: "Quiet page #{token}",
+      body: "A xylophone sits in the hall.",
+      actor: @user
+    )
+    draft = RecordingStudioSupport::Pages.create!(
+      parent_recording: @section_recording,
+      title: "Hidden draft #{token}",
+      body: "Only a quokka knows this draft.",
+      actor: @user
+    )
+    trashed = RecordingStudioSupport::Pages.create!(
+      parent_recording: @section_recording,
+      title: "Trashed live #{token}",
+      body: "A wallaby left this page.",
+      actor: @user
+    )
+    section_page = RecordingStudioSupport::Pages.create!(
+      parent_recording: other,
+      title: "Section gone #{token}",
+      body: "A numbat lived in this section.",
+      actor: @user
+    )
+
+    publish!(titled, slug: "visible-title-#{token}", status: "published")
+    publish!(bodied, slug: "quiet-page-#{token}", status: "published")
+    publish!(draft, slug: "hidden-draft-#{token}", status: "draft")
+    publish!(trashed, slug: "trashed-live-#{token}", status: "published")
+    publish!(section_page, slug: "section-gone-#{token}", status: "published")
+    RecordingStudioSupport::Pages.trash!(recording: trashed, actor: @user)
+    RecordingStudioSupport::Sections.trash!(recording: other, actor: @user)
+
+    assert_equal(
+      [titled.recordable.id],
+      RecordingStudioSupport::Pages.for_public_sections(query: "Visible title #{token}").map(&:id)
+    )
+    assert_equal(
+      [bodied.recordable.id],
+      RecordingStudioSupport::Pages.for_public_sections(query: "xylophone").map(&:id)
+    )
+    assert_empty RecordingStudioSupport::Pages.for_public_sections(query: "quokka")
+    assert_empty RecordingStudioSupport::Pages.for_public_sections(query: "wallaby")
+    assert_empty RecordingStudioSupport::Pages.for_public_sections(query: "numbat")
+
+    articles = RecordingStudioSupport::PublicSection.search_articles("Visible title #{token}")
+    assert_equal ["Visible title #{token}"], articles.map { |article| article[:title] }
+    assert_equal @section_recording.recordable.title, articles.first[:section]
+    assert_includes articles.first[:snippet], "Ordinary body."
+    assert articles.first[:href].present?
+  end
+
   test "instant pages hits use allowlisted trigram and stay in the section" do
     token = SecureRandom.hex(4)
     other = record_support_section(@root_recording, title: "Elsewhere #{token}")

@@ -22,6 +22,7 @@ en:
       contact:
         label: Contact support
         prompt: "Need something else in %{title}?"
+        prompt_general: Need something else?
       notifications:
         message_received:
           label: Message received

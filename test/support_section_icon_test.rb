@@ -38,7 +38,7 @@ class SupportSectionIconTest < Minitest::Test
 
   def test_public_help_index_renders_section_icon_row
     index = File.read(
-      File.expand_path("../app/views/recording_studio_support/public_pages/index.html.erb", __dir__)
+      File.expand_path("../app/views/recording_studio_support/public_pages/_results.html.erb", __dir__)
     )
 
     assert_includes index, "support_section_icon_name"

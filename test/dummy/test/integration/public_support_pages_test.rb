@@ -38,7 +38,11 @@ class PublicSupportPagesTest < ActionDispatch::IntegrationTest
     assert_select "input[name='q'][placeholder='Search support']"
     assert_includes response.body, "max-w-none"
     assert_includes response.body, "search-padding-y-lg"
-    assert_includes response.body, "--search-padding-y-lg: 1.125rem"
+    assert_includes response.body, "fp-search"
+    refute_includes response.body, "--search-input-background-color: var(--color-white)"
+    refute_includes response.body, "--search-input-border-color: var(--surface-border-color)"
+    refute_includes response.body, "--search-padding-y-lg: 1.125rem"
+    refute_includes response.body, "--search-padding-inline-lg: 3.25rem"
     assert_includes response.body, "fp-card-hover-strong"
     refute_includes response.body, "shadow-md"
     assert_includes response.body, "grid-cols-1"
@@ -322,22 +326,99 @@ class PublicSupportPagesTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "recordable"
   end
 
-  test "logged out visitors can search help sections" do
-    get "/help", params: { q: "Getting started" }
+  test "logged out visitors search published articles from help" do
+    page = seeded_page("How do I sign in?").recordable
+
+    get "/help", params: { q: "sign in" }
 
     assert_response :success
     assert_select "form[role='search']"
+    assert_select "input[name='q'][value='sign in']"
+    assert_select "turbo-frame#support_page_search_results"
+    assert_select "a[href=?]", page.published_url, text: /How do I sign in?/
     assert_includes response.body, "Getting started"
-    refute_includes response.body, "Billing"
-    assert_select "input[name='q'][value='Getting started']"
+    assert_includes response.body, "Use the address your workspace gave you"
+    assert_includes response.body, "Need something else?"
+    refute_includes response.body, "How do I update payment details?"
+    refute_includes response.body, "How do I change my password?"
+    refute_includes response.body, "2 articles"
+    refute_includes response.body, "lg:grid-cols-3"
     refute_includes response.body, "Sign out"
+    refute_includes response.body, "--search-input-background-color: var(--color-white)"
+    refute_includes response.body, "--search-padding-y-lg: 1.125rem"
+  end
 
-    get "/help", params: { q: "no-such-help-section" }
+  test "help search matches a published article body" do
+    page = seeded_page("How do I update payment details?").recordable
+
+    get "/help", params: { q: "security code" }
+
+    assert_response :success
+    assert_select "a[href=?]", page.published_url, text: /How do I update payment details?/
+    assert_includes response.body, "Billing"
+    refute_includes response.body, "How do I sign in?"
+    refute_includes response.body, "How do I change my password?"
+  end
+
+  test "blank help query still lists sections" do
+    get "/help", params: { q: "   " }
+
+    assert_response :success
+    assert_includes response.body, "Getting started"
+    assert_includes response.body, "Billing"
+    assert_includes response.body, "Developers"
+    assert_includes response.body, "lg:grid-cols-3"
+    refute_includes response.body, "How do I sign in?"
+  end
+
+  test "help search with no hits shows the empty state" do
+    get "/help", params: { q: "no-such-help-article" }
 
     assert_response :success
     assert_includes response.body, "Nothing matches that"
+    assert_includes response.body, "Try another keyword or"
     refute_includes response.body, "Getting started"
-    assert_select "a[href='/help/messages']", text: "Contact support"
+    refute_includes response.body, "Billing"
+    assert_select "a.flat-pack-link.underline[href='/help/messages'][data-turbo-frame='_top']",
+                  text: "contact support", count: 1
+    assert_select "a.fp-button", text: "Contact support", count: 0
+  end
+
+  test "help search hides drafts and trashed articles" do
+    get "/help", params: { q: "account settings" }
+
+    assert_response :success
+    assert_includes response.body, "Nothing matches that"
+    refute_includes response.body, "How do I change my password?"
+
+    invoice = seeded_page("Where is my invoice?")
+    invoice.recording_studio_trashable_trash!(actor: @user)
+
+    get "/help", params: { q: "Last four digits" }
+
+    assert_response :success
+    assert_includes response.body, "Nothing matches that"
+    refute_select "h3", text: "Where is my invoice?"
+  end
+
+  test "help search hides articles when their section is trashed" do
+    seeded_section("Developers").recording_studio_trashable_trash!(actor: @user)
+
+    get "/help", params: { q: "API key" }
+
+    assert_response :success
+    refute_includes response.body, "Where do I find my API key?"
+    assert_includes response.body, "Nothing matches that"
+  end
+
+  test "help results frame returns articles without the page chrome" do
+    get "/help", params: { q: "sign in" }, headers: { "Turbo-Frame" => "support_page_search_results" }
+
+    assert_response :success
+    assert_select "turbo-frame#support_page_search_results", count: 1
+    assert_includes response.body, "How do I sign in?"
+    refute_includes response.body, "Hi, how can we help?"
+    refute_includes response.body, "flat-pack-page-nav"
   end
 
   test "logged out visitors see published pages on a section and drafts stay hidden" do
@@ -359,6 +440,8 @@ class PublicSupportPagesTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Published"
     assert_select "input[name='q'][placeholder=?]", "Search in Getting started…"
     assert_includes response.body, "search-padding-y-lg"
+    refute_includes response.body, "--search-input-background-color: var(--color-white)"
+    refute_includes response.body, "--search-padding-y-lg: 1.125rem"
     assert_select "a[href=?]", path, text: /How do I sign in?/
     assert_select "body[data-recording-studio-default-layout='true']", count: 1
     assert_flatpack_rounded_theme
