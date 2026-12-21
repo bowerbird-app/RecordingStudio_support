@@ -31,6 +31,17 @@ module RecordingStudioSupport
         ).distinct.reorder(:title)
       end
 
+      def for_public_sections(query: nil, actor: nil)
+        page_ids = RecordingStudio::Recording.kept.where(
+          parent_recording_id: Sections.kept.select(:id),
+          recordable_type: SUPPORT_PAGE_TYPE
+        ).select(:recordable_id)
+        apply_page_query(
+          customer_visible_pages(actor: actor, ids: page_ids),
+          query
+        ).distinct.reorder(:title)
+      end
+
       def related_public_for(page, section_recording: nil)
         section = section_recording || recording_for(page)&.then { |recording| section_for(recording) }
         return SupportPage.none if page.blank? || section.blank?

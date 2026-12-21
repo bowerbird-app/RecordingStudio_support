@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-21
+
+`/help` search returns published articles. Search fields use Flatpack's own styling.
+
+### Changed
+- `GET /help?q=` searches published articles by title and body across kept sections and renders those articles. A blank query still shows the section grid. Drafts and trashed articles stay out. Typing updates the same results frame section search uses, loaded from `/help`.
+- `FlatPack::Search::Component` no longer gets inline `--search-*` overrides. Direct renders pass `round: true`.
+
+### Upgrade notes
+- Bump to `0.45.0`. There is no Support migration.
+- Hosts that overrode `public_pages/index` should show article cards when `q` is present and keep the section grid when it is blank.
+- Delete copied `--search-input-*` and `--search-padding-*` overrides. `instant_search_field` still accepts `size` and `max_width` only.
+
 ## [0.44.0] - 2026-12-21
 
 Signed-in Contact support can open in a navigable Flatpack modal. The default stays the full-page `/help/messages` flow.
@@ -1854,7 +1867,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.44.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.45.0...HEAD
+[0.45.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.7...v0.44.0
 [0.43.7]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.6...v0.43.7
 [0.43.6]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.5...v0.43.6

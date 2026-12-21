@@ -11,7 +11,8 @@ class PagesTest < Minitest::Test
 
   def test_pages_helpers_exist
     %i[for_root for_section find_for_root! find_kept! create! revise! trash! move! recording_for
-       public_indexable public_for_section related_public_for kept_count_by_section public_count_by_section
+       public_indexable public_for_section for_public_sections related_public_for
+       kept_count_by_section public_count_by_section
        default_section_for section_for].each do |method_name|
       assert RecordingStudioSupport::Pages.respond_to?(method_name), "expected Pages.#{method_name}"
     end
@@ -32,17 +33,20 @@ class PagesTest < Minitest::Test
     assert_includes search, 'local_assigns.fetch(:placeholder, support_t("help.search_placeholder"))'
     assert_includes search, "max_width: :none"
     assert_includes search, 'class: "w-full"'
-    assert_includes search, "--search-input-background-color: var(--color-white)"
-    assert_includes search, "--search-input-border-color: var(--surface-border-color)"
+    refute_includes search, "--search-input-background-color"
+    refute_includes search, "--search-input-border-color"
+    refute_includes search, "--search-padding-"
     assert_includes search, "local_assigns.fetch(:size, :md)"
     assert_includes search, "size: size"
-    assert_includes search, "local_assigns[:prominent]"
-    assert_includes search, "--search-padding-y-lg: 1.125rem"
+    assert_includes search, "round: true"
+    refute_includes search, "prominent"
     refute_includes search, "[&_input]:py-3.5"
     assert_includes public_index, "size: :lg"
-    assert_includes public_index, "prominent: true"
+    refute_includes public_index, "prominent"
     assert_includes public_index, "support_page_chrome"
-    assert_includes public_index, "cols: 3"
+    assert_includes public_index, 'render "recording_studio_support/shared/page_search"'
+    assert_includes public_index, 'render "recording_studio_support/public_pages/results"'
+    assert_includes public_index, "InstantPages::FRAME_ID"
     assert_includes index, "Nothing matches that"
     refute_includes index, "Elasticsearch"
     refute_includes index, "searchkick"
@@ -57,7 +61,7 @@ class PagesTest < Minitest::Test
   def test_section_and_page_lists_wrap_list_in_card
     engine_index = File.read(File.expand_path("../app/views/recording_studio_support/sections/index.html.erb", __dir__))
     public_index = File.read(
-      File.expand_path("../app/views/recording_studio_support/public_pages/index.html.erb", __dir__)
+      File.expand_path("../app/views/recording_studio_support/public_pages/_results.html.erb", __dir__)
     )
     engine_show = File.read(File.expand_path("../app/views/recording_studio_support/sections/show.html.erb", __dir__))
     public_show = File.read(
@@ -223,6 +227,8 @@ class PagesTest < Minitest::Test
     refute_includes visibility, "SupportPage.indexable"
     assert_includes pages, "def public_indexable(query: nil"
     assert_includes pages, "def public_for_section"
+    assert_includes pages, "def for_public_sections(query: nil"
+    assert_includes pages, "Sections.kept.select(:id)"
     assert_includes pages, "def related_public_for"
     assert_includes pages, ".distinct.reorder(:title)"
     assert_includes pages, "SupportPage.search(term, unscoped: true)"
@@ -239,14 +245,24 @@ class PagesTest < Minitest::Test
     assert_includes support_section, "searchable backend: :pg_trgm, against: { title: \"A\", slug: \"B\" }"
     refute_includes pages, "meta_robots"
     refute_includes pages, "noindex"
-    assert_includes public_index, 'render "recording_studio_support/shared/search"'
+    results = File.read(
+      File.expand_path("../app/views/recording_studio_support/public_pages/_results.html.erb", __dir__)
+    )
+    article_cards = File.read(
+      File.expand_path("../app/views/recording_studio_support/shared/_article_cards.html.erb", __dir__)
+    )
+
+    assert_includes public_index, 'render "recording_studio_support/shared/page_search"'
     assert_includes public_index, "support_public_help_title"
-    assert_includes public_index, "FlatPack::Card::Component"
-    assert_includes public_index, "support_article_count_label"
-    assert_includes public_index, "support_section_icon"
-    refute_includes public_index, 'render "recording_studio_support/shared/link_list"'
+    assert_includes results, "article_cards"
+    assert_includes results, "FlatPack::Card::Component"
+    assert_includes results, "support_article_count_label"
+    assert_includes results, "support_section_icon"
+    assert_includes article_cards, "article[:section]"
+    refute_includes results, 'render "recording_studio_support/shared/link_list"'
     refute_includes public_index, 'text: "Read"'
     refute_includes public_index, "recordable"
+    refute_includes results, "recordable"
     assert_includes support_page, "RecordingStudio::Capabilities::Publishable.to"
     assert_includes support_page, "RecordingStudio::Capabilities::Moveable.to"
     refute_includes support_page, "Capabilities::Attachable"

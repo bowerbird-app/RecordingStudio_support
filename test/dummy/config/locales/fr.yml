@@ -63,6 +63,7 @@ fr:
       contact:
         label: Contacter l’assistance
         prompt: "Besoin d’autre chose dans %{title} ?"
+        prompt_general: "Besoin d’autre chose ?"
       notifications:
         message_received:
           label: Message reçu
