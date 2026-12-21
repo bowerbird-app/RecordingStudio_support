@@ -48,8 +48,7 @@ module RecordingStudioSupport
       RecordingStudioSupport::Tickets.open!(
         actor: current_support_actor,
         subject: ticket_params[:subject],
-        body: ticket_params[:body],
-        priority: ticket_params[:priority].presence || :normal
+        body: ticket_params[:body]
       )
     end
 
@@ -61,7 +60,7 @@ module RecordingStudioSupport
     def render_new_ticket_error(error)
       @ticket = SupportTicket.new(
         subject: ticket_params[:subject],
-        priority: ticket_params[:priority].presence || :normal
+        priority: :normal
       )
       @ticket.errors.add(:base, error.message)
       @body = ticket_params[:body]
@@ -92,7 +91,7 @@ module RecordingStudioSupport
     end
 
     def ticket_params
-      params.fetch(:ticket, {}).permit(:subject, :body, :priority)
+      params.fetch(:ticket, {}).permit(:subject, :body)
     end
 
     def require_signed_in_actor!

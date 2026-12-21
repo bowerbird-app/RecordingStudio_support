@@ -44,7 +44,6 @@ en:
           title: Start a chat
           subtitle: Tell us what’s up — we’ll take it from there.
           subject: Subject
-          priority: Priority
           body: Message
           send: Send
           cancel: Cancel

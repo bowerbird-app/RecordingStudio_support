@@ -74,7 +74,7 @@ class SupportTicketsApiTest < ActionDispatch::IntegrationTest
     created = response.parsed_body
     ticket_id = created.fetch("id")
     assert_equal subject, created.fetch("subject")
-    assert_equal "high", created.fetch("priority")
+    assert_equal "normal", created.fetch("priority")
     assert_equal "open", created.fetch("status")
     assert_nil created["resolved_at"]
 
@@ -109,13 +109,14 @@ class SupportTicketsApiTest < ActionDispatch::IntegrationTest
     endpoint = public_ticket_create_endpoint
     schema = endpoint.dig(:openapi, :request_body, :content, "application/json", :schema)
     properties = schema.fetch(:properties)
-    priorities = RecordingStudioSupport::SupportTicket::PRIORITIES
 
     refute properties.key?(:parent_id)
     refute properties.key?("parent_id")
+    refute properties.key?(:priority)
+    refute properties.key?("priority")
     assert_equal "server", endpoint[:parent]
     assert_equal %w[subject body], Array(schema[:required]).map(&:to_s)
-    assert_equal priorities, (properties.dig(:priority, :enum) || properties.dig("priority", "enum"))
+    assert_equal %w[subject body], properties.keys.map(&:to_s)
 
     document = RecordingStudioApi::Services::OpenapiDocument.call
     operation = document.dig(:paths, "/recording_studio_api/api/v1/support_tickets", "post")
@@ -202,18 +203,19 @@ class SupportTicketsApiTest < ActionDispatch::IntegrationTest
     required = schema.fetch(:required)
     priorities = RecordingStudioSupport::SupportTicket::PRIORITIES
 
-    assert_equal %w[subject body priority], schema.fetch(:properties).keys.map(&:to_s)
+    assert_equal %w[subject body], schema.fetch(:properties).keys.map(&:to_s)
     refute schema.fetch(:properties).key?(:parent_id)
     refute schema.fetch(:properties).key?("parent_id")
+    refute schema.fetch(:properties).key?(:priority)
+    refute schema.fetch(:properties).key?("priority")
     assert_equal %w[subject body], required
     assert_equal required, input.select { |_name, meta| meta.fetch(:required) }.keys
-    assert_equal priorities, schema.dig(:properties, :priority, :enum)
-    assert_equal priorities, input.dig("priority", :enum)
-    refute input.fetch("priority").fetch(:required)
+    refute input.key?("priority")
     assert input.dig("subject", :required)
     assert input.dig("body", :required)
     assert_equal "string", input.dig("body", :type)
-    assert_includes tool.fetch(:description), priorities.join(", ")
+    refute_includes tool.fetch(:description), priorities.join(", ")
+    assert_includes tool.fetch(:description), "normal priority"
     refute_includes tool.fetch(:description), "parent_id"
     refute_includes tool.fetch(:description), "Leave parent_id blank"
     refute input.key?("parent_id")
@@ -450,9 +452,7 @@ class SupportTicketsApiTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
-  test "open rejects an unknown priority as invalid_input" do
-    before = RecordingStudioSupport::SupportTicket.count
-
+  test "public open ignores a posted priority and defaults to normal" do
     post "#{PUBLIC_ROOT}/support_tickets",
          headers: auth(@patron_token),
          params: {
@@ -462,8 +462,9 @@ class SupportTicketsApiTest < ActionDispatch::IntegrationTest
          },
          as: :json
 
-    assert_invalid_priority_input
-    assert_equal before, RecordingStudioSupport::SupportTicket.count
+    assert_response :created
+    assert_equal "normal", response.parsed_body.fetch("priority")
+    assert_equal "normal", RecordingStudio::Recording.find(response.parsed_body.fetch("id")).recordable.priority
   end
 
   test "update rejects an unknown priority as invalid_input" do
@@ -645,11 +646,21 @@ class SupportTicketsApiTest < ActionDispatch::IntegrationTest
   def open_listed_ticket!(subject:, priority: "normal", body: "Please take a look.")
     post "#{PUBLIC_ROOT}/support_tickets",
          headers: auth(@patron_token),
-         params: { subject: subject, body: body, priority: priority },
+         params: { subject: subject, body: body },
          as: :json
 
     assert_response :created
-    response.parsed_body.fetch("id")
+    ticket_id = response.parsed_body.fetch("id")
+    return ticket_id if priority.to_s == "normal"
+
+    patch "#{OPERATIONS_ROOT}/support_tickets/#{ticket_id}",
+          headers: auth(@editor_operations_token),
+          params: { priority: priority },
+          as: :json
+
+    assert_response :success
+    assert_equal priority.to_s, response.parsed_body.fetch("priority")
+    ticket_id
   end
 
   def error_code

@@ -23,13 +23,6 @@
         error: @ticket.errors[:subject].presence&.to_sentence
       ) %>
 
-      <%= render FlatPack::Select::Component.new(
-        name: "ticket[priority]",
-        label: support_t("messages.new.priority"),
-        options: support_ticket_priority_options,
-        value: @ticket.priority
-      ) %>
-
       <%= render FlatPack::TextArea::Component.new(
         name: "ticket[body]",
         label: support_t("messages.new.body"),

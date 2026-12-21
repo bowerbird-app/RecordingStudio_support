@@ -128,6 +128,8 @@ class CustomerI18nTest < ActionDispatch::IntegrationTest
     refute_match(/\bNo tickets yet\b/, visible)
     refute_match(/\bWrite a message\b/, visible)
     refute_match(/\bStart a chat\b/, visible)
+    refute_includes visible, "Priorité"
+    assert_select "select[name='ticket[priority]']", count: 0
     assert_select "a[href='/help/messages/new']", text: "Démarrer un chat", count: 0
   end
 

@@ -31,7 +31,7 @@ module RecordingStudioSupport
       def register_public!
         register_type(
           api: :public,
-          writable_attributes: %i[subject body priority],
+          writable_attributes: %i[subject body],
           operations: %i[index show create],
           openapi: TicketOpenapi.public
         )

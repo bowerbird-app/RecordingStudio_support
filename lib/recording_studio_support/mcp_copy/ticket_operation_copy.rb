@@ -22,7 +22,7 @@ module RecordingStudioSupport
 
       def create_note
         "Pass subject and body at the root, not nested under attributes. body is the first message. " \
-          "priority is optional (#{SupportTicket::PRIORITIES.join(', ')}). " \
+          "New tickets start at normal priority. " \
           "#{parent_note}" \
           "This also creates the conversation and posts that first message. " \
           "Later replies use reply_to_support_ticket."

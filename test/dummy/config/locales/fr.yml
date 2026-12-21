@@ -85,7 +85,6 @@ fr:
           title: Démarrer un chat
           subtitle: Dites-nous ce qui se passe — on s’en occupe.
           subject: Objet
-          priority: Priorité
           body: Message
           send: Envoyer
           cancel: Annuler

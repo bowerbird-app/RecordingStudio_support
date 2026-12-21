@@ -14,7 +14,7 @@ module RecordingStudioSupport
 
       def open_description
         "Open a ticket for the Accessible actor on the access grant. Do not send an actor in the body. " \
-          "#{priority_description}"
+          "New tickets start at normal priority."
       end
 
       def update_description
@@ -98,8 +98,7 @@ module RecordingStudioSupport
       def open_properties
         {
           subject: { type: "string", description: "Short subject for the ticket and its conversation." },
-          body: { type: "string", description: "First message posted on the ticket thread." },
-          priority: { type: "string", enum: SupportTicket::PRIORITIES, description: priority_description }
+          body: { type: "string", description: "First message posted on the ticket thread." }
         }
       end
 

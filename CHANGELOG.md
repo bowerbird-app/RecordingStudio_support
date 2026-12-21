@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.43.7] - 2026-12-20
+
+Customers no longer pick ticket priority. New chats and public API/MCP opens start at `normal`. Staff still change priority on operations screens and the operations API.
+
+### Changed
+- The customer Start a chat form no longer shows a Priority dropdown. `POST /help/messages` ignores a posted `priority` and opens the ticket at `normal`.
+- Public `POST /support_tickets` and MCP `open_support_ticket` accept `subject` and `body` only. A sent `priority` is ignored. Operations `PATCH /support_tickets/:id`, `filter[priority]`, the admin Open tickets screen, and ticket metrics still use priority.
+
+### Upgrade notes
+- Bump to `0.43.7`. There is no Support migration.
+- Customer forms and public clients that sent `priority` on open now get a `normal` ticket. Staff still set `low`, `normal`, or `high` through operations update.
+
 ## [0.43.6] - 2026-12-20
 
 A signed-in person with no support chats sees the new chat form on `/help/messages`.
@@ -1829,7 +1841,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.6...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.7...HEAD
+[0.43.7]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.6...v0.43.7
 [0.43.6]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.5...v0.43.6
 [0.43.5]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.4...v0.43.5
 [0.43.4]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.3...v0.43.4

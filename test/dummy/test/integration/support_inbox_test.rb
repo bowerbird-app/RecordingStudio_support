@@ -66,6 +66,8 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "New ticket"
     refute_includes response.body, "No tickets yet"
     assert_select "a[href='/help/messages/new']", text: "Start a chat", count: 0
+    assert_select "select[name='ticket[priority]']", count: 0
+    refute_includes response.body, "ticket[priority]"
     assert_flatpack_rounded_theme
 
     get "/help/messages", params: { return_to: "/help" }
@@ -104,6 +106,8 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     assert_select "a[href='/help/messages']", text: "Cancel"
     assert_select "a[aria-label='Close']", count: 0
     refute_includes response.body, "New ticket"
+    assert_select "select[name='ticket[priority]']", count: 0
+    refute_includes response.body, "ticket[priority]"
   end
 
   test "new chat page still backs to the list when the user already has chats" do
@@ -123,7 +127,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     sign_in @patron
 
     post "/help/messages", params: {
-      ticket: { subject: "", body: "", priority: "normal" }
+      ticket: { subject: "", body: "" }
     }
 
     assert_response :unprocessable_entity
@@ -139,7 +143,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     open_ticket!(@patron, subject: "Already open", body: "Already open.")
 
     post "/help/messages", params: {
-      ticket: { subject: "", body: "", priority: "normal" }
+      ticket: { subject: "", body: "" }
     }
 
     assert_response :unprocessable_entity
@@ -192,7 +196,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
 
     ticket = RecordingStudioSupport::SupportTicket.order(:created_at).last
     assert_equal "Quieter crop stuck", ticket.subject
-    assert_equal "high", ticket.priority
+    assert_equal "normal", ticket.priority
     assert_equal "open", ticket.status
     assert_redirected_to "/help/messages/#{ticket.id}"
 
@@ -321,7 +325,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     original = RecordingStudioSupport::Tickets.method(:open!)
     RecordingStudioSupport::Tickets.define_singleton_method(:open!) { |*| raise error }
     post "/help/messages", params: {
-      ticket: { subject: "Again", body: "This thread already has one.", priority: "normal" }
+      ticket: { subject: "Again", body: "This thread already has one." }
     }
 
     assert_response :unprocessable_entity
