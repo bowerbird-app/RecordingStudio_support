@@ -94,7 +94,8 @@ class ContactModalTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "turbo-frame#support-contact-screen"
     assert_select "[data-fp-screen][data-title='Your Support HQ']"
-    assert_select "a[href='/help/messages/#{ticket.id}'][data-fp-nav='push']", text: /Need a look/
+    assert_select "a[href='/help/messages/#{ticket.id}'][data-turbo-frame='_top']", text: /Need a look/
+    assert_select "a[href='/help/messages/#{ticket.id}'][data-fp-nav='push']", count: 0
     assert_select "a[href='/help/messages/new'][data-fp-nav='push']", text: "Start a chat"
   end
 
@@ -125,7 +126,7 @@ class ContactModalTest < ActionDispatch::IntegrationTest
     assert_select "button[data-fp-nav='close']", text: "Cancel"
   end
 
-  test "successful create renders the thread in the modal" do
+  test "successful create breaks out of the modal to the full page thread" do
     RecordingStudioSupport.configuration.contact_modal = true
     sign_in @patron
 
@@ -137,11 +138,18 @@ class ContactModalTest < ActionDispatch::IntegrationTest
     ticket = RecordingStudioSupport::SupportTicket.order(:created_at).last
     assert_equal "Quieter crop stuck", ticket.subject
     assert_select "turbo-frame#support-contact-screen"
-    assert_select "[data-fp-screen][data-title='Quieter crop stuck']"
+    assert_select "noscript a[href='/help/messages/#{ticket.id}'][data-turbo-frame='_top']", text: "Quieter crop stuck"
+    assert_includes response.body, "Turbo.visit"
+    refute_includes response.body, "Write a message"
+    refute_includes response.body, "h-[min(32rem,calc(100dvh-16rem))]"
+
+    get "/help/messages/#{ticket.id}", headers: FRAME_HEADERS
+    assert_response :success
+    assert_select "h1", text: "Quieter crop stuck"
     assert_includes response.body, "The quieter crop is stuck."
-    assert_includes response.body, "h-[min(32rem,calc(100dvh-16rem))]"
-    refute_includes response.body, "h-[calc(100dvh-12rem)]"
-    assert_includes response.body, "Write a message"
+    assert_includes response.body, "h-[calc(100dvh-12rem)]"
+    refute_includes response.body, "support-contact-screen"
+    refute_select "[data-fp-screen]"
   end
 
   test "signed out frame request breaks out to sign in" do

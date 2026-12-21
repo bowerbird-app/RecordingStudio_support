@@ -71,10 +71,6 @@ module RecordingStudioSupport
       nil
     end
 
-    def support_contact_modal_thread_height_class
-      "h-[min(32rem,calc(100dvh-16rem))]"
-    end
-
     def support_contact_sign_in_path
       return new_user_session_path if respond_to?(:new_user_session_path)
       return main_app.new_user_session_path if respond_to?(:main_app) && main_app.respond_to?(:new_user_session_path)

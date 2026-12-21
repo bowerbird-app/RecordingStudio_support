@@ -8,7 +8,7 @@ Signed-in Contact support can open in a navigable Flatpack modal. Full-page `/he
 
 1. Bump `recording_studio_support` to `0.44.0`. There is no Support migration.
 2. Leave `config.contact_modal` unset or `false` to keep the current full-page contact flow.
-3. To opt in, set `contact_modal = true` and keep `public_contact_href` at `/help/messages`. Public help pages mount the modal. For Contact support on other host pages, render `<%= support_contact_modal %>` in the layout or `recording_studio/_default_layout_body_end`. Include `RecordingStudioSupport::ApplicationHelper` if the host layout does not already. Eager-load `controllers/recording_studio_support`.
+3. To opt in, set `contact_modal = true` and keep `public_contact_href` at `/help/messages`. Public help pages mount the modal for the chat list and Start a chat form. Opening `/help/messages/:id` stays a full page. For Contact support on other host pages, render `<%= support_contact_modal %>` in the layout or `recording_studio/_default_layout_body_end`. Include `RecordingStudioSupport::ApplicationHelper` if the host layout does not already. Eager-load `controllers/recording_studio_support`.
 4. Pin Flatpack `>= 0.5.12` so `FlatPack::Modal::Component` accepts `navigable: true` and `src:`.
 
 ### Verify

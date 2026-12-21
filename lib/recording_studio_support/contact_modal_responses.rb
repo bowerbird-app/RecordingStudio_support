@@ -18,12 +18,9 @@ module RecordingStudioSupport
       end
     end
 
-    def render_created_ticket_in_modal
-      @group_recording = RecordingStudioSupport::Tickets.group_recording_for(@ticket)
-      return head :not_found if @group_recording.blank?
-
-      load_ticket_thread!
-      render :show, layout: false
+    def render_created_ticket_breakout
+      flash[:notice] = Copy.t("messages.sent")
+      render :thread_breakout, layout: false
     end
 
     def break_out_unsigned_contact_modal!

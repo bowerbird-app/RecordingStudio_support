@@ -13,7 +13,7 @@ Signed-in Contact support can open in a navigable Flatpack modal. The default st
 
 ### Added
 - `config.contact_modal` (default `false`). When `true` and `public_contact_href` is `/help/messages`, public help pages mount `support_contact_modal`. Signed-in Contact support keeps its `href` and opens that modal. Signed-out clicks still go through sign-in as a full page.
-- `UserMessagesController` renders `/help/messages`, `/help/messages/new`, and `/help/messages/:id` into the modal screen when the request `Turbo-Frame` is `support-contact-screen`. Empty inbox Cancel closes the modal. List rows and Start a chat push. New-chat Cancel goes back. A failed create stays on the form. A successful create opens the thread. A signed-out frame request breaks out to sign-in.
+- `UserMessagesController` renders `/help/messages` and `/help/messages/new` into the modal screen when the request `Turbo-Frame` is `support-contact-screen`. Empty inbox Cancel closes the modal. Start a chat pushes. New-chat Cancel goes back. A failed create stays on the form. List rows and a successful create leave the modal and open `/help/messages/:id` as a full page. A signed-out frame request breaks out to sign-in.
 - Hosts can also call `support_contact_modal` from their layout or `_default_layout_body_end` for site-wide Contact support buttons.
 
 ### Upgrade notes

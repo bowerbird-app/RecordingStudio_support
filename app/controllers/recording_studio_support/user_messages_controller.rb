@@ -35,7 +35,7 @@ module RecordingStudioSupport
     def create
       @ticket = open_ticket!
       if support_contact_modal_request?
-        render_created_ticket_in_modal
+        render_created_ticket_breakout
       else
         redirect_to help_message_path_for(@ticket), notice: Copy.t("messages.sent")
       end
@@ -50,7 +50,6 @@ module RecordingStudioSupport
       return deny_support_access! unless ticket_visible_to_actor?
 
       load_ticket_thread!
-      render :show, layout: false if support_contact_modal_request?
     end
 
     private

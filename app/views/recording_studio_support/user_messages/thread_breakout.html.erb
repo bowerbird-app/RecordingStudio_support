@@ -1,0 +1,20 @@
+<%= flat_pack_modal_screen(modal_id: support_contact_modal_id, title: support_t("messages.new.title")) do %>
+  <noscript>
+    <%= render FlatPack::Button::Component.new(
+      text: @ticket.subject,
+      style: :primary,
+      href: help_message_path_for(@ticket),
+      data: { turbo_frame: "_top" }
+    ) %>
+  </noscript>
+  <%= javascript_tag do %>
+    (function () {
+      var href = <%= raw help_message_path_for(@ticket).to_json %>;
+      if (window.Turbo && typeof window.Turbo.visit === "function") {
+        window.Turbo.visit(href);
+      } else {
+        window.location.assign(href);
+      }
+    })();
+  <% end %>
+<% end %>
