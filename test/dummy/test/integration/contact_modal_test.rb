@@ -48,6 +48,8 @@ class ContactModalTest < ActionDispatch::IntegrationTest
     get "/help"
     assert_response :success
     assert_select "#support-contact[data-controller='flat-pack--modal flat-pack--navigable']"
+    assert_select "#support-contact .max-w-xl"
+    refute_select "#support-contact .max-w-4xl"
     assert_select "turbo-frame#support-contact-screen"
 
     section = seeded_section("Getting started")
