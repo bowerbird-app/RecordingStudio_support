@@ -1,12 +1,29 @@
-<% support_page_chrome(title: support_t("messages.title")) %>
-<% register_page_nav support_t("messages.new_ticket"), new_help_message_path_for, role: :primary %>
+<% if support_contact_modal_request? %>
+  <% register_page_nav support_t("messages.new_ticket"), new_help_message_path_for, role: :primary, data: { fp_nav: "push" } %>
+  <%= flat_pack_modal_screen(modal_id: support_contact_modal_id, title: support_t("messages.title"), page_nav: true) do %>
+    <div class="flex w-full flex-col gap-6">
+      <%= render "recording_studio_support/shared/link_list",
+            items: @tickets.map { |ticket|
+              {
+                title: ticket.subject,
+                href: help_message_path_for(ticket),
+                meta: support_ticket_status_badge(ticket)
+              }
+            },
+            link_data: { fp_nav: "push" } %>
+    </div>
+  <% end %>
+<% else %>
+  <% support_page_chrome(title: support_t("messages.title")) %>
+  <% register_page_nav support_t("messages.new_ticket"), new_help_message_path_for, role: :primary %>
 
-<div class="flex w-full flex-col gap-6">
-  <%= render "recording_studio_support/shared/link_list", items: @tickets.map { |ticket|
-    {
-      title: ticket.subject,
-      href: help_message_path_for(ticket),
-      meta: support_ticket_status_badge(ticket)
-    }
-  } %>
-</div>
+  <div class="flex w-full flex-col gap-6">
+    <%= render "recording_studio_support/shared/link_list", items: @tickets.map { |ticket|
+      {
+        title: ticket.subject,
+        href: help_message_path_for(ticket),
+        meta: support_ticket_status_badge(ticket)
+      }
+    } %>
+  </div>
+<% end %>

@@ -11,6 +11,7 @@ RecordingStudioSupport.configure do |config|
   config.admin_help_subtitle = "Pages people use when they get stuck."
   # Signed-in tickets. Default contact button points here.
   # config.public_contact_href = "/help/messages"
+  # config.contact_modal = false
   # Parent root for SupportCenter. Set this before models load.
   # config.parent_root_type = "AdminRoot"
 end

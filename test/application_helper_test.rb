@@ -265,6 +265,7 @@ class ApplicationHelperTest < Minitest::Test
     require File.join(dir, "list_helper.rb")
     require File.join(dir, "body_helper.rb")
     require File.join(dir, "public_page_seo_helper.rb")
+    require File.join(dir, "contact_modal_helper.rb")
     require File.join(dir, "application_helper.rb")
     Module.new do
       include ActionView::Helpers::OutputSafetyHelper

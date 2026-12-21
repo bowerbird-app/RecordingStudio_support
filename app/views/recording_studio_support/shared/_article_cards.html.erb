@@ -39,7 +39,7 @@
          render(FlatPack::Link::Component.new(
            href: contact_href,
            class: "underline text-[var(--surface-content-color)]",
-           data: { turbo_frame: "_top" }
+           data: support_public_contact_link_data(turbo_frame: "_top")
          )) do
            support_public_contact_label.downcase
          end

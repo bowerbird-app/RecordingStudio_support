@@ -55,6 +55,7 @@ class ConfigurationTest < Minitest::Test
     assert_nil configuration.public_section_subtitle
     assert_equal "/help/messages", configuration.public_contact_href
     assert_equal "Contact support", configuration.public_contact_label
+    assert_equal false, configuration.contact_modal
     assert_equal "AdminRoot", configuration.parent_root_type
     refute_respond_to configuration, :messages_admin_email
     refute_respond_to configuration, :messages_admin_finder
@@ -69,12 +70,14 @@ class ConfigurationTest < Minitest::Test
     @configuration.merge!(
       public_section_subtitle: "Topic blurb.",
       public_contact_href: "mailto:help@example.com",
-      public_contact_label: "Email us"
+      public_contact_label: "Email us",
+      contact_modal: true
     )
 
     assert_equal "Topic blurb.", @configuration.public_section_subtitle
     assert_equal "mailto:help@example.com", @configuration.public_contact_href
     assert_equal "Email us", @configuration.public_contact_label
+    assert_equal true, @configuration.contact_modal
   end
 
   def test_merge_accepts_string_keys

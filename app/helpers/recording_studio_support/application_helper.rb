@@ -7,6 +7,7 @@ module RecordingStudioSupport
     include RecordingStudioSupport::ListHelper
     include RecordingStudioSupport::BodyHelper
     include RecordingStudioSupport::PublicPageSeoHelper
+    include RecordingStudioSupport::ContactModalHelper
 
     def support_page_meta_description(body, description: nil)
       summary = description.to_s.strip.presence

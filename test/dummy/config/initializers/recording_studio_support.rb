@@ -16,6 +16,8 @@ RecordingStudioSupport.configure do |config|
     end
   end
   # Default public_contact_href is /help/messages.
+  # Dummy opts into the contact modal so signed-in Contact support opens in place.
+  config.contact_modal = true
   # Set parent_root_type before models load. Default is AdminRoot.
   config.parent_root_type = "AdminRoot"
 end

@@ -11,7 +11,7 @@
           href: item.fetch(:href),
           hover: true,
           trailing: support_list_chevron,
-          link_arguments: { data: { turbo_frame: "_top" } }
+          link_arguments: { data: local_assigns.fetch(:link_data, { turbo_frame: "_top" }) }
         ) do %>
           <% if item[:meta] %>
             <div class="flex flex-wrap items-center gap-2">

@@ -6,7 +6,7 @@ Help pages sit in a section under SupportCenter. Each page has a title and a for
 
 ## Install
 
-Add the gem next to Recording Studio, Accessible, Admin, Attachable, Publishable, Messages, Search, and Flatpack. The tags in the first block are the dummy-tested pins in `test/dummy/Gemfile.lock` (Recording Studio 7.15.0, Accessible 0.50.0, Admin 2.19.0). Support 0.43.7 requires Recording Studio `>= 7.15.0` for the default-layout SEO slots. The constraint block below is the gemspec floor. GitHub hosting is not a reason to skip the gemspec pins. ViewComponent stays on `>= 4.14, < 5` (this repo locks `4.19.0`).
+Add the gem next to Recording Studio, Accessible, Admin, Attachable, Publishable, Messages, Search, and Flatpack. The tags in the first block are the dummy-tested pins in `test/dummy/Gemfile.lock` (Recording Studio 7.15.0, Accessible 0.50.0, Admin 2.19.0). Support 0.44.0 requires Recording Studio `>= 7.15.0` for the default-layout SEO slots. The constraint block below is the gemspec floor. GitHub hosting is not a reason to skip the gemspec pins. ViewComponent stays on `>= 4.14, < 5` (this repo locks `4.19.0`).
 
 ```ruby
 # Gemfile
@@ -309,6 +309,8 @@ RecordingStudioSupport.configure do |config|
   # Default contact button points at signed-in tickets.
   config.public_contact_href = "/help/messages"
   config.public_contact_label = "Contact support"
+  # Off by default. true opens signed-in Contact support in a navigable Flatpack modal.
+  config.contact_modal = false
   # Parent root for SupportCenter. Set this before models load.
   config.parent_root_type = "AdminRoot"
 end
@@ -335,6 +337,8 @@ The SupportCenter `:support` mount is **membership locked** (`membership_locked:
 Both screens render `recording_studio_messages/message_groups/message_center` only. The customer thread leaves `return_to` unset, so Messages uses the current request path and an HTML reply stays on `/help/messages/:id`. The staff inbox still passes the customer's thread path. Do not fork Flatpack Chat::Layout or Chat::Panel. Support prepends Messages `PanelHelper` so support ticket controls fill the 0.17 header slots. The panel is a Turbo frame. Support prepends Accessible's access button so "+ Access" uses `data-turbo-frame="_top"` and the access page loads in full. Each screen opens with a Flatpack PageTitle (`Your Support HQ` for the customer list, `Support messages` for the support team). The customer list has no subtitle. When the signed-in person has no chats, `/help/messages` renders the Start a chat form on that URL, backs to `/help` with the Home label, and hides the list's Start a chat action. `/help/messages/new` and a failed create after chats exist still back to the list. The show page labels the back control with that same list title. Neither page passes a close/anchor href. Flatpack PageNav adds Close only when the request has a local `return_to`. Keep `data-theme="rounded"` on `<html>` and add Tailwind `@source` lines for Messages views.
 
 `public_contact_href` defaults to `/help/messages`. Logged-out visitors who click Contact hit sign-in.
+
+`contact_modal` defaults to `false`. Full-page `/help/messages` stays as it is. Set `contact_modal = true` to mount a navigable Flatpack modal (`support_contact_modal`, id `support-contact`) on public help pages. Signed-in Contact support keeps the `/help/messages` href and opens that modal. Signed-out clicks still use the full-page sign-in flow. Frame requests send `Turbo-Frame: support-contact-screen`. Hosts that want Contact support on other pages can render `<%= support_contact_modal %>` in the layout or `recording_studio/_default_layout_body_end`. Include `RecordingStudioSupport::ApplicationHelper` when the host layout does not already. Eager-load `controllers/recording_studio_support`.
 
 When `public_section_subtitle` is blank or the callable returns blank, the section show uses `Find answers in {title}.`
 

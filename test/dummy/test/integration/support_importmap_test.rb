@@ -14,6 +14,7 @@ class SupportImportmapTest < ActiveSupport::TestCase
     support_modules = imports.keys.grep(%r{\Acontrollers/recording_studio_support/})
 
     assert_includes support_modules, "controllers/recording_studio_support/icon_preview_controller"
+    assert_includes support_modules, "controllers/recording_studio_support/contact_modal_controller"
 
     preloaded = importmap.preloaded_module_paths(resolver: resolver)
     preloaded_support = support_modules.select { |name| preloaded.include?(imports.fetch(name)) }

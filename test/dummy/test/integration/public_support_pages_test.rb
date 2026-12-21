@@ -26,7 +26,7 @@ class PublicSupportPagesTest < ActionDispatch::IntegrationTest
     assert_select "body[data-recording-studio-default-layout='true']", count: 1
     assert_includes response.body, "flat-pack-page-nav"
     assert_select "[aria-label='Go back']"
-    assert_select "[aria-label='Close']", count: 0
+    assert_select "a[aria-label='Close']", count: 0
     refute_includes response.body, "flat-pack-top-nav"
     refute_includes response.body, "recording_studio_publishable/application"
     refute_includes response.body, "Sign out"
@@ -115,7 +115,7 @@ class PublicSupportPagesTest < ActionDispatch::IntegrationTest
     assert_select "[aria-label='Go back']"
     assert_select "a[aria-label='Go back'][href='/help/sections/getting-started']"
     assert_select "a[aria-label='Home'][href='/help']"
-    assert_select "[aria-label='Close']", count: 0
+    assert_select "a[aria-label='Close']", count: 0
     refute_includes response.body, "flat-pack-top-nav"
     refute_includes response.body, "recording_studio_publishable/application"
     refute_includes response.body, "Sign out"
@@ -365,7 +365,7 @@ class PublicSupportPagesTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "flat-pack-page-nav"
     assert_select "[aria-label='Go back']", count: 0
     assert_select "a[href='/help'][aria-label='Home']"
-    assert_select "[aria-label='Close']", count: 0
+    assert_select "a[aria-label='Close']", count: 0
     refute_includes response.body, "flat-pack-breadcrumb"
     assert_includes response.body, "flat-pack-timestamp"
     assert_includes response.body, "fp-card-hover-strong"
