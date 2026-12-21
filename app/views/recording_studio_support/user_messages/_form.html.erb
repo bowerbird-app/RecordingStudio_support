@@ -1,0 +1,51 @@
+<% modal = local_assigns.fetch(:modal, false) %>
+<%= form_with url: help_messages_path_for, method: :post, scope: :ticket, data: (modal ? { fp_nav: "push" } : {}) do %>
+  <div class="flex flex-col gap-4">
+    <% if @ticket.errors.any? %>
+      <%= render FlatPack::Alert::Component.new(
+        style: :danger,
+        title: @ticket.errors.full_messages.to_sentence
+      ) %>
+    <% end %>
+
+    <%= render FlatPack::TextInput::Component.new(
+      name: "ticket[subject]",
+      label: support_t("messages.new.subject"),
+      value: @ticket.subject,
+      required: true,
+      error: @ticket.errors[:subject].presence&.to_sentence
+    ) %>
+
+    <%= render FlatPack::TextArea::Component.new(
+      name: "ticket[body]",
+      label: support_t("messages.new.body"),
+      value: @body,
+      rows: 6,
+      required: true
+    ) %>
+
+    <div class="flex gap-2">
+      <%= render FlatPack::Button::Component.new(
+        text: support_t("messages.new.send"),
+        style: :primary,
+        size: :md,
+        type: "submit"
+      ) %>
+      <% if modal %>
+        <%= render FlatPack::Button::Component.new(
+          text: support_t("messages.new.cancel"),
+          style: :secondary,
+          size: :md,
+          data: { fp_nav: first_support_chat_form? ? "close" : "back" }
+        ) %>
+      <% else %>
+        <%= render FlatPack::Button::Component.new(
+          text: support_t("messages.new.cancel"),
+          style: :secondary,
+          size: :md,
+          href: help_new_chat_back_href
+        ) %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

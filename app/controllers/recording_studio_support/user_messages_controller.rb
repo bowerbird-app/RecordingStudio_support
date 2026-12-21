@@ -9,26 +9,36 @@ module RecordingStudioSupport
     helper RecordingStudioAccessible::AvatarsHelper if defined?(RecordingStudioAccessible::AvatarsHelper)
     helper RecordingStudioSupport::MessagesInboxHelper
     include RecordingStudioSupport::MessagesInboxHelper
+    include RecordingStudioSupport::ContactModalHelper
+    include RecordingStudioSupport::ContactModalResponses
 
     before_action :require_signed_in_actor!
     before_action :set_ticket, only: :show
 
     def index
       @tickets = RecordingStudioSupport::Tickets.for_actor(current_support_actor)
-      return if @tickets.any?
+      if @tickets.any?
+        render :index, layout: false if support_contact_modal_request?
+        return
+      end
 
       prepare_new_ticket
       @first_support_chat_form = true
-      render :new
+      render_new_ticket
     end
 
     def new
       prepare_new_ticket
+      render_new_ticket if support_contact_modal_request?
     end
 
     def create
       @ticket = open_ticket!
-      redirect_to help_message_path_for(@ticket), notice: Copy.t("messages.sent")
+      if support_contact_modal_request?
+        render_created_ticket_breakout
+      else
+        redirect_to help_message_path_for(@ticket), notice: Copy.t("messages.sent")
+      end
     rescue ArgumentError, ActiveRecord::RecordInvalid, RecordingStudioMessages::Error,
            RecordingStudioSupport::Tickets::AlreadyExists => e
       render_new_ticket_error(e)
@@ -65,7 +75,7 @@ module RecordingStudioSupport
       @ticket.errors.add(:base, error.message)
       @body = ticket_params[:body]
       @first_support_chat_form = RecordingStudioSupport::Tickets.for_actor(current_support_actor).none?
-      render :new, status: :unprocessable_entity
+      render_new_ticket(status: :unprocessable_entity)
     end
 
     def load_ticket_thread!

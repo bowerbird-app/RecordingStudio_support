@@ -36,6 +36,7 @@ en:
         title: Your Support HQ
         someone: Someone
         new_ticket: Start a chat
+        sign_in: Sign in
         empty_title: No support chats yet
         empty_description: Start a chat when Help isn’t enough.
         sent: Sent. We’ll take a look.

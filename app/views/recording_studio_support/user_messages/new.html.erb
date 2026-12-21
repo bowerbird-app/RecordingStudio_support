@@ -1,50 +1,16 @@
-<% support_page_chrome(
-     title: support_t("messages.new.title"),
-     subtitle: support_t("messages.new.subtitle"),
-     back_href: help_new_chat_back_href,
-     back_tooltip: help_new_chat_back_tooltip
-   ) %>
-
-<div class="flex w-full flex-col gap-6">
-  <%= form_with url: help_messages_path_for, method: :post, scope: :ticket do %>
-    <div class="flex flex-col gap-4">
-      <% if @ticket.errors.any? %>
-        <%= render FlatPack::Alert::Component.new(
-          style: :danger,
-          title: @ticket.errors.full_messages.to_sentence
-        ) %>
-      <% end %>
-
-      <%= render FlatPack::TextInput::Component.new(
-        name: "ticket[subject]",
-        label: support_t("messages.new.subject"),
-        value: @ticket.subject,
-        required: true,
-        error: @ticket.errors[:subject].presence&.to_sentence
-      ) %>
-
-      <%= render FlatPack::TextArea::Component.new(
-        name: "ticket[body]",
-        label: support_t("messages.new.body"),
-        value: @body,
-        rows: 6,
-        required: true
-      ) %>
-
-      <div class="flex gap-2">
-        <%= render FlatPack::Button::Component.new(
-          text: support_t("messages.new.send"),
-          style: :primary,
-          size: :md,
-          type: "submit"
-        ) %>
-        <%= render FlatPack::Button::Component.new(
-          text: support_t("messages.new.cancel"),
-          style: :secondary,
-          size: :md,
-          href: help_new_chat_back_href
-        ) %>
-      </div>
-    </div>
+<% if support_contact_modal_request? %>
+  <%= flat_pack_modal_screen(modal_id: support_contact_modal_id, title: support_t("messages.new.title")) do %>
+    <%= render "recording_studio_support/user_messages/form", modal: true %>
   <% end %>
-</div>
+<% else %>
+  <% support_page_chrome(
+       title: support_t("messages.new.title"),
+       subtitle: support_t("messages.new.subtitle"),
+       back_href: help_new_chat_back_href,
+       back_tooltip: help_new_chat_back_tooltip
+     ) %>
+
+  <div class="flex w-full flex-col gap-6">
+    <%= render "recording_studio_support/user_messages/form", modal: false %>
+  </div>
+<% end %>

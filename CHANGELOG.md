@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-21
+
+Signed-in Contact support can open in a navigable Flatpack modal. The default stays the full-page `/help/messages` flow.
+
+### Added
+- `config.contact_modal` (default `false`). When `true` and `public_contact_href` is `/help/messages`, public help pages mount `support_contact_modal` at Flatpack `size: :md`. Signed-in Contact support keeps its `href` and opens that modal. Signed-out clicks still go through sign-in as a full page.
+- `UserMessagesController` renders `/help/messages` and `/help/messages/new` into the modal screen when the request `Turbo-Frame` is `support-contact-screen`. Empty inbox Cancel closes the modal. Start a chat pushes. New-chat Cancel goes back. A failed create stays on the form. List rows and a successful create leave the modal and open `/help/messages/:id` as a full page. A signed-out frame request breaks out to sign-in.
+- Hosts can also call `support_contact_modal` from their layout or `_default_layout_body_end` for site-wide Contact support buttons.
+
+### Upgrade notes
+- Bump to `0.44.0`. There is no Support migration.
+- Leave `contact_modal` unset to keep today's full-page contact flow. To opt in, set `RecordingStudioSupport.configure { |c| c.contact_modal = true }`. Pin Flatpack `>= 0.5.12` for `navigable` modals. Eager-load `controllers/recording_studio_support` so Contact support can keep the href fallback.
+
 ## [0.43.7] - 2026-12-20
 
 Customers no longer pick ticket priority. New chats and public API/MCP opens start at `normal`. Staff still change priority on operations screens and the operations API.
@@ -1841,7 +1854,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.7...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.44.0...HEAD
+[0.44.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.7...v0.44.0
 [0.43.7]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.6...v0.43.7
 [0.43.6]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.5...v0.43.6
 [0.43.5]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.4...v0.43.5

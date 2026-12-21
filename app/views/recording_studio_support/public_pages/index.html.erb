@@ -1,3 +1,4 @@
+<% support_append_contact_modal %>
 <% support_page_chrome(title: support_public_help_title) %>
 
 <div class="flex w-full flex-col gap-8">
@@ -45,7 +46,8 @@
           <%= render FlatPack::Button::Component.new(
             text: support_public_contact_label,
             style: :secondary,
-            href: contact_href
+            href: contact_href,
+            data: support_public_contact_link_data
           ) %>
         <% end %>
       <% end %>

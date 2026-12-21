@@ -14,6 +14,7 @@ module RecordingStudioSupport
       public_section_subtitle: nil,
       public_contact_href: "/help/messages",
       public_contact_label: "Contact support",
+      contact_modal: false,
       # Parent root for SupportCenter. Set this before models load.
       parent_root_type: "AdminRoot"
     }.freeze
