@@ -38,6 +38,8 @@ require "recording_studio_support/instant_pages"
 require "recording_studio_support/search_instant_live_pages"
 
 module RecordingStudioSupport
+  SUPPORT_MESSAGE_RECEIVED_TYPE = :support_message_received
+
   class << self
     def configuration
       @configuration ||= Configuration.new

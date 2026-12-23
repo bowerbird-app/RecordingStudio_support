@@ -8,18 +8,18 @@ gemspec
 # These gems are not published to RubyGems; resolve the gemspec pins from GitHub.
 gem "flat_pack", ">= 0.2.0", "< 1.0", github: "bowerbird-app/flatpack", tag: "v0.5.12"
 gem "recording_studio", ">= 7.15.0", "< 8.0", github: "bowerbird-app/RecordingStudio", tag: "v7.15.0"
-gem "recording_studio_accessible", ">= 0.50.0", "< 1.0",
-    github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.50.0"
+gem "recording_studio_accessible", ">= 0.69.1", "< 1.0",
+    github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.69.1"
 gem "recording_studio_admin", ">= 2.19.0", "< 3.0", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.19.0"
 gem "recording_studio_attachable", ">= 0.31.0", "< 1.0",
     github: "bowerbird-app/RecordingStudio_attachable", tag: "v0.31.0"
 gem "recording_studio_icons", github: "bowerbird-app/RecordingStudio_icons", tag: "v0.2.1"
 gem "recording_studio_logs", ">= 0.8.0", "< 1.0", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.0"
-gem "recording_studio_messages", ">= 0.49.0", "< 1.0", github: "bowerbird-app/RecordingStudio_messages", tag: "v0.49.0"
+gem "recording_studio_messages", ">= 0.60.0", "< 1.0", github: "bowerbird-app/RecordingStudio_messages", tag: "v0.60.0"
 gem "recording_studio_metrics", ">= 0.9.0", "< 1.0", github: "bowerbird-app/RecordingStudio_metrics", tag: "v0.9.0"
 gem "recording_studio_moveable", ">= 5.0", "< 6.0", github: "bowerbird-app/RecordingStudio_moveable", tag: "v5.0.0"
-gem "recording_studio_notifications", ">= 0.25.0", "< 1.0",
-    github: "bowerbird-app/RecordingStudio_notifications", tag: "v0.25.0"
+gem "recording_studio_notifications", ">= 0.32.0", "< 1.0",
+    github: "bowerbird-app/RecordingStudio_notifications", tag: "v0.32.2"
 gem "recording_studio_notifications_email", ">= 0.5.4", "< 1.0",
     github: "bowerbird-app/RecordingStudio_notifications_email", tag: "v0.5.4"
 gem "recording_studio_orderable", ">= 0.10.0", "< 1.0",

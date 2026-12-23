@@ -89,6 +89,8 @@ class SupportTicketNoticesTest < ActiveSupport::TestCase
         end
       end
     end
+    notice = message_received_for(@staff_a).order(:created_at).last
+    assert_equal "support_message_received", notice.notification_type
     assert_equal 1, RecordingStudioAccessible.access_recordings_for_actor(
       recording: group.reload,
       actor: @patron

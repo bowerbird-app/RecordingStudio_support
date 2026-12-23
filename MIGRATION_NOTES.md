@@ -1,5 +1,26 @@
 # Upgrade notes
 
+## 0.47.0
+
+Support team notices use `:support_message_received`. Messages keeps `:message_received`.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.47.0`. There is no Support migration.
+2. Install `recording_studio_messages` `>= 0.60.0`, `< 2.0` (dummy tag `v0.60.0`) and `recording_studio_notifications` `>= 0.32.0`, `< 2.0` (dummy tag `v0.32.2`). Messages 0.60 requires Accessible `>= 0.69.1`. Dummy pins Accessible `v0.69.1`.
+3. Copy any Messages migrations the host has not run since 0.49 (public-contact sends, blank conversation titles, client tokens, public-contact IP attempts). Notifications 0.25 through 0.32 needs no migration. Support adds none.
+4. Add `notification_type: RecordingStudioSupport::SUPPORT_MESSAGE_RECEIVED_TYPE` to `register_message_center` for `RecordingStudioSupport::Messages::SUPPORT_MOUNT_KEY` in the same bump. Without that option, support-team notices fall back to Messages `:message_received` (in-app only).
+5. `audience: :admin` badges the Support messages row and hides it from notification settings unless the recipient has Accessible `:view` on `AdminRoot`. Customers continue receiving `:message_received_personal` ("Your messages").
+6. Existing `:message_received` preferences are not copied to `:support_message_received`. People on the support team set Support messages channels themselves.
+7. Copy `recording_studio.support.notifications.support_message_received` into each host locale. English label is "Support messages". Keep `recording_studio.support.notifications.message_received.*` so historical rows that stored those keys still render.
+
+### Verify
+
+```bash
+bundle exec ruby -Itest test/messages_inbox_test.rb
+cd test/dummy && bundle exec rails test test/models/support_ticket_notices_test.rb test/integration/support_notification_settings_test.rb
+```
+
 ## 0.46.0
 
 Public `/help` and section pages emit search tags. Sitemaps can list those pages when the host loads that gem.

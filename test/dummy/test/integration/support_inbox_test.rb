@@ -468,7 +468,7 @@ class SupportInboxTest < ActionDispatch::IntegrationTest
     notice = message_received_for(@patron).order(:created_at).last
     assert_equal @patron, notice.recipient
     assert_equal "Need a look", notice.params["conversation"]
-    assert_equal "Happy to help — send the invoice number.", notice.params["body"]
+    assert_equal "Avery: Happy to help — send the invoice number.", notice.params["body"]
     assert_equal [ "edit" ], direct_access_roles(group.reload, @support_user)
   end
 

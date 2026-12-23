@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-12-23
+
+Support team notices use a dedicated admin notification type. Messages keeps its own `:message_received` registration.
+
+### Added
+- `RecordingStudioSupport::SUPPORT_MESSAGE_RECEIVED_TYPE` (`:support_message_received`) registers with `audience: :admin`, `category: :messages`, `scope: :root`, `default_channels: %i[in_app email]`, and `available_channels: %i[in_app email push]`. English copy lives under `recording_studio.support.notifications.support_message_received`. The settings label is "Support messages".
+
+### Changed
+- Support no longer re-registers `RecordingStudioMessages::MESSAGE_RECEIVED_TYPE`. Messages keeps `:message_received` with `category: :messages`, `default_channels: [:in_app]`, and `audience: :user`.
+- `recording_studio_messages` is `>= 0.60.0`, `< 2.0`. `recording_studio_notifications` is `>= 0.32.0`, `< 2.0`. Dummy and development pin Messages `v0.60.0`, Notifications `v0.32.2`, and Accessible `v0.69.1` because Messages 0.60 requires Accessible `>= 0.69.1`.
+- Dummy copies the Messages 0.50–0.60 migrations for public-contact sends, blank conversation titles, client tokens, and public-contact IP attempts. Support itself adds no migration. Notifications 0.25–0.32 needs no new dummy migration.
+
+### Upgrade notes
+- Bump to `0.47.0`. There is no Support migration.
+- Install Messages `>= 0.60.0` and Notifications `>= 0.32.0`. Dummy uses Messages `v0.60.0` and Notifications `v0.32.2`. Messages 0.60 requires Accessible `>= 0.69.1`. Copy any Messages migrations the host has not run since 0.49. Notifications 0.32 needs no migration.
+- Add `notification_type: RecordingStudioSupport::SUPPORT_MESSAGE_RECEIVED_TYPE` to the `register_message_center` call for `SUPPORT_MOUNT_KEY` in the same bump. Without that option, support-team notices fall back to Messages `:message_received` (in-app only).
+- `audience: :admin` badges the Support messages row and hides it from notification settings unless the recipient has Accessible `:view` on `AdminRoot`. Customers continue receiving `:message_received_personal` ("Your messages").
+- Existing `:message_received` preferences are not copied to `:support_message_received`.
+- Keep `recording_studio.support.notifications.message_received.*` in host locales so historical rows that stored those keys still render. Copy the new `support_message_received` keys into each host locale.
+
 ## [0.46.0] - 2026-12-23
 
 Public `/help` and section pages emit search tags. When Sitemaps is loaded, Support registers the help index and kept sections that have a published article.
@@ -1885,7 +1905,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.46.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.47.0...HEAD
+[0.47.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.46.0...v0.47.0
 [0.46.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.7...v0.44.0

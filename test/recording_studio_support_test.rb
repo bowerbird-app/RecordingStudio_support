@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioSupportTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.46.0", ::RecordingStudioSupport::VERSION
+    assert_equal "0.47.0", ::RecordingStudioSupport::VERSION
   end
 
   def test_lockfiles_pin_this_gem_version
@@ -28,9 +28,9 @@ class RecordingStudioSupportTest < Minitest::Test
     assert_includes gemspec, 'spec.add_dependency "recording_studio_accessible", ">= 0.44.0", "< 2.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_admin", ">= 2.16.0", "< 3.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_attachable", ">= 0.28.0", "< 2.0"'
-    assert_includes gemspec, 'spec.add_dependency "recording_studio_messages", ">= 0.49.0", "< 2.0"'
+    assert_includes gemspec, 'spec.add_dependency "recording_studio_messages", ">= 0.60.0", "< 2.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_metrics", ">= 0.9.0", "< 2.0"'
-    assert_includes gemspec, 'spec.add_dependency "recording_studio_notifications", ">= 0.25.0", "< 2.0"'
+    assert_includes gemspec, 'spec.add_dependency "recording_studio_notifications", ">= 0.32.0", "< 2.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_notifications_email", ">= 0.5.4", "< 2.0"'
 
     spec = Gem::Specification.load(File.expand_path("../recording_studio_support.gemspec", __dir__))
@@ -39,8 +39,8 @@ class RecordingStudioSupportTest < Minitest::Test
     refute requirements.fetch("flat_pack").satisfied_by?(Gem::Version.new("0.1.376"))
     assert requirements.fetch("flat_pack").satisfied_by?(Gem::Version.new("0.2.0"))
     refute requirements.fetch("flat_pack").satisfied_by?(Gem::Version.new("1.0.0"))
-    refute requirements.fetch("recording_studio_notifications").satisfied_by?(Gem::Version.new("0.24.0"))
-    assert requirements.fetch("recording_studio_notifications").satisfied_by?(Gem::Version.new("0.25.0"))
+    refute requirements.fetch("recording_studio_notifications").satisfied_by?(Gem::Version.new("0.31.0"))
+    assert requirements.fetch("recording_studio_notifications").satisfied_by?(Gem::Version.new("0.32.0"))
     assert requirements.fetch("recording_studio_notifications").satisfied_by?(Gem::Version.new("1.0.0"))
     refute requirements.fetch("recording_studio_notifications").satisfied_by?(Gem::Version.new("2.0.0"))
     refute requirements.fetch("recording_studio_notifications_email").satisfied_by?(Gem::Version.new("0.5.3"))
@@ -51,8 +51,8 @@ class RecordingStudioSupportTest < Minitest::Test
     assert requirements.fetch("recording_studio_accessible").satisfied_by?(Gem::Version.new("0.44.0"))
     assert requirements.fetch("recording_studio_accessible").satisfied_by?(Gem::Version.new("1.0.0"))
     refute requirements.fetch("recording_studio_accessible").satisfied_by?(Gem::Version.new("2.0.0"))
-    refute requirements.fetch("recording_studio_messages").satisfied_by?(Gem::Version.new("0.48.0"))
-    assert requirements.fetch("recording_studio_messages").satisfied_by?(Gem::Version.new("0.49.0"))
+    refute requirements.fetch("recording_studio_messages").satisfied_by?(Gem::Version.new("0.59.0"))
+    assert requirements.fetch("recording_studio_messages").satisfied_by?(Gem::Version.new("0.60.0"))
     assert requirements.fetch("recording_studio_messages").satisfied_by?(Gem::Version.new("1.0.0"))
     refute requirements.fetch("recording_studio_messages").satisfied_by?(Gem::Version.new("2.0.0"))
     refute requirements.fetch("recording_studio").satisfied_by?(Gem::Version.new("7.14.0"))
@@ -132,7 +132,7 @@ class RecordingStudioSupportTest < Minitest::Test
     gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
 
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio", tag: "v7.15.0"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.50.0"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.69.1"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_admin", tag: "v2.19.0"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_attachable", tag: "v0.31.0"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_cache", tag: "v0.7.0"'
@@ -144,8 +144,8 @@ class RecordingStudioSupportTest < Minitest::Test
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_moveable", tag: "v6.0.0"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_icons", tag: "v0.4.0"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_root_switchable", tag: "v0.16.0"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_messages", tag: "v0.49.0"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_notifications", tag: "v0.25.0"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_messages", tag: "v0.60.0"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_notifications", tag: "v0.32.2"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_notifications_email", tag: "v0.5.4"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_Internationalization", tag: "v0.3.0"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_api", tag: "v1.31.0"'
@@ -426,7 +426,7 @@ class RecordingStudioSupportTest < Minitest::Test
     assert_includes readme, "Recording Studio Support"
     assert_includes readme, "v7.15.0"
     assert_includes readme, "v0.31.0"
-    assert_includes readme, "v0.50.0"
+    assert_includes readme, "v0.69.1"
     assert_includes readme, "0.2.0"
     assert_includes readme, "SupportCenter"
     assert_includes readme, "v0.31.0"
@@ -456,7 +456,9 @@ class RecordingStudioSupportTest < Minitest::Test
     assert_includes readme, "tag: \"v0.14.0\""
     assert_includes readme, "tag: \"v0.9.0\""
     assert_includes readme, "tag: \"v1.0.1\""
-    assert_includes readme, "tag: \"v0.25.0\""
+    assert_includes readme, "tag: \"v0.32.2\""
+    assert_includes readme, "tag: \"v0.60.0\""
+    assert_includes readme, "SUPPORT_MESSAGE_RECEIVED_TYPE"
     assert_includes readme, "tag: \"v0.8.0\""
     assert_includes readme, "tag: \"v6.0.0\""
     assert_includes readme, "v0.7.0"
