@@ -163,6 +163,7 @@ class SupportTicketEventsTest < ActiveSupport::TestCase
     group = RecordingStudioSupport::Tickets.group_recording_for(recording.recordable)
     assert_not_nil recording.recordable.resolved_at
 
+    provision_operations_client!
     message = RecordingStudioMessages.send_message(
       group_recording: group,
       body: "Still broken on my side.",
@@ -297,6 +298,19 @@ class SupportTicketEventsTest < ActiveSupport::TestCase
     assert RecordingStudioSupport::Messages.support_team_actor?(event.actor)
   end
 
+  def provision_operations_client!
+    admin = RecordingStudio::Recording.kept.find_by!(
+      recordable: AdminRoot.find_by!(name: "Admin")
+    )
+    result = RecordingStudioApi::Services::ProvisionApiClient.call(
+      access_point_recording: admin,
+      manager_actor: @support_user,
+      role: :edit,
+      name: "Ticket events #{SecureRandom.hex(4)}"
+    )
+    raise result.error unless result.success?
+  end
+
   def assert_edit_holders_prefer_a_person(ticket)
     recording = RecordingStudioSupport::Tickets.ticket_recording_for(ticket)
     holders = RecordingStudioSupport::Tickets::ReopenFromCustomerMessage.new(
@@ -304,6 +318,7 @@ class SupportTicketEventsTest < ActiveSupport::TestCase
       actor: @patron
     ).edit_holders(recording)
 
+    assert holders.map(&:actor).any?(RecordingStudioApi::ApiClient)
     assert_kind_of RecordingStudioApi::ApiClient, holders.first.actor
   end
 

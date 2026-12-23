@@ -71,6 +71,12 @@ fr:
           title: Nouveau message
           body: "%{body}"
           trigger: Envoyé quand quelqu’un envoie un message dans une conversation que vous pouvez ouvrir.
+        support_message_received:
+          label: Messages d’assistance
+          description: Un nouveau message d’assistance est arrivé dans une conversation que votre équipe peut voir.
+          title: Nouveau message d’assistance
+          body: "%{body}"
+          trigger: Envoyé quand quelqu’un envoie un message d’assistance dans une conversation que votre équipe peut ouvrir.
       search:
         empty: Essayez un autre mot-clé.
         empty_with_contact_html: "Essayez un autre mot-clé ou %{contact}."

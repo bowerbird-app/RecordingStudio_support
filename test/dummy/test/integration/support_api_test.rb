@@ -1078,7 +1078,7 @@ class SupportApiTest < ActionDispatch::IntegrationTest
     refute_predicate registration_for(ticket, :update, operations), :owns_scoping?
     assert_predicate registration_for(ticket, :show, operations), :owns_scoping?
 
-    assert_sibling_id_unscoped("notifications.show", :public)
+    assert_sibling_id_unscoped("notifications_show", :public)
     assert_sibling_id_unscoped("users_show", :operations)
     refute RecordingStudioApi.registered_endpoint("messages_send_message", api: :public)
     refute RecordingStudioApiSiblingScope.unscoped_id?(

@@ -35,33 +35,75 @@ class MessagesInboxTest < Minitest::Test
     assert_equal "/help/messages", configuration.public_contact_href
   end
 
-  def test_message_received_registers_email_channel
+  def test_support_message_received_registers_admin_email_channel
     RecordingStudioMessages.register_integration!
-    RecordingStudioSupport::Engine.register_message_received_with_email!
-    type = RecordingStudioNotifications.notification_types.fetch(:message_received)
+    RecordingStudioSupport::Engine.register_support_message_notification!
+    type = RecordingStudioNotifications.notification_types.fetch(
+      RecordingStudioSupport::SUPPORT_MESSAGE_RECEIVED_TYPE
+    )
 
+    assert_equal :support_message_received, RecordingStudioSupport::SUPPORT_MESSAGE_RECEIVED_TYPE
+    assert_equal :admin, type.audience
+    assert_equal :messages, type.category
     assert_equal %i[in_app email], type.default_channels
     assert_equal %i[in_app email push], type.available_channels
     refute_includes type.default_channels, :push
     assert_equal :root, type.scope
     assert_equal RecordingStudioMessages::NOTICE_PARAMS, type.params
     assert_equal RecordingStudioMessages::NOTICE_SAMPLE, type.sample_params
-    assert_equal "recording_studio.support.notifications.message_received.label", type.label_key
-    assert_equal "recording_studio.support.notifications.message_received.description", type.description_key
-    assert_equal "recording_studio.support.notifications.message_received.title", type.title_key
-    assert_equal "recording_studio.support.notifications.message_received.body", type.body_key
-    assert_equal "recording_studio.support.notifications.message_received.trigger", type.trigger_key
+    assert_equal "recording_studio.support.notifications.support_message_received.label", type.label_key
+    assert_equal "recording_studio.support.notifications.support_message_received.description", type.description_key
+    assert_equal "recording_studio.support.notifications.support_message_received.title", type.title_key
+    assert_equal "recording_studio.support.notifications.support_message_received.body", type.body_key
+    assert_equal "recording_studio.support.notifications.support_message_received.trigger", type.trigger_key
 
     I18n.with_locale(:en) do
-      assert_equal "Message received", type.localized_label
-      assert_equal "A new message arrived in a conversation you can see.", type.localized_description
-      assert_equal "New message", I18n.t(type.title_key)
+      assert_equal "Support messages", type.localized_label
+      assert_equal "A new support message arrived in a conversation your team can see.", type.localized_description
+      assert_equal "New support message", I18n.t(type.title_key)
       assert_equal "The proof is ready.", I18n.t(type.body_key, **type.sample_params)
-      assert_equal "Sent when someone sends a message in a conversation you can open.", I18n.t(type.trigger_key)
+      assert_equal "Sent when someone sends a support message in a conversation your team can open.",
+                   I18n.t(type.trigger_key)
     end
 
     load_support_french!
-    assert_notification_types_valid(types: [:message_received], locales: %i[en fr])
+    assert_notification_types_valid(
+      types: [RecordingStudioSupport::SUPPORT_MESSAGE_RECEIVED_TYPE],
+      locales: %i[en fr]
+    )
+  end
+
+  def test_messages_keeps_its_own_message_received_registration
+    RecordingStudioMessages.register_integration!
+    RecordingStudioSupport::Engine.register_support_message_notification!
+    type = RecordingStudioNotifications.notification_types.fetch(RecordingStudioMessages::MESSAGE_RECEIVED_TYPE)
+
+    assert_equal :messages, type.category
+    assert_equal [:in_app], type.default_channels
+    assert_equal :user, type.audience
+    refute_equal "recording_studio.support.notifications.message_received.label", type.label_key
+  end
+
+  def test_historical_message_received_locale_keys_still_resolve
+    I18n.with_locale(:en) do
+      assert_equal "Message received", I18n.t("recording_studio.support.notifications.message_received.label")
+      assert_equal "A new message arrived in a conversation you can see.",
+                   I18n.t("recording_studio.support.notifications.message_received.description")
+      assert_equal "New message", I18n.t("recording_studio.support.notifications.message_received.title")
+      assert_equal "The proof is ready.",
+                   I18n.t("recording_studio.support.notifications.message_received.body", body: "The proof is ready.")
+      assert_equal "Sent when someone sends a message in a conversation you can open.",
+                   I18n.t("recording_studio.support.notifications.message_received.trigger")
+    end
+
+    load_support_french!
+    I18n.with_locale(:fr) do
+      assert_equal "Message reçu", I18n.t("recording_studio.support.notifications.message_received.label")
+      assert I18n.exists?("recording_studio.support.notifications.message_received.description", :fr)
+      assert I18n.exists?("recording_studio.support.notifications.message_received.title", :fr)
+      assert I18n.exists?("recording_studio.support.notifications.message_received.body", :fr)
+      assert I18n.exists?("recording_studio.support.notifications.message_received.trigger", :fr)
+    end
   end
 
   def test_support_does_not_pass_stored_notification_text

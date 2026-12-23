@@ -30,6 +30,12 @@ en:
           title: New message
           body: "%{body}"
           trigger: Sent when someone sends a message in a conversation you can open.
+        support_message_received:
+          label: Support messages
+          description: A new support message arrived in a conversation your team can see.
+          title: New support message
+          body: "%{body}"
+          trigger: Sent when someone sends a support message in a conversation your team can open.
       search:
         empty: Try another keyword.
         empty_with_contact_html: "Try another keyword or %{contact}."

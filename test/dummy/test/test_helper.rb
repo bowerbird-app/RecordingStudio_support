@@ -232,7 +232,7 @@ module TicketNoticeHelpers
   def message_received_for(actor)
     RecordingStudioNotifications::Notification.where(
       recipient: actor,
-      notification_type: %w[message_received message_received_personal]
+      notification_type: %w[message_received message_received_personal support_message_received]
     )
   end
 

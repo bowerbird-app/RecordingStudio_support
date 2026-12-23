@@ -325,7 +325,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
 
   create_table "recording_studio_message_groups", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.string "title", null: false
+    t.string "title"
     t.datetime "last_message_at"
     t.index ["last_message_at"], name: "index_recording_studio_message_groups_on_last_message_at"
   end
@@ -360,6 +360,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
   create_table "recording_studio_messages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", null: false
+    t.string "client_token"
+    t.index ["client_token"], name: "index_recording_studio_messages_on_client_token", unique: true
   end
 
   create_table "recording_studio_messages_public_contact_intents", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -375,6 +377,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
     t.jsonb "tags", default: {}, null: false
     t.index ["message_group_id"], name: "index_public_contact_intents_on_message_group", unique: true, where: "(message_group_id IS NOT NULL)"
     t.check_constraint "message_group_id IS NULL AND body IS NOT NULL AND char_length(body) >= 1 AND char_length(body) <= 10000 OR message_group_id IS NOT NULL AND body IS NULL", name: "contact_intent_state"
+  end
+
+  create_table "recording_studio_messages_public_contact_ip_attempts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "ip_digest", limit: 64, null: false
+    t.datetime "created_at", null: false
+    t.index ["ip_digest", "created_at"], name: "index_public_contact_ip_attempts_on_digest_and_time"
+  end
+
+  create_table "recording_studio_messages_public_contact_sends", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "mount_recording_id", null: false
+    t.uuid "public_contact_intent_id"
+    t.datetime "created_at", null: false
+    t.index ["mount_recording_id", "created_at"], name: "index_public_contact_sends_on_mount_and_time"
+    t.index ["public_contact_intent_id"], name: "index_public_contact_sends_on_intent", unique: true, where: "(public_contact_intent_id IS NOT NULL)"
   end
 
   create_table "recording_studio_notifications_deliveries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
