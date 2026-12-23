@@ -31,6 +31,10 @@ module RecordingStudioSupport
       end
     end
 
+    initializer "recording_studio_support.sitemaps" do
+      config.to_prepare { RecordingStudioSupport::Sitemaps.register! }
+    end
+
     def self.register_message_received_with_email!
       return unless defined?(RecordingStudioMessages) && defined?(RecordingStudioNotifications)
 

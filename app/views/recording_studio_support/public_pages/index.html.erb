@@ -1,5 +1,12 @@
 <% support_append_contact_modal %>
 <% support_page_chrome(title: support_public_help_title) %>
+<% content_for :head, seo_head_tags(
+     title: support_public_help_title,
+     description: support_public_help_subtitle,
+     canonical_url: support_public_help_path,
+     public_url: support_public_help_path,
+     robots: (@query.present? ? "noindex,follow" : nil)
+   ) %>
 
 <div class="flex w-full flex-col gap-8">
   <%= render "recording_studio_support/shared/page_search",

@@ -35,7 +35,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "recording_studio_notifications", ">= 0.25.0", "< 2.0"
   spec.add_dependency "recording_studio_notifications_email", ">= 0.5.4", "< 2.0"
   spec.add_dependency "recording_studio_orderable", ">= 0.10.0", "< 2.0"
-  spec.add_dependency "recording_studio_publishable", ">= 0.18.0", "< 2.0"
+  spec.add_dependency "recording_studio_publishable", ">= 1.15.0", "< 2.0"
   spec.add_dependency "recording_studio_search", ">= 0.14.0", "< 2.0"
   spec.add_dependency "recording_studio_trashable", ">= 0.17.0", "< 2.0"
   spec.add_dependency "recording_studio_views", ">= 0.14.0", "< 2.0"

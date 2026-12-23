@@ -62,10 +62,10 @@ OTP is off (`otp_enabled = false`). OmniAuth Continue-with buttons appear only w
 ## Useful Routes
 
 - `/` - dummy host home page
-- `/help` - public help sections (no sign-in). Switch English/French from the PageNav language selector
+- `/help` - public help sections (no sign-in). The page emits title, description, canonical, and Open Graph tags. `?q=` search stays `noindex,follow` and keeps the canonical URL on `/help`. Switch English/French from the PageNav language selector
 - `/help/messages` - signed-in support chats (`Your Support HQ`). No chats yet shows Start a chat on this URL. Dummy sets `contact_modal = true`, so signed-in Contact support on `/help` opens the list or Start a chat form in a Flatpack modal. Opening a chat loads `/help/messages/:id` as a full page
 - `/admin/support/messages` - support inbox. Status is an Open/Resolved Button dropdown in the open thread header, not above the list
-- `/help/sections/:slug` - published pages in a section (declare this before the Publishable mount; UUID bookmarks redirect). Typing filters articles in a Turbo Frame via Instant Search (`/help/sections/:slug/instant_search`)
+- `/help/sections/:slug` - published pages in a section (declare this before the Publishable mount; UUID bookmarks redirect). The page emits the same SEO tags as `/help`. `?q=` keeps the canonical URL on the section path. Typing filters articles in a Turbo Frame via Instant Search (`/help/sections/:slug/instant_search`)
 - `/recording_studio_search/instant_search` - Search Instant engine (live `SupportPage` rows, plus other allowlisted models; drafts stay out)
 - `/help/:uuid/:slug` - public help page through Publishable
 - `/admin` - Admin Support hub (pick **Admin** in the top control first). Old `/support` redirects here

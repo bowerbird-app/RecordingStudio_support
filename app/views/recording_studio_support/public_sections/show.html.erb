@@ -1,6 +1,13 @@
 <% support_append_contact_modal %>
 <% support_public_section_page_nav(title: @section.title) %>
 <% content_for :subtitle, @section_subtitle %>
+<% content_for :head, seo_head_tags(
+     title: @section.title,
+     description: @section_subtitle,
+     canonical_url: support_public_section_path(@section_recording),
+     public_url: support_public_section_path(@section_recording),
+     robots: (@query.present? ? "noindex,follow" : nil)
+   ) %>
 
 <div class="flex w-full flex-col gap-6">
   <%= render "recording_studio_support/shared/page_search",

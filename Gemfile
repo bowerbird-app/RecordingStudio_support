@@ -24,8 +24,8 @@ gem "recording_studio_notifications_email", ">= 0.5.4", "< 1.0",
     github: "bowerbird-app/RecordingStudio_notifications_email", tag: "v0.5.4"
 gem "recording_studio_orderable", ">= 0.10.0", "< 1.0",
     github: "bowerbird-app/RecordingStudio_orderable", tag: "v0.10.0"
-gem "recording_studio_publishable", ">= 1.1.0", "< 2.0",
-    github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.1.0"
+gem "recording_studio_publishable", ">= 1.15.0", "< 2.0",
+    github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.15.1"
 gem "recording_studio_search", ">= 0.14.0", "< 1.0", github: "bowerbird-app/RecordingStudio_search", tag: "v0.14.0"
 gem "recording_studio_trashable", ">= 0.17.0", "< 1.0",
     github: "bowerbird-app/RecordingStudio_trashable", tag: "v0.17.0"

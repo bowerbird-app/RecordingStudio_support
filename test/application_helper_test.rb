@@ -52,17 +52,48 @@ class ApplicationHelperTest < Minitest::Test
     refute_includes source, "@publishable&.publish_at"
   end
 
-  def test_public_page_seo_helper_uses_core_layout_slots
+  def test_public_page_seo_helper_uses_publishable_layout_slots
     source = File.read(
       File.expand_path("../app/helpers/recording_studio_support/public_page_seo_helper.rb", __dir__)
     )
 
     assert_includes source, "content_for(:document_title, document_title)"
-    assert_includes source, "og_title:"
-    assert_includes source, "og_description:"
-    assert_includes source, "og_type:"
-    assert_includes source, "og_url:"
-    assert_includes source, 'meta[property="og:site_name"]'
+    assert_includes source, "publishable_head_tags("
+    assert_includes source, "layout_slots: true"
+    assert_includes source, "parent_recordable: page"
+    assert_includes source, "description: support_public_page_seo_description(page)"
+    refute_includes source, "Nokogiri"
+  end
+
+  def test_public_page_seo_falls_back_when_publishable_is_missing
+    helper = seo_helper_without_publishable
+    page = Struct.new(:title, :body, :description).new("How do I sign in?", "<p>Use the invite email.</p>", nil)
+
+    helper.support_public_page_seo(page)
+
+    assert_equal "How do I sign in?", helper.slots[:document_title]
+    assert_equal "Use the invite email.", helper.seo_description
+    assert_equal "", helper.slots[:head].to_s
+  end
+
+  def test_public_help_views_emit_seo_head_tags
+    index = File.read(
+      File.expand_path("../app/views/recording_studio_support/public_pages/index.html.erb", __dir__)
+    )
+    section = File.read(
+      File.expand_path("../app/views/recording_studio_support/public_sections/show.html.erb", __dir__)
+    )
+
+    [index, section].each do |source|
+      assert_includes source, "seo_head_tags("
+      assert_includes source, "canonical_url:"
+      assert_includes source, "public_url:"
+      assert_includes source, '@query.present? ? "noindex,follow" : nil'
+    end
+    assert_includes index, "support_public_help_path"
+    assert_includes index, "support_public_help_subtitle"
+    assert_includes section, "support_public_section_path(@section_recording)"
+    assert_includes section, "@section_subtitle"
   end
 
   def test_support_page_meta_description_prefers_description_when_present
@@ -257,6 +288,20 @@ class ApplicationHelperTest < Minitest::Test
   end
 
   private
+
+  def seo_helper_without_publishable
+    Object.new.extend(load_helper).tap do |helper|
+      helper.define_singleton_method(:slots) { @slots ||= {} }
+      helper.define_singleton_method(:seo_description) { @seo_description }
+      helper.define_singleton_method(:content_for) do |slot, value = nil|
+        slots[slot] = value unless value.nil?
+        slots[slot]
+      end
+      helper.define_singleton_method(:recording_studio_seo_description) do |description|
+        @seo_description = description
+      end
+    end
+  end
 
   def load_helper
     dir = File.expand_path("../app/helpers/recording_studio_support", __dir__)

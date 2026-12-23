@@ -1,5 +1,24 @@
 # Upgrade notes
 
+## 0.46.0
+
+Public `/help` and section pages emit search tags. Sitemaps can list those pages when the host loads that gem.
+
+### Host app
+
+1. Bump `recording_studio_support` to `0.46.0`. There is no Support migration.
+2. Require `recording_studio_publishable` `>= 1.15.0`, `< 2.0`. Dummy pins `v1.15.1`. That release adds `layout_slots: true` on `publishable_head_tags` and `seo_head_tags`.
+3. `/help` and `/help/sections/:slug` now print title, description, canonical, Open Graph, and robots tags. Canonical and `og:url` omit `?q=`. A search page sends `noindex,follow`.
+4. If you overrode `public_pages/index` or `public_sections/show`, call `seo_head_tags` with the clean help or section path. Pass `robots: "noindex,follow"` when `q` is present.
+5. Public article show still uses `support_public_page_seo`. That helper now calls `publishable_head_tags(layout_slots: true, parent_recordable:, description:)`. Keep the description fallback (saved SEO description, then page description, then body excerpt) and the title fallback when a page has no publishable record.
+6. Sitemaps is optional. Support registers `:support_help` only when `RecordingStudioSitemaps` is defined. Do not add `recording_studio_sitemaps` to the Support gemspec. After you install Sitemaps, rebuild the sitemap so `/help` and kept sections with a published article appear.
+
+### Verify
+
+```bash
+cd test/dummy && bundle exec rails test test/integration/public_support_pages_test.rb test/models/support_help_sitemaps_test.rb
+```
+
 ## 0.45.0
 
 `/help` search lists published articles. Search fields use Flatpack's own styling.

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -475,7 +475,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_010000) do
     t.string "time_zone"
     t.datetime "unpublish_at"
     t.datetime "updated_at", null: false
+    t.datetime "first_published_at"
     t.index ["canonical_url"], name: "index_rs_publishables_on_canonical_url"
+    t.index ["first_published_at"], name: "index_rs_publishables_on_first_published_at"
     t.index ["slug"], name: "index_rs_publishables_on_slug"
     t.index ["social_image_attachment_recording_id"], name: "index_rs_publishables_on_social_image_attachment_recording_id"
     t.index ["status", "publish_at", "unpublish_at"], name: "index_publishables_on_status_and_publish_times"

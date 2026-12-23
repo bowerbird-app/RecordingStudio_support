@@ -11,6 +11,54 @@ class PublicSupportPagesTest < ActionDispatch::IntegrationTest
     @user = User.find_by!(email: "admin@admin.com")
   end
 
+  test "help index emits seo tags with a clean canonical url" do
+    get "/help"
+
+    assert_response :success
+    assert_select "title", text: "Hi, how can we help?"
+    assert_select "meta[name='description']", count: 1
+    assert_select "meta[name='description'][content=?]", "Find an answer."
+    assert_select "link[rel='canonical']", count: 1
+    assert_select "link[rel='canonical'][href=?]", "#{request.base_url}/help"
+    assert_select "meta[property='og:url']", count: 1
+    assert_select "meta[property='og:url'][content=?]", "#{request.base_url}/help"
+    assert_select "meta[name='robots'][content=?]", "index,follow"
+  end
+
+  test "help search keeps the canonical url clean and asks robots not to index" do
+    get "/help", params: { q: "sign in" }
+
+    assert_response :success
+    assert_select "link[rel='canonical'][href=?]", "#{request.base_url}/help"
+    assert_select "meta[property='og:url'][content=?]", "#{request.base_url}/help"
+    refute_includes css_select("link[rel='canonical']").first["href"], "q="
+    refute_includes css_select("meta[property='og:url']").first["content"], "q="
+    assert_select "meta[name='robots'][content=?]", "noindex,follow"
+  end
+
+  test "section show emits seo tags with a clean canonical url" do
+    get "/help/sections/getting-started"
+
+    assert_response :success
+    assert_select "title", text: "Getting started"
+    assert_select "meta[name='description']", count: 1
+    assert_select "meta[name='description'][content=?]", "Find answers in Getting started."
+    assert_select "link[rel='canonical'][href=?]", "#{request.base_url}/help/sections/getting-started"
+    assert_select "meta[property='og:url'][content=?]", "#{request.base_url}/help/sections/getting-started"
+    assert_select "meta[name='robots'][content=?]", "index,follow"
+  end
+
+  test "section search keeps the canonical url clean and asks robots not to index" do
+    get "/help/sections/getting-started", params: { q: "sign in" }
+
+    assert_response :success
+    assert_select "link[rel='canonical'][href=?]", "#{request.base_url}/help/sections/getting-started"
+    assert_select "meta[property='og:url'][content=?]", "#{request.base_url}/help/sections/getting-started"
+    refute_includes css_select("link[rel='canonical']").first["href"], "q="
+    refute_includes css_select("meta[property='og:url']").first["content"], "q="
+    assert_select "meta[name='robots'][content=?]", "noindex,follow"
+  end
+
   test "logged out visitors see help sections" do
     get "/help"
 
@@ -18,7 +66,7 @@ class PublicSupportPagesTest < ActionDispatch::IntegrationTest
     assert_flatpack_rounded_theme
     assert_includes response.body, "Hi, how can we help?"
     refute_match(/>\s*Help\s*</, response.body)
-    refute_includes response.body, "Find an answer."
+    refute_includes css_select("main").text, "Find an answer."
     assert_includes response.body, "Getting started"
     assert_includes response.body, "Billing"
     assert_includes response.body, "Developers"

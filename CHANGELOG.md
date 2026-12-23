@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-23
+
+Public `/help` and section pages emit search tags. When Sitemaps is loaded, Support registers the help index and kept sections that have a published article.
+
+### Added
+- `/help` and `/help/sections/:slug` fill the default layout SEO slots and emit title, meta description, canonical, Open Graph, and robots tags. Canonical and `og:url` stay on the clean path when `?q=` is present. Search pages send `noindex,follow`.
+- When `RecordingStudioSitemaps` is loaded, Support registers `:support_help`. The source offers the public help index and each kept section with at least one published article. Empty and trashed sections stay out. Paths follow the host `public_help_path` and `public_help_section_path` helpers, then `public_pages_path`. Each loc goes through `RecordingStudioSitemaps::AbsoluteUrl.call`.
+- Public article heads use `publishable_head_tags(layout_slots: true)`. A page with no saved SEO description still gets the page description or a body excerpt. A page with no publishable record still gets a document title.
+
+### Changed
+- `recording_studio_publishable` is `>= 1.15.0`, `< 2.0`. Dummy and development pin `v1.15.1`.
+
+### Upgrade notes
+- Bump to `0.46.0`. There is no Support migration.
+- Install Publishable `>= 1.15.0`. Dummy uses `v1.15.1`. Hosts that copied `public_page_seo_helper` should drop the Nokogiri parse and call `publishable_head_tags(layout_slots: true, parent_recordable:, description:)`.
+- Sitemaps stays optional. Add `recording_studio_sitemaps` in the host if you want `/help` and non-empty sections in `/sitemap.xml`. Support does not add that gem to its gemspec.
+- Hosts that overrode `public_pages/index` or `public_sections/show` should call `seo_head_tags` with the clean help or section path and pass `robots: "noindex,follow"` when `q` is present.
+
 ## [0.45.0] - 2026-12-21
 
 `/help` search returns published articles. Search fields use Flatpack's own styling.
@@ -1867,7 +1885,8 @@ Addon starting point on Recording Studio 4.x, before this repo became Support.
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.45.0...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.46.0...HEAD
+[0.46.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.45.0...v0.46.0
 [0.45.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.44.0...v0.45.0
 [0.44.0]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.7...v0.44.0
 [0.43.7]: https://github.com/bowerbird-app/RecordingStudio_support/compare/v0.43.6...v0.43.7

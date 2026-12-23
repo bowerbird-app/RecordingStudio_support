@@ -33,6 +33,7 @@ require "recording_studio_support/page_view_backfill"
 require "recording_studio_support/metrics"
 require "recording_studio_support/body"
 require "recording_studio_support/public_section"
+require "recording_studio_support/sitemaps"
 require "recording_studio_support/instant_pages"
 require "recording_studio_support/search_instant_live_pages"
 
