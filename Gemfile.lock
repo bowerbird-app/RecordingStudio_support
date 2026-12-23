@@ -152,13 +152,13 @@ GIT
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_publishable.git
-  revision: a98f8d8a2303cc3dc5b197a45df7ece5bd46d906
-  tag: v1.1.0
+  revision: 6a862d77bde4c462de79e032c3539d252cd2a521
+  tag: v1.15.1
   specs:
-    recording_studio_publishable (1.1.0)
-      flat_pack (>= 0.1.341)
+    recording_studio_publishable (1.15.1)
+      flat_pack (>= 0.2.27)
       rails (~> 8.1.0)
-      recording_studio (>= 7.0, < 8.0)
+      recording_studio (>= 7.8, < 8.0)
       recording_studio_api (>= 1.1, < 2.0)
       view_component (>= 4.14, < 5)
 
@@ -210,7 +210,7 @@ GIT
 PATH
   remote: .
   specs:
-    recording_studio_support (0.45.0)
+    recording_studio_support (0.46.0)
       flat_pack (>= 0.2.0, < 1.0)
       rails (~> 8.1.0)
       recording_studio (>= 7.15.0, < 8.0)
@@ -224,7 +224,7 @@ PATH
       recording_studio_notifications (>= 0.25.0, < 2.0)
       recording_studio_notifications_email (>= 0.5.4, < 2.0)
       recording_studio_orderable (>= 0.10.0, < 2.0)
-      recording_studio_publishable (>= 0.18.0, < 2.0)
+      recording_studio_publishable (>= 1.15.0, < 2.0)
       recording_studio_search (>= 0.14.0, < 2.0)
       recording_studio_trashable (>= 0.17.0, < 2.0)
       recording_studio_views (>= 0.14.0, < 2.0)
@@ -545,7 +545,7 @@ DEPENDENCIES
   recording_studio_notifications (>= 0.25.0, < 1.0)!
   recording_studio_notifications_email (>= 0.5.4, < 1.0)!
   recording_studio_orderable (>= 0.10.0, < 1.0)!
-  recording_studio_publishable (>= 1.1.0, < 2.0)!
+  recording_studio_publishable (>= 1.15.0, < 2.0)!
   recording_studio_search (>= 0.14.0, < 1.0)!
   recording_studio_support!
   recording_studio_trashable (>= 0.17.0, < 1.0)!
@@ -648,9 +648,9 @@ CHECKSUMS
   recording_studio_notifications (0.25.0)
   recording_studio_notifications_email (0.5.4)
   recording_studio_orderable (0.10.0)
-  recording_studio_publishable (1.1.0)
+  recording_studio_publishable (1.15.1)
   recording_studio_search (0.14.0)
-  recording_studio_support (0.45.0)
+  recording_studio_support (0.46.0)
   recording_studio_trashable (0.17.0)
   recording_studio_views (0.14.0)
   redis (5.4.1) sha256=b5e675b57ad22b15c9bcc765d5ac26f60b675408af916d31527af9bd5a81faae

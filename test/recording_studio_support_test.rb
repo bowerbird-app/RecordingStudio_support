@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioSupportTest < Minitest::Test
   def test_version_matches_release
-    assert_equal "0.45.0", ::RecordingStudioSupport::VERSION
+    assert_equal "0.46.0", ::RecordingStudioSupport::VERSION
   end
 
   def test_lockfiles_pin_this_gem_version
@@ -70,9 +70,9 @@ class RecordingStudioSupportTest < Minitest::Test
     assert requirements.fetch("recording_studio_views").satisfied_by?(Gem::Version.new("0.14.0"))
     assert requirements.fetch("recording_studio_views").satisfied_by?(Gem::Version.new("1.0.0"))
     refute requirements.fetch("recording_studio_views").satisfied_by?(Gem::Version.new("2.0.0"))
-    refute requirements.fetch("recording_studio_publishable").satisfied_by?(Gem::Version.new("0.17.0"))
-    assert requirements.fetch("recording_studio_publishable").satisfied_by?(Gem::Version.new("0.18.0"))
-    assert requirements.fetch("recording_studio_publishable").satisfied_by?(Gem::Version.new("1.0.0"))
+    refute requirements.fetch("recording_studio_publishable").satisfied_by?(Gem::Version.new("1.14.9"))
+    assert requirements.fetch("recording_studio_publishable").satisfied_by?(Gem::Version.new("1.15.0"))
+    assert requirements.fetch("recording_studio_publishable").satisfied_by?(Gem::Version.new("1.15.1"))
     refute requirements.fetch("recording_studio_publishable").satisfied_by?(Gem::Version.new("2.0.0"))
     refute requirements.fetch("recording_studio_trashable").satisfied_by?(Gem::Version.new("0.16.0"))
     assert requirements.fetch("recording_studio_trashable").satisfied_by?(Gem::Version.new("0.17.0"))
@@ -80,7 +80,8 @@ class RecordingStudioSupportTest < Minitest::Test
     refute requirements.fetch("recording_studio_trashable").satisfied_by?(Gem::Version.new("2.0.0"))
     assert_includes gemspec, 'spec.add_dependency "recording_studio_trashable", ">= 0.17.0", "< 2.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_orderable", ">= 0.10.0", "< 2.0"'
-    assert_includes gemspec, 'spec.add_dependency "recording_studio_publishable", ">= 0.18.0", "< 2.0"'
+    assert_includes gemspec, 'spec.add_dependency "recording_studio_publishable", ">= 1.15.0", "< 2.0"'
+    refute_includes gemspec, "recording_studio_sitemaps"
     assert_includes gemspec, 'spec.add_dependency "recording_studio_search", ">= 0.14.0", "< 2.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_moveable", ">= 5.0.0", "< 7.0"'
     assert_includes gemspec, 'spec.add_dependency "recording_studio_views", ">= 0.14.0", "< 2.0"'
@@ -138,7 +139,7 @@ class RecordingStudioSupportTest < Minitest::Test
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_users", tag: "v0.33.0"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_trashable", tag: "v1.0.1"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_orderable", tag: "v0.10.0"'
-    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.1.0"'
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_publishable", tag: "v1.15.1"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_search", tag: "v0.14.0"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_moveable", tag: "v6.0.0"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_icons", tag: "v0.4.0"'
